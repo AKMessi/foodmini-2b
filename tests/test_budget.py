@@ -1,6 +1,8 @@
 from __future__ import annotations
 
-from datetime import datetime, timezone
+import sys
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
 
 import pytest
 
@@ -41,3 +43,34 @@ def test_budget_rejects_unsafe_configuration(change) -> None:
     environment.update(change)
     with pytest.raises(BudgetConfigurationError):
         BudgetPolicy.from_environment(environment)
+
+
+def test_budget_guard_warns_and_reserves_checkpoint_time(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    from scripts import budget_guard
+
+    start = datetime.now(timezone.utc) - timedelta(hours=7.4)
+    monkeypatch.setenv("GPU_HOURLY_USD", "0.70")
+    monkeypatch.setenv("MAX_COMPUTE_USD", "5.80")
+    monkeypatch.setenv("PROTECTED_RESERVE_USD", "1.50")
+    monkeypatch.setenv("POD_START_TIMESTAMP", start.isoformat())
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        [
+            "budget_guard.py",
+            "--log",
+            str(tmp_path / "cost.jsonl"),
+            "--stop-request",
+            str(tmp_path / "stop.json"),
+            "--checkpoint-buffer-usd",
+            "0.70",
+        ],
+    )
+
+    assert budget_guard.main() == 3
+    output = capsys.readouterr().out
+    assert "70% SPEND THRESHOLD REACHED" in output
+    assert "USD 5.80 CEILING" in output
+    assert (tmp_path / "stop.json").is_file()

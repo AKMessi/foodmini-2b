@@ -6,8 +6,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from foodmini.training.formatting import Qwen35ConversationAdapter, assistant_start_index
 from foodmini.training.collation import make_multimodal_collator
+from foodmini.training.formatting import Qwen35ConversationAdapter, assistant_start_index
 from foodmini.training.lifecycle import REQUIRED_GATES, SmokeLifecycle
 from foodmini.training.module_discovery import discover_lora_targets
 

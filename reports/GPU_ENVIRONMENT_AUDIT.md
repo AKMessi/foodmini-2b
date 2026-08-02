@@ -22,3 +22,25 @@ The original lock installed PyTorch 2.13.0+cu130, which driver 550 could not ini
 failure is in `artifacts/smoke_qwen35_2b/setup_runpod.log`. The lock was repaired to the compatible
 PyTorch 2.6.0+cu124 / torchvision 0.21.0+cu124 / Triton 3.2.0 / SymPy 1.13.1 set. Setup then passed;
 see `setup_runpod_retry2.log`.
+
+## Restarted Pod audit (2026-08-02 UTC)
+
+The preserved network volume was attached to a new container whose PID 1 start time and
+`POD_START_TIMESTAMP` both resolve to `2026-08-02T05:51:44Z`. The configured restarted-Pod rate is
+USD 0.70/hour. At the initial recorded budget snapshot (`2026-08-02T06:10:00Z`), restarted-Pod
+lifetime was 0.304627 hours and estimated restarted-Pod spend was USD 0.213239. This is container
+lifetime billing, not a claim of GPU utilization; the GPU was idle during the audit.
+
+- GPU remains an RTX 4090 with 24,564 MiB VRAM and driver 550.127.05; `nvidia-smi` reports CUDA 12.4.
+- CUDA toolkit remains 12.4.131.
+- RAM is 251 GiB total with approximately 201 GiB available at audit time; no swap.
+- The existing `/workspace/foodmini-venv` is intact with Python 3.11.10, PyTorch 2.6.0+cu124,
+  torchvision 0.21.0+cu124, Transformers 5.14.1, PEFT 0.20.0, TRL 1.9.2, bitsandbytes 0.50.0,
+  Accelerate 1.14.0, Datasets 5.0.1, Safetensors 0.8.0, and huggingface-hub 1.26.0.
+- The pinned Qwen3.5-2B snapshot and its 4,548,221,488-byte weight shard are present under
+  `/workspace/hf-cache`; no Food-R1 checkpoint or GGUF was found.
+- No model-training, teacher-generation, or other GPU process was active.
+- `HF_TOKEN` and `FINAL_HF_REPO` were absent. No upload was attempted.
+
+The production schema remains byte-identical with SHA-256
+`c8983b007e77adc91064a11f007bdc1f8c332bc453cfb84ede2f94e545ba6e97`.
