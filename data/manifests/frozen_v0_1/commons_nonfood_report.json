@@ -1,0 +1,25 @@
+{
+  "candidate_count": 347,
+  "category_counts": {
+    "Bicycles": 21,
+    "Buildings": 20,
+    "Cats": 21,
+    "Clocks": 20,
+    "Flowers": 21,
+    "Landscapes": 21,
+    "Mountains": 20
+  },
+  "evaluation_count": 24,
+  "licence_counts": {
+    "CC BY 2.0": 4,
+    "CC BY 2.5": 19,
+    "CC BY 3.0": 2,
+    "CC BY 4.0": 18,
+    "CC BY-SA 2.0": 9,
+    "CC BY-SA 3.0": 11,
+    "CC BY-SA 4.0": 66,
+    "CC0 1.0": 9,
+    "Public domain": 6
+  },
+  "train_count": 120
+}

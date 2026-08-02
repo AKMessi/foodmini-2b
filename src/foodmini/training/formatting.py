@@ -16,9 +16,15 @@ class ChatTemplateProcessor(Protocol):
 
 
 PRODUCTION_SYSTEM_PROMPT = (
-    "Return only one compact JSON object conforming to the complete FoodMini production food "
-    "analysis schema. Include every required production field, use honest uncertainty, and reject "
-    "non-food images with the exact non-food branch."
+    "Return only one compact JSON object using the complete contract with exactly these top-level "
+    "keys: is_food, foods, "
+    "uncertainties, direct_nutrition_estimate. Each food must have exactly name, "
+    "estimated_mass_g, mass_range_g (with integer minimum and maximum), visible_ingredients, "
+    "cooking_method, and confidence (low, medium, or high). For food images, foods must be "
+    "non-empty and direct_nutrition_estimate must contain integer calories_kcal, protein_g, "
+    "carbohydrates_g, fat_g, and fibre_g. Use honest uncertainty and only visible evidence. "
+    "For non-food images return exactly {\"is_food\":false,\"foods\":[],\"uncertainties\":[],"
+    "\"direct_nutrition_estimate\":null}. Do not emit markdown or extra keys."
 )
 SYSTEM_PROMPT = PRODUCTION_SYSTEM_PROMPT
 

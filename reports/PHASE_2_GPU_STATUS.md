@@ -18,3 +18,18 @@ production training/merge/quantization began, and nothing was uploaded.
 
 No further paid retry is authorized in this phase. Preserve and download the local archive and its
 SHA-256 sidecar, then terminate the RunPod manually.
+
+## Restarted-Pod update
+
+Status: **ENGINEERING_SMOKE_COMPLETE_SEMANTIC_ACCEPTANCE_FAILED**
+
+The current operator directive supplied new bounded approval. Checkpoint 17 was reused for the exact
+missing adapter-save/reload and generation lifecycle; no repeat training occurred. Engineering gates
+are now complete, with 20/20 task-schema-valid generations. Controlled production quality remains
+weak at 6/17 schema-valid, 11 catastrophic, and 6/8 correct non-food rejections. See
+`artifacts/smoke_qwen35_2b/smoke_completion_result.json`, `predictions.json`,
+`training_task_predictions.json`, and `controlled_evaluation.json`.
+
+The repair used 301.88 seconds and USD 0.072606 additional restarted-Pod cost. Peak allocated VRAM was
+1,982.30 MiB and peak host RSS was 5,179.73 MiB. The former USD 0.69 historical budget failure remains
+recorded. The smoke adapter is informative only; it is not a final-checkpoint candidate.

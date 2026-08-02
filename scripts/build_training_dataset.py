@@ -10,7 +10,12 @@ from pathlib import Path
 import yaml
 
 from foodmini.data.manifest import read_jsonl_objects, read_manifest, write_jsonl_objects
-from foodmini.training.dataset_builder import build_mixture, build_smoke_supervision
+from foodmini.data.models import SplitRole
+from foodmini.training.dataset_builder import (
+    build_mixture,
+    build_partial_supervision,
+    build_smoke_supervision,
+)
 from foodmini.training.formatting import Qwen35ConversationAdapter
 
 
@@ -20,10 +25,17 @@ def main() -> int:
     parser.add_argument("config", type=Path)
     parser.add_argument("output", type=Path)
     parser.add_argument("--teacher-filtered", type=Path)
+    parser.add_argument("--role", choices=("train", "validation"), default="train")
     args = parser.parse_args()
     config = yaml.safe_load(args.config.read_text(encoding="utf-8"))
     if config.get("data", {}).get("supervision_mode") == "reviewed_field_level_partial":
-        supervision = build_smoke_supervision(read_manifest(args.manifest))
+        records = read_manifest(args.manifest)
+        is_smoke = int(config.get("data", {}).get("max_train_examples", 0)) == 20
+        supervision = (
+            build_smoke_supervision(records)
+            if is_smoke
+            else build_partial_supervision(records, required_role=SplitRole(args.role))
+        )
         write_jsonl_objects(args.output, (item.to_dict() for item in supervision))
         counts: dict[str, int] = {}
         for item in supervision:

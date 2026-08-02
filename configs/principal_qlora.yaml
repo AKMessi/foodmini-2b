@@ -1,0 +1,39 @@
+phase: principal_gold_qlora
+enabled: true
+experiment_id: foodmini_qwen35_2b_v0_1_principal_gold
+model:
+  id: Qwen/Qwen3.5-2B
+  revision: 15852e8c16360a2fea060d615a32b45270f8a8fc
+  quantization: nf4_double_quant_bf16
+  freeze_vision_encoder: true
+  lora:
+    rank: 16
+    alpha: 32
+    dropout: 0.05
+    target_scope: runtime_discovered_language_linear_layers
+data:
+  supervision_mode: reviewed_field_level_partial
+  max_train_examples: 1708
+  train_manifest: data/manifests/frozen_v0_1/principal_train.jsonl
+  validation_manifest: data/manifests/frozen_v0_1/principal_validation.jsonl
+  train_dataset: data/training/principal_train.jsonl
+  validation_dataset: data/training/principal_validation.jsonl
+training:
+  seed: 20260802
+  max_steps: 427
+  micro_batch_size: 1
+  gradient_accumulation_steps: 4
+  learning_rate: 0.00015
+  warmup_ratio: 0.03
+  weight_decay: 0.01
+  max_length: 4096
+  max_pixels: 262144
+  validation_examples: 32
+  evaluation_steps: 100
+  save_steps: 75
+  logging_steps: 5
+  max_grad_norm: 1.0
+  gradient_checkpointing: true
+budget:
+  finalization_reserve_usd: 0.70
+  minimum_start_remaining_usd: 1.50

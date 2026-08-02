@@ -79,7 +79,9 @@ def validate_teacher_output(
     component_consistent = _component_consistency(output, record) if schema_valid else None
     calorie_ok = calorie_consistency(output) if schema_valid else None
     uncertainties = output.get("uncertainties", []) if isinstance(output, dict) else []
-    needs_uncertainty = bool(foods) and any(food.get("confidence") == "low" for food in foods)
+    needs_uncertainty = bool(foods) and any(
+        isinstance(food, dict) and food.get("confidence") == "low" for food in foods
+    )
     uncertainty_quality = "adequate" if (not needs_uncertainty or uncertainties) else "missing"
 
     reasons: list[str] = []

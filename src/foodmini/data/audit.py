@@ -152,13 +152,14 @@ def audit_records(
             )
 
     hash_items = sorted(hashes.items())
+    records_by_id = {item.example_id: item for item in items}
     for index, (first_id, first_hash) in enumerate(hash_items):
-        first = next(item for item in items if item.example_id == first_id)
+        first = records_by_id[first_id]
         for second_id, second_hash in hash_items[index + 1 :]:
             distance = hamming_distance(first_hash, second_hash)
             if distance > perceptual_threshold:
                 continue
-            second = next(item for item in items if item.example_id == second_id)
+            second = records_by_id[second_id]
             severity = "critical" if first.role != second.role else "warning"
             code = "perceptual_leakage" if severity == "critical" else "perceptual_duplicate"
             issues.append(

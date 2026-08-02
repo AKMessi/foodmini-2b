@@ -15,23 +15,11 @@ from foodmini.teacher.backends import (
     LocalTransformersBackend,
     OpenAICompatibleBackend,
 )
+from foodmini.teacher.parsing import parse_teacher_response
 from foodmini.teacher.prompt import PROMPT_VERSION, build_teacher_prompt
 from foodmini.teacher.validation import validate_teacher_output
 from foodmini.utils.jsonl import AppendOnlyJsonl
 from foodmini.utils.provenance import collect_provenance
-
-
-def _extract_json(text: str) -> dict:
-    stripped = text.strip()
-    if stripped.startswith("```"):
-        lines = stripped.splitlines()
-        stripped = "\n".join(lines[1:-1])
-        if stripped.lstrip().startswith("json"):
-            stripped = stripped.lstrip()[4:].lstrip()
-    value = json.loads(stripped)
-    if not isinstance(value, dict):
-        raise ValueError("teacher response must be a JSON object")
-    return value
 
 
 def main() -> int:
@@ -104,13 +92,21 @@ def main() -> int:
             failures += 1
             continue
         try:
-            output = _extract_json(response_text)
+            output, normalizations, raw_parsed_output = parse_teacher_response(response_text)
             decision = validate_teacher_output(output, record)
-            parsed.append({"example_id": record.example_id, "output": output})
+            parsed.append(
+                {
+                    "example_id": record.example_id,
+                    "raw_parsed_output": raw_parsed_output,
+                    "output": output,
+                    "normalizations": list(normalizations),
+                }
+            )
             filtered.append(
                 {
                     "example_id": record.example_id,
                     "output": output,
+                    "normalizations": list(normalizations),
                     "validation": decision.to_dict(),
                 }
             )

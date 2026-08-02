@@ -256,7 +256,11 @@ def _portion_supervision(record: ExampleRecord) -> TrainingSupervisionRecord:
                 ),
             ]
         )
-    measured_total = round(sum(record.component_masses_g.values()))
+    measured_total = round(
+        record.measured_total_mass_g
+        if record.measured_total_mass_g is not None
+        else sum(record.component_masses_g.values())
+    )
     target: dict[str, Any] = {
         "is_food": True,
         "foods": foods,
@@ -273,8 +277,17 @@ def _portion_supervision(record: ExampleRecord) -> TrainingSupervisionRecord:
             record=record,
             target_path="measured_total_mass_g",
             field_path=MEASURED_TOTAL_FIELD,
-            source_kind="deterministic_measured_sum",
-            notes="Sum of measured manifest component masses, rounded to the nearest gram.",
+            source_kind=(
+                "measured_dataset_record"
+                if record.measured_total_mass_g is not None
+                else "deterministic_measured_sum"
+            ),
+            notes=(
+                "Value is copied from the source dish-level mass annotation and rounded to the "
+                "nearest gram."
+                if record.measured_total_mass_g is not None
+                else "Sum of measured manifest component masses, rounded to the nearest gram."
+            ),
         )
     )
     nutrition = {}
@@ -341,12 +354,14 @@ def _non_food_supervision(record: ExampleRecord) -> TrainingSupervisionRecord:
     )
 
 
-def build_smoke_supervision(records: Iterable[ExampleRecord]) -> list[TrainingSupervisionRecord]:
+def build_partial_supervision(
+    records: Iterable[ExampleRecord], *, required_role: SplitRole = SplitRole.TRAIN
+) -> list[TrainingSupervisionRecord]:
     output: list[TrainingSupervisionRecord] = []
     for record in sorted(records, key=lambda item: item.example_id):
-        if record.role != SplitRole.TRAIN:
+        if record.role != required_role:
             raise ValueError(
-                f"{record.example_id}: smoke supervision may contain only train-role data"
+                f"{record.example_id}: supervision may contain only {required_role.value}-role data"
             )
         if record.is_non_food:
             output.append(_non_food_supervision(record))
@@ -354,6 +369,11 @@ def build_smoke_supervision(records: Iterable[ExampleRecord]) -> list[TrainingSu
             output.append(_portion_supervision(record))
         else:
             output.append(_recognition_supervision(record))
+    return output
+
+
+def build_smoke_supervision(records: Iterable[ExampleRecord]) -> list[TrainingSupervisionRecord]:
+    output = build_partial_supervision(records)
     counts = {
         task: sum(item.task_type == task for item in output) for task in SupervisionTaskType
     }

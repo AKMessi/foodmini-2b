@@ -60,3 +60,28 @@ visual grid collation.
 
 Because mandatory acceptance gates are missing, this smoke test did not pass and does not authorize
 teacher generation or production training.
+
+## Restarted-Pod engineering completion
+
+Date: 2026-08-02 UTC. The current operator directive authorized a bounded repair on the restarted
+Pod. The repair reused checkpoint 17 and did not repeat training. It corrected a genuine production
+prompt implementation error: the prompt referred to the schema without spelling out its field names.
+The complete required keys and exact non-food branch are now explicit, and a regression test locks
+that behavior.
+
+The repaired path demonstrated normal adapter save, adapter unload/reload, 20 task-specific
+generations, and 17 controlled production generations. All 20 task outputs passed their task schema.
+The adapter lifecycle and generation pipeline are therefore engineering-complete. Measured repair
+runtime was 301.88 seconds, incremental restarted-Pod cost was USD 0.072606, peak allocated VRAM was
+1,982.30 MiB, and peak host RSS was 5,179.73 MiB.
+
+Semantic acceptance still failed and is not hidden: only 6/17 controlled outputs passed the complete
+production schema; the controlled evaluator counted 11 catastrophic outputs. Non-food rejection was
+6/8 and met that isolated gate. Most food failures emitted `is_food: true` with an empty food list and
+null nutrition, reflecting destructive transfer from partial-schema smoke supervision. Two non-food
+generations did not yield a JSON object. These are quality failures, not missing execution evidence.
+
+The historical USD 0.69 smoke budget gate remains failed because the prior Pod's final handoff cost
+was USD 0.784338. It was not retroactively rewritten. Under the restarted repair allocation, the
+engineering pipeline is valid but the 20-example adapter is semantically unacceptable and must not be
+selected as the final model.

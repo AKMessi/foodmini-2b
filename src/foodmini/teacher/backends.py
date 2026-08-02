@@ -102,26 +102,40 @@ class LocalTransformersBackend:
         torch.manual_seed(seed)
         messages = [
             {
+                "role": "system",
+                "content": [
+                    {
+                        "type": "text",
+                        "text": (
+                            "You are a structured visual evidence extractor. Obey the requested "
+                            "JSON contract exactly and never emit Markdown, advice, or reasoning."
+                        ),
+                    }
+                ],
+            },
+            {
                 "role": "user",
                 "content": [
                     {"type": "image", "image": str(image_path)},
                     {"type": "text", "text": prompt},
                 ],
-            }
+            },
+            {"role": "assistant", "content": [{"type": "text", "text": "{"}]},
         ]
         inputs = processor.apply_chat_template(
             messages,
             tokenize=True,
-            add_generation_prompt=True,
+            add_generation_prompt=False,
+            continue_final_message=True,
             return_dict=True,
             return_tensors="pt",
         ).to(model.device)
         with torch.no_grad():
             generated = model.generate(
-                **inputs, max_new_tokens=768, do_sample=False, use_cache=True
+                **inputs, max_new_tokens=512, do_sample=False, use_cache=True
             )
         tail = generated[:, inputs["input_ids"].shape[1] :]
-        text = processor.batch_decode(tail, skip_special_tokens=True)[0]
+        text = "{" + processor.batch_decode(tail, skip_special_tokens=True)[0]
         return BackendResponse(
             text=text,
             runtime_metadata={

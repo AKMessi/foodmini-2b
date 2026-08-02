@@ -138,6 +138,7 @@ class ExampleRecord:
     food_labels: tuple[FoodComponentLabel, ...] = ()
     ingredient_labels: tuple[str, ...] = ()
     component_masses_g: dict[str, float] = field(default_factory=dict)
+    measured_total_mass_g: float | None = None
     nutrition_labels: NutritionLabels | None = None
     is_non_food: bool = False
     role: SplitRole = SplitRole.TRAIN
@@ -180,6 +181,12 @@ class ExampleRecord:
                 or not 0 <= mass <= 3000
             ):
                 errors.append(f"component_masses_g[{name!r}] must be numeric from 0 to 3000")
+        if self.measured_total_mass_g is not None and (
+            not isinstance(self.measured_total_mass_g, int | float)
+            or isinstance(self.measured_total_mass_g, bool)
+            or not 0 <= self.measured_total_mass_g <= 6000
+        ):
+            errors.append("measured_total_mass_g must be numeric from 0 to 6000 or null")
         if self.nutrition_labels is not None:
             errors.extend(self.nutrition_labels.validate())
         if self.is_non_food and self.food_labels:

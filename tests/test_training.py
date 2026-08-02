@@ -7,7 +7,11 @@ from types import SimpleNamespace
 import pytest
 
 from foodmini.training.collation import make_multimodal_collator
-from foodmini.training.formatting import Qwen35ConversationAdapter, assistant_start_index
+from foodmini.training.formatting import (
+    PRODUCTION_SYSTEM_PROMPT,
+    Qwen35ConversationAdapter,
+    assistant_start_index,
+)
 from foodmini.training.lifecycle import REQUIRED_GATES, SmokeLifecycle
 from foodmini.training.module_discovery import discover_lora_targets
 
@@ -94,6 +98,22 @@ def test_qwen_conversation_formatting_uses_mock_processor(valid_non_food) -> Non
     assistant = result["conversation"][-1]["content"][0]["text"]
     assert json.loads(assistant) == valid_non_food
     assert not result["generation"]
+
+
+def test_production_prompt_spells_out_strict_contract() -> None:
+    for required in (
+        "is_food",
+        "foods",
+        "uncertainties",
+        "direct_nutrition_estimate",
+        "estimated_mass_g",
+        "mass_range_g",
+        "visible_ingredients",
+        "cooking_method",
+        "confidence",
+    ):
+        assert required in PRODUCTION_SYSTEM_PROMPT
+    assert "Do not emit markdown or extra keys" in PRODUCTION_SYSTEM_PROMPT
 
 
 def test_module_discovery_excludes_vision_and_head() -> None:
