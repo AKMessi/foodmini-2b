@@ -55,7 +55,7 @@ def main() -> int:
         "threshold": args.threshold,
         "record_count": len(records),
         "pair_count": len(pairs),
-        "cross_partition_count": sum(pair["cross_partition"] for pair in pairs),
+        "cross_partition_count": sum(bool(pair["cross_partition"]) for pair in pairs),
         "pairs": pairs,
         "hashes": {record.example_id: value for record, value in values},
     }

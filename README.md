@@ -2,6 +2,20 @@
 
 FoodMini-2B is a research project to build a practical food vision-language model for 4-bit, on-device inference on iPhone 14 Pro and newer devices. The model should reject non-food images, identify every visible food component and visible ingredient, estimate component and total mass with honest ranges, infer cooking methods only from visible evidence, and emit strict JSON. Nutrition is primarily a deterministic database-lookup concern; model-generated calories and macros are secondary comparison fields.
 
+## v0.1 controlled-run outcome
+
+The bounded v0.1 run completed one 427-step grounded QLoRA epoch and selected checkpoint 300 using
+frozen validation. The adapter improves frozen-test food/non-food accuracy (74.02% to 77.94%),
+component F1 (10.78% to 22.99%), and portion MAE (59.18 g to 45.13 g), but strict production-schema
+validity remains only 10.78% and catastrophic outputs remain 89.71%. This is a preserved research
+checkpoint, not a production-safe food model.
+
+The merged Hugging Face model is verified against adapter inference. Multimodal BF16, Q8_0,
+Q5_K_M, and Q4_K_M GGUF files load and ingest images at the pinned llama.cpp revision, but exhibit a
+large food-rejection regression versus Transformers. An Apple-Silicon MLX conversion script is
+prepared; no MLX conversion or iPhone test is claimed. See [the final evaluation](reports/EVALUATION_REPORT.md),
+[model selection](reports/MODEL_SELECTION.md), and [model card](MODEL_CARD.md).
+
 ## Phase 0 decision
 
 The recommended student is [`Qwen/Qwen3.5-2B`](https://huggingface.co/Qwen/Qwen3.5-2B), pinned for research reproducibility to Hugging Face revision `15852e8c16360a2fea060d615a32b45270f8a8fc` as observed on 2026-08-02. It is the official post-trained, native multimodal 2B checkpoint, uses `Qwen3_5ForConditionalGeneration`, and includes the official Qwen vision processor files. Its model repository declares Apache-2.0.

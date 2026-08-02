@@ -1,6 +1,10 @@
 # Phase 2 GPU status
 
-Status: **BLOCKED_AFTER_GPU_SMOKE**
+Current status: **ENGINEERING_SMOKE_COMPLETE_SEMANTIC_ACCEPTANCE_FAILED**
+
+The `BLOCKED_AFTER_GPU_SMOKE` state below is retained as the historical incoming state. The
+restarted-Pod repair completed the missing engineering lifecycle without repeating training; the
+adapter still failed semantic production acceptance and was not promoted.
 
 The paid 20-example smoke established real Qwen3.5 NF4/BF16 load, real vision preprocessing, safe
 language-only LoRA discovery, frozen-vision forward/backward, checkpoint save, and checkpoint resume.
