@@ -1,0 +1,4340 @@
+{
+  "entries": [
+    {
+      "fdc_id": 2262074,
+      "name": "Almond butter, creamy",
+      "per_100g": {
+        "calories_kcal": 645.0,
+        "carbohydrates_g": 21.2,
+        "fat_g": 53.0,
+        "fibre_g": 9.72,
+        "protein_g": 20.8
+      },
+      "publication_date": "4/28/2022",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "as_published"
+    },
+    {
+      "fdc_id": 2257045,
+      "name": "Almond milk, unsweetened, plain, refrigerated",
+      "per_100g": {
+        "calories_kcal": 19.3,
+        "carbohydrates_g": 0.671,
+        "fat_g": 1.56,
+        "fibre_g": 0.0,
+        "protein_g": 0.656
+      },
+      "publication_date": "4/28/2022",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "as_published"
+    },
+    {
+      "fdc_id": 1999631,
+      "name": "Almond milk, unsweetened, plain, shelf stable",
+      "per_100g": {
+        "calories_kcal": 14.6,
+        "carbohydrates_g": 0.337,
+        "fat_g": 1.22,
+        "fibre_g": 0.0,
+        "protein_g": 0.555
+      },
+      "publication_date": "10/28/2021",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "as_published"
+    },
+    {
+      "fdc_id": 2747652,
+      "name": "Anchovies, canned in olive oil, with salt, drained",
+      "per_100g": {
+        "calories_kcal": 206.0,
+        "carbohydrates_g": 2.41,
+        "fat_g": 9.85,
+        "protein_g": 26.9
+      },
+      "publication_date": "12/18/2025",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "canned"
+    },
+    {
+      "fdc_id": 2003590,
+      "name": "Apple juice, with added vitamin C, from concentrate, shelf stable",
+      "per_100g": {
+        "calories_kcal": 48.4,
+        "carbohydrates_g": 11.4,
+        "fat_g": 0.286,
+        "protein_g": 0.086
+      },
+      "publication_date": "10/28/2021",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "as_published"
+    },
+    {
+      "fdc_id": 1750340,
+      "name": "Apples, fuji, with skin, raw",
+      "per_100g": {
+        "calories_kcal": 64.7,
+        "carbohydrates_g": 15.7,
+        "fat_g": 0.162,
+        "fibre_g": 2.08,
+        "protein_g": 0.148
+      },
+      "publication_date": "10/30/2020",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "raw"
+    },
+    {
+      "fdc_id": 1750341,
+      "name": "Apples, gala, with skin, raw",
+      "per_100g": {
+        "calories_kcal": 61.0,
+        "carbohydrates_g": 14.8,
+        "fat_g": 0.15,
+        "fibre_g": 2.11,
+        "protein_g": 0.133
+      },
+      "publication_date": "10/30/2020",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "raw"
+    },
+    {
+      "fdc_id": 1750342,
+      "name": "Apples, granny smith, with skin, raw",
+      "per_100g": {
+        "calories_kcal": 58.9,
+        "carbohydrates_g": 14.1,
+        "fat_g": 0.138,
+        "fibre_g": 2.51,
+        "protein_g": 0.266
+      },
+      "publication_date": "10/30/2020",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "raw"
+    },
+    {
+      "fdc_id": 1750343,
+      "name": "Apples, honeycrisp, with skin, raw",
+      "per_100g": {
+        "calories_kcal": 60.0,
+        "carbohydrates_g": 14.7,
+        "fat_g": 0.1,
+        "fibre_g": 1.72,
+        "protein_g": 0.102
+      },
+      "publication_date": "10/30/2020",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "raw"
+    },
+    {
+      "fdc_id": 1750339,
+      "name": "Apples, red delicious, with skin, raw",
+      "per_100g": {
+        "calories_kcal": 61.8,
+        "carbohydrates_g": 14.8,
+        "fat_g": 0.212,
+        "fibre_g": 2.04,
+        "protein_g": 0.188
+      },
+      "publication_date": "10/30/2020",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "raw"
+    },
+    {
+      "fdc_id": 2346414,
+      "name": "Applesauce, unsweetened, with added vitamin C",
+      "per_100g": {
+        "calories_kcal": 51.6,
+        "carbohydrates_g": 12.3,
+        "fat_g": 0.162,
+        "protein_g": 0.273
+      },
+      "publication_date": "10/28/2022",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "as_published"
+    },
+    {
+      "fdc_id": 2710815,
+      "name": "Apricot, with skin, raw",
+      "per_100g": {
+        "calories_kcal": 48.4,
+        "carbohydrates_g": 10.2,
+        "fat_g": 0.405,
+        "fibre_g": 1.51,
+        "protein_g": 0.961
+      },
+      "publication_date": "10/31/2024",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "raw"
+    },
+    {
+      "fdc_id": 2710822,
+      "name": "Arugula, baby, raw",
+      "per_100g": {
+        "calories_kcal": 31.0,
+        "carbohydrates_g": 5.37,
+        "fat_g": 0.325,
+        "fibre_g": 2.28,
+        "protein_g": 1.65
+      },
+      "publication_date": "10/31/2024",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "raw"
+    },
+    {
+      "fdc_id": 2710823,
+      "name": "Asparagus, green, raw",
+      "per_100g": {
+        "calories_kcal": 28.1,
+        "carbohydrates_g": 5.1,
+        "fat_g": 0.216,
+        "fibre_g": 1.88,
+        "protein_g": 1.44
+      },
+      "publication_date": "10/31/2024",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "raw"
+    },
+    {
+      "fdc_id": 2710824,
+      "name": "Avocado, Hass, peeled, raw",
+      "per_100g": {
+        "calories_kcal": 223.0,
+        "carbohydrates_g": 8.32,
+        "fat_g": 20.3,
+        "protein_g": 1.81
+      },
+      "publication_date": "10/31/2024",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "raw"
+    },
+    {
+      "fdc_id": 1105073,
+      "name": "Bananas, overripe, raw",
+      "per_100g": {
+        "calories_kcal": 85.0,
+        "carbohydrates_g": 20.1,
+        "fat_g": 0.22,
+        "fibre_g": 1.7,
+        "protein_g": 0.73
+      },
+      "publication_date": "4/1/2020",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "raw"
+    },
+    {
+      "fdc_id": 1105314,
+      "name": "Bananas, ripe and slightly ripe, raw",
+      "per_100g": {
+        "calories_kcal": 97.0,
+        "carbohydrates_g": 23.0,
+        "fat_g": 0.29,
+        "fibre_g": 1.7,
+        "protein_g": 0.74
+      },
+      "publication_date": "4/1/2020",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "raw"
+    },
+    {
+      "fdc_id": 2644285,
+      "name": "Beans, black, canned, sodium added, drained and rinsed",
+      "per_100g": {
+        "calories_kcal": 115.0,
+        "carbohydrates_g": 19.8,
+        "fat_g": 1.27,
+        "protein_g": 6.91
+      },
+      "publication_date": "10/26/2023",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "canned"
+    },
+    {
+      "fdc_id": 2644287,
+      "name": "Beans, cannellini, canned, sodium added, drained and rinsed",
+      "per_100g": {
+        "calories_kcal": 115.0,
+        "carbohydrates_g": 18.8,
+        "fat_g": 1.17,
+        "protein_g": 7.41
+      },
+      "publication_date": "10/26/2023",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "canned"
+    },
+    {
+      "fdc_id": 2644281,
+      "name": "Beans, cannellini, dry",
+      "per_100g": {
+        "calories_kcal": 345.0,
+        "carbohydrates_g": 59.8,
+        "fat_g": 2.2,
+        "protein_g": 21.6
+      },
+      "publication_date": "10/26/2023",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "as_published"
+    },
+    {
+      "fdc_id": 2644294,
+      "name": "Beans, great northern, canned, sodium added, drained and rinsed",
+      "per_100g": {
+        "calories_kcal": 117.0,
+        "carbohydrates_g": 19.3,
+        "fat_g": 1.27,
+        "protein_g": 7.03
+      },
+      "publication_date": "10/26/2023",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "canned"
+    },
+    {
+      "fdc_id": 2644289,
+      "name": "Beans, kidney, dark red, canned, sodium added, sugar added, drained and rinsed",
+      "per_100g": {
+        "calories_kcal": 127.0,
+        "carbohydrates_g": 21.0,
+        "fat_g": 1.26,
+        "protein_g": 7.8
+      },
+      "publication_date": "10/26/2023",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "canned"
+    },
+    {
+      "fdc_id": 2644290,
+      "name": "Beans, kidney, light red, canned, sodium added, sugar added, drained and rinsed",
+      "per_100g": {
+        "calories_kcal": 127.0,
+        "carbohydrates_g": 21.4,
+        "fat_g": 1.3,
+        "protein_g": 7.31
+      },
+      "publication_date": "10/26/2023",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "canned"
+    },
+    {
+      "fdc_id": 2644286,
+      "name": "Beans, navy, canned, sodium added, drained and rinsed",
+      "per_100g": {
+        "calories_kcal": 119.0,
+        "carbohydrates_g": 20.0,
+        "fat_g": 1.4,
+        "protein_g": 6.57
+      },
+      "publication_date": "10/26/2023",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "canned"
+    },
+    {
+      "fdc_id": 2644292,
+      "name": "Beans, pinto, canned, sodium added, drained and rinsed",
+      "per_100g": {
+        "calories_kcal": 117.0,
+        "carbohydrates_g": 19.6,
+        "fat_g": 1.27,
+        "protein_g": 6.69
+      },
+      "publication_date": "10/26/2023",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "canned"
+    },
+    {
+      "fdc_id": 321611,
+      "name": "Beans, snap, green, canned, regular pack, drained solids",
+      "per_100g": {
+        "calories_kcal": 21.0,
+        "carbohydrates_g": 4.11,
+        "fat_g": 0.39,
+        "protein_g": 1.04
+      },
+      "publication_date": "4/1/2019",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "canned"
+    },
+    {
+      "fdc_id": 2346400,
+      "name": "Beans, snap, green, raw",
+      "per_100g": {
+        "calories_kcal": 40.0,
+        "carbohydrates_g": 7.41,
+        "fat_g": 0.275,
+        "fibre_g": 3.01,
+        "protein_g": 1.97
+      },
+      "publication_date": "10/28/2022",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "raw"
+    },
+    {
+      "fdc_id": 2646174,
+      "name": "Beef, chuck, roast, boneless, choice, raw",
+      "per_100g": {
+        "calories_kcal": 232.0,
+        "carbohydrates_g": 0.0,
+        "fat_g": 17.8,
+        "protein_g": 18.4
+      },
+      "publication_date": "10/26/2023",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "raw"
+    },
+    {
+      "fdc_id": 2646175,
+      "name": "Beef, flank, steak, boneless, choice, raw",
+      "per_100g": {
+        "calories_kcal": 164.0,
+        "carbohydrates_g": 0.0,
+        "fat_g": 9.4,
+        "protein_g": 20.1
+      },
+      "publication_date": "10/26/2023",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "raw"
+    },
+    {
+      "fdc_id": 2514744,
+      "name": "Beef, ground, 80% lean meat / 20% fat, raw",
+      "per_100g": {
+        "calories_kcal": 243.0,
+        "carbohydrates_g": 0.0,
+        "fat_g": 19.4,
+        "protein_g": 17.5
+      },
+      "publication_date": "4/20/2023",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "raw"
+    },
+    {
+      "fdc_id": 2514743,
+      "name": "Beef, ground, 90% lean meat / 10% fat, raw",
+      "per_100g": {
+        "calories_kcal": 185.0,
+        "carbohydrates_g": 0.0,
+        "fat_g": 12.8,
+        "protein_g": 18.2
+      },
+      "publication_date": "4/20/2023",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "raw"
+    },
+    {
+      "fdc_id": 746758,
+      "name": "Beef, loin, tenderloin roast, separable lean only, boneless, trimmed to 0\" fat, select, cooked, roasted",
+      "per_100g": {
+        "calories_kcal": 176.0,
+        "carbohydrates_g": 0.0,
+        "fat_g": 6.36,
+        "protein_g": 27.7
+      },
+      "publication_date": "12/16/2019",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "cooked"
+    },
+    {
+      "fdc_id": 746759,
+      "name": "Beef, loin, top loin steak, boneless, lip-on, separable lean only, trimmed to 1/8\" fat, choice, raw",
+      "per_100g": {
+        "calories_kcal": 155.0,
+        "carbohydrates_g": 0.0,
+        "fat_g": 6.39,
+        "protein_g": 22.8
+      },
+      "publication_date": "12/16/2019",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "raw"
+    },
+    {
+      "fdc_id": 2646172,
+      "name": "Beef, ribeye, steak, boneless, choice, raw",
+      "per_100g": {
+        "calories_kcal": 254.0,
+        "carbohydrates_g": 0.0,
+        "fat_g": 20.0,
+        "protein_g": 18.7
+      },
+      "publication_date": "10/26/2023",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "raw"
+    },
+    {
+      "fdc_id": 746760,
+      "name": "Beef, round, eye of round roast, boneless, separable lean only, trimmed to 0\" fat, select, raw",
+      "per_100g": {
+        "calories_kcal": 122.0,
+        "carbohydrates_g": 0.0,
+        "fat_g": 2.48,
+        "protein_g": 23.4
+      },
+      "publication_date": "12/16/2019",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "raw"
+    },
+    {
+      "fdc_id": 746761,
+      "name": "Beef, round, top round roast, boneless, separable lean only, trimmed to 0\" fat, select, raw",
+      "per_100g": {
+        "calories_kcal": 123.0,
+        "carbohydrates_g": 0.0,
+        "fat_g": 2.41,
+        "protein_g": 23.7
+      },
+      "publication_date": "12/16/2019",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "raw"
+    },
+    {
+      "fdc_id": 2646173,
+      "name": "Beef, round, top round, boneless, choice, raw",
+      "per_100g": {
+        "calories_kcal": 141.0,
+        "carbohydrates_g": 0.852,
+        "fat_g": 5.7,
+        "protein_g": 21.5
+      },
+      "publication_date": "10/26/2023",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "raw"
+    },
+    {
+      "fdc_id": 2727572,
+      "name": "Beef, short loin (NY strip steak), raw",
+      "per_100g": {
+        "calories_kcal": 190.0,
+        "carbohydrates_g": 0.221,
+        "fat_g": 11.5,
+        "protein_g": 21.3
+      },
+      "publication_date": "4/24/2025",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "raw"
+    },
+    {
+      "fdc_id": 746762,
+      "name": "Beef, short loin, porterhouse steak, separable lean only, trimmed to 1/8\" fat, select, raw",
+      "per_100g": {
+        "calories_kcal": 145.0,
+        "carbohydrates_g": 0.0,
+        "fat_g": 5.32,
+        "protein_g": 22.7
+      },
+      "publication_date": "12/16/2019",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "raw"
+    },
+    {
+      "fdc_id": 746763,
+      "name": "Beef, short loin, t-bone steak, bone-in, separable lean only, trimmed to 1/8\" fat, choice, cooked, grilled",
+      "per_100g": {
+        "calories_kcal": 219.0,
+        "carbohydrates_g": 0.0,
+        "fat_g": 11.4,
+        "protein_g": 27.3
+      },
+      "publication_date": "12/16/2019",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "cooked"
+    },
+    {
+      "fdc_id": 2727574,
+      "name": "Beef, top sirloin steak, raw",
+      "per_100g": {
+        "calories_kcal": 140.0,
+        "carbohydrates_g": 0.218,
+        "fat_g": 5.71,
+        "protein_g": 22.0
+      },
+      "publication_date": "4/24/2025",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "raw"
+    },
+    {
+      "fdc_id": 2727573,
+      "name": "Beef,\u00a0tenderloin steak, raw",
+      "per_100g": {
+        "calories_kcal": 143.0,
+        "carbohydrates_g": 0.18,
+        "fat_g": 6.46,
+        "protein_g": 21.1
+      },
+      "publication_date": "4/24/2025",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "raw"
+    },
+    {
+      "fdc_id": 2747653,
+      "name": "Beet greens, raw",
+      "per_100g": {
+        "calories_kcal": 26.4,
+        "carbohydrates_g": 4.66,
+        "fat_g": 0.144,
+        "fibre_g": 2.58,
+        "protein_g": 1.61
+      },
+      "publication_date": "12/18/2025",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "raw"
+    },
+    {
+      "fdc_id": 2685576,
+      "name": "Beets, raw",
+      "per_100g": {
+        "calories_kcal": 44.6,
+        "carbohydrates_g": 8.79,
+        "fat_g": 0.302,
+        "fibre_g": 3.12,
+        "protein_g": 1.69
+      },
+      "publication_date": "4/18/2024",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "raw"
+    },
+    {
+      "fdc_id": 2727571,
+      "name": "Bison, ground, raw",
+      "per_100g": {
+        "calories_kcal": 159.0,
+        "carbohydrates_g": -0.15,
+        "fat_g": 8.88,
+        "protein_g": 19.9
+      },
+      "publication_date": "4/24/2025",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "raw"
+    },
+    {
+      "fdc_id": 2644293,
+      "name": "Blackeye pea, canned, sodium added, drained and rinsed",
+      "per_100g": {
+        "calories_kcal": 116.0,
+        "carbohydrates_g": 19.2,
+        "fat_g": 1.3,
+        "protein_g": 6.92
+      },
+      "publication_date": "10/26/2023",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "canned"
+    },
+    {
+      "fdc_id": 2644284,
+      "name": "Blackeye pea, dry",
+      "per_100g": {
+        "calories_kcal": 354.0,
+        "carbohydrates_g": 61.8,
+        "fat_g": 2.42,
+        "protein_g": 21.2
+      },
+      "publication_date": "10/26/2023",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "as_published"
+    },
+    {
+      "fdc_id": 2346411,
+      "name": "Blueberries, raw",
+      "per_100g": {
+        "calories_kcal": 63.9,
+        "carbohydrates_g": 14.6,
+        "fat_g": 0.306,
+        "protein_g": 0.703
+      },
+      "publication_date": "10/28/2022",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "raw"
+    },
+    {
+      "fdc_id": 747447,
+      "name": "Broccoli, raw",
+      "per_100g": {
+        "calories_kcal": 31.0,
+        "carbohydrates_g": 6.27,
+        "fat_g": 0.34,
+        "fibre_g": 2.4,
+        "protein_g": 2.57
+      },
+      "publication_date": "12/16/2019",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "raw"
+    },
+    {
+      "fdc_id": 2685575,
+      "name": "Brussels sprouts, raw",
+      "per_100g": {
+        "calories_kcal": 59.5,
+        "carbohydrates_g": 9.62,
+        "fat_g": 0.565,
+        "fibre_g": 4.78,
+        "protein_g": 3.98
+      },
+      "publication_date": "4/18/2024",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "raw"
+    },
+    {
+      "fdc_id": 2512378,
+      "name": "Buckwheat, whole grain",
+      "per_100g": {
+        "calories_kcal": 356.0,
+        "carbohydrates_g": 71.1,
+        "fat_g": 3.04,
+        "fibre_g": 4.05,
+        "protein_g": 11.1
+      },
+      "publication_date": "4/20/2023",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "as_published"
+    },
+    {
+      "fdc_id": 2710820,
+      "name": "Bulgur, dry, raw",
+      "per_100g": {
+        "calories_kcal": 372.0,
+        "carbohydrates_g": 75.9,
+        "fat_g": 2.42,
+        "fibre_g": 11.7,
+        "protein_g": 11.8
+      },
+      "publication_date": "10/31/2024",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "raw"
+    },
+    {
+      "fdc_id": 2259792,
+      "name": "Buttermilk, low fat",
+      "per_100g": {
+        "calories_kcal": 42.8,
+        "carbohydrates_g": 4.81,
+        "fat_g": 1.08,
+        "protein_g": 3.46
+      },
+      "publication_date": "4/28/2022",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "as_published"
+    },
+    {
+      "fdc_id": 2685572,
+      "name": "Cabbage, bok choy, raw",
+      "per_100g": {
+        "calories_kcal": 20.3,
+        "carbohydrates_g": 3.51,
+        "fat_g": 0.234,
+        "fibre_g": 1.26,
+        "protein_g": 1.02
+      },
+      "publication_date": "4/18/2024",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "raw"
+    },
+    {
+      "fdc_id": 2346407,
+      "name": "Cabbage, green, raw",
+      "per_100g": {
+        "calories_kcal": 31.4,
+        "carbohydrates_g": 6.38,
+        "fat_g": 0.228,
+        "protein_g": 0.961
+      },
+      "publication_date": "10/28/2022",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "raw"
+    },
+    {
+      "fdc_id": 2346408,
+      "name": "Cabbage, red, raw",
+      "per_100g": {
+        "calories_kcal": 34.1,
+        "carbohydrates_g": 6.79,
+        "fat_g": 0.214,
+        "protein_g": 1.24
+      },
+      "publication_date": "10/28/2022",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "raw"
+    },
+    {
+      "fdc_id": 2258587,
+      "name": "Carrots, baby, raw",
+      "per_100g": {
+        "calories_kcal": 40.8,
+        "carbohydrates_g": 9.08,
+        "fat_g": 0.138,
+        "fibre_g": 2.69,
+        "protein_g": 0.805
+      },
+      "publication_date": "4/28/2022",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "raw"
+    },
+    {
+      "fdc_id": 746764,
+      "name": "Carrots, frozen, unprepared",
+      "per_100g": {
+        "calories_kcal": 37.0,
+        "carbohydrates_g": 7.92,
+        "fat_g": 0.47,
+        "fibre_g": 3.2,
+        "protein_g": 0.81
+      },
+      "publication_date": "12/16/2019",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "as_published"
+    },
+    {
+      "fdc_id": 2258586,
+      "name": "Carrots, mature, raw",
+      "per_100g": {
+        "calories_kcal": 48.0,
+        "carbohydrates_g": 10.3,
+        "fat_g": 0.351,
+        "fibre_g": 3.1,
+        "protein_g": 0.941
+      },
+      "publication_date": "4/28/2022",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "raw"
+    },
+    {
+      "fdc_id": 2685573,
+      "name": "Cauliflower, raw",
+      "per_100g": {
+        "calories_kcal": 27.6,
+        "carbohydrates_g": 4.72,
+        "fat_g": 0.238,
+        "fibre_g": 1.95,
+        "protein_g": 1.64
+      },
+      "publication_date": "4/18/2024",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "raw"
+    },
+    {
+      "fdc_id": 2346405,
+      "name": "Celery, raw",
+      "per_100g": {
+        "calories_kcal": 16.7,
+        "carbohydrates_g": 3.32,
+        "fat_g": 0.162,
+        "protein_g": 0.492
+      },
+      "publication_date": "10/28/2022",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "raw"
+    },
+    {
+      "fdc_id": 747429,
+      "name": "Cheese, American, restaurant",
+      "per_100g": {
+        "calories_kcal": 375.0,
+        "carbohydrates_g": 6.35,
+        "fat_g": 31.1,
+        "protein_g": 17.5
+      },
+      "publication_date": "12/16/2019",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "as_published"
+    },
+    {
+      "fdc_id": 328637,
+      "name": "Cheese, cheddar",
+      "per_100g": {
+        "calories_kcal": 408.0,
+        "carbohydrates_g": 2.44,
+        "fat_g": 34.0,
+        "protein_g": 23.3
+      },
+      "publication_date": "4/1/2019",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "as_published"
+    },
+    {
+      "fdc_id": 2647443,
+      "name": "Cheese, cotija, solid",
+      "per_100g": {
+        "calories_kcal": 351.0,
+        "carbohydrates_g": 2.72,
+        "fat_g": 27.2,
+        "protein_g": 23.8
+      },
+      "publication_date": "10/26/2023",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "as_published"
+    },
+    {
+      "fdc_id": 328841,
+      "name": "Cheese, cottage, lowfat, 2% milkfat",
+      "per_100g": {
+        "calories_kcal": 84.0,
+        "carbohydrates_g": 4.31,
+        "fat_g": 2.3,
+        "protein_g": 11.0
+      },
+      "publication_date": "4/1/2019",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "as_published"
+    },
+    {
+      "fdc_id": 746765,
+      "name": "Cheese, dry white, queso seco",
+      "per_100g": {
+        "calories_kcal": 326.0,
+        "carbohydrates_g": 2.07,
+        "fat_g": 24.3,
+        "protein_g": 24.5
+      },
+      "publication_date": "12/16/2019",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "as_published"
+    },
+    {
+      "fdc_id": 2259796,
+      "name": "Cheese, feta, whole milk, crumbled",
+      "per_100g": {
+        "calories_kcal": 273.0,
+        "carbohydrates_g": 5.58,
+        "fat_g": 19.1,
+        "protein_g": 19.7
+      },
+      "publication_date": "4/28/2022",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "as_published"
+    },
+    {
+      "fdc_id": 2647438,
+      "name": "Cheese, monterey jack, solid",
+      "per_100g": {
+        "calories_kcal": 392.0,
+        "carbohydrates_g": 1.9,
+        "fat_g": 32.6,
+        "protein_g": 22.6
+      },
+      "publication_date": "10/26/2023",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "as_published"
+    },
+    {
+      "fdc_id": 329370,
+      "name": "Cheese, mozzarella, low moisture, part-skim",
+      "per_100g": {
+        "calories_kcal": 298.0,
+        "carbohydrates_g": 4.44,
+        "fat_g": 20.4,
+        "protein_g": 23.7
+      },
+      "publication_date": "4/1/2019",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "as_published"
+    },
+    {
+      "fdc_id": 2647441,
+      "name": "Cheese, oaxaca, solid",
+      "per_100g": {
+        "calories_kcal": 297.0,
+        "carbohydrates_g": 2.4,
+        "fat_g": 22.1,
+        "protein_g": 22.1
+      },
+      "publication_date": "10/26/2023",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "as_published"
+    },
+    {
+      "fdc_id": 325036,
+      "name": "Cheese, parmesan, grated",
+      "per_100g": {
+        "calories_kcal": 421.0,
+        "carbohydrates_g": 12.4,
+        "fat_g": 28.0,
+        "protein_g": 29.6
+      },
+      "publication_date": "4/1/2019",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "as_published"
+    },
+    {
+      "fdc_id": 2259795,
+      "name": "Cheese, parmesan, grated, refrigerated",
+      "per_100g": {
+        "calories_kcal": 403.0,
+        "carbohydrates_g": 4.33,
+        "fat_g": 29.5,
+        "protein_g": 30.1
+      },
+      "publication_date": "4/28/2022",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "as_published"
+    },
+    {
+      "fdc_id": 2647439,
+      "name": "Cheese, pasteurized process cheese food or product, American, singles",
+      "per_100g": {
+        "calories_kcal": 310.0,
+        "carbohydrates_g": 8.19,
+        "fat_g": 23.9,
+        "protein_g": 15.6
+      },
+      "publication_date": "10/26/2023",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "as_published"
+    },
+    {
+      "fdc_id": 325198,
+      "name": "Cheese, pasteurized process, American, vitamin D fortified",
+      "per_100g": {
+        "calories_kcal": 366.0,
+        "carbohydrates_g": 5.27,
+        "fat_g": 30.6,
+        "protein_g": 18.0
+      },
+      "publication_date": "4/1/2019",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "as_published"
+    },
+    {
+      "fdc_id": 2647440,
+      "name": "Cheese, provolone, sliced",
+      "per_100g": {
+        "calories_kcal": 357.0,
+        "carbohydrates_g": 2.45,
+        "fat_g": 28.1,
+        "protein_g": 23.5
+      },
+      "publication_date": "10/26/2023",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "as_published"
+    },
+    {
+      "fdc_id": 2647442,
+      "name": "Cheese, queso fresco, solid",
+      "per_100g": {
+        "calories_kcal": 298.0,
+        "carbohydrates_g": 2.96,
+        "fat_g": 23.4,
+        "protein_g": 18.9
+      },
+      "publication_date": "10/26/2023",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "as_published"
+    },
+    {
+      "fdc_id": 746766,
+      "name": "Cheese, ricotta, whole milk",
+      "per_100g": {
+        "calories_kcal": 157.0,
+        "carbohydrates_g": 6.86,
+        "fat_g": 11.0,
+        "protein_g": 7.81
+      },
+      "publication_date": "12/16/2019",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "as_published"
+    },
+    {
+      "fdc_id": 746767,
+      "name": "Cheese, swiss",
+      "per_100g": {
+        "calories_kcal": 393.0,
+        "carbohydrates_g": 1.44,
+        "fat_g": 31.0,
+        "protein_g": 27.0
+      },
+      "publication_date": "12/16/2019",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "as_published"
+    },
+    {
+      "fdc_id": 2346399,
+      "name": "Cherries, sweet, dark red, raw",
+      "per_100g": {
+        "calories_kcal": 70.5,
+        "carbohydrates_g": 16.2,
+        "fat_g": 0.192,
+        "protein_g": 1.04
+      },
+      "publication_date": "10/28/2022",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "raw"
+    },
+    {
+      "fdc_id": 2710819,
+      "name": "Chia seeds, dry, raw",
+      "per_100g": {
+        "calories_kcal": 517.0,
+        "carbohydrates_g": 38.3,
+        "fat_g": 32.9,
+        "protein_g": 17.0
+      },
+      "publication_date": "10/31/2024",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "raw"
+    },
+    {
+      "fdc_id": 2646170,
+      "name": "Chicken, breast, boneless, skinless, raw",
+      "per_100g": {
+        "calories_kcal": 106.0,
+        "carbohydrates_g": 0.0,
+        "fat_g": 1.93,
+        "protein_g": 22.5
+      },
+      "publication_date": "10/26/2023",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "raw"
+    },
+    {
+      "fdc_id": 2727569,
+      "name": "Chicken, breast, meat and skin, raw",
+      "per_100g": {
+        "calories_kcal": 127.0,
+        "carbohydrates_g": -0.428,
+        "fat_g": 4.78,
+        "protein_g": 21.4
+      },
+      "publication_date": "4/24/2025",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "raw"
+    },
+    {
+      "fdc_id": 331960,
+      "name": "Chicken, broiler or fryers, breast, skinless, boneless, meat only, cooked, braised",
+      "per_100g": {
+        "calories_kcal": 166.0,
+        "carbohydrates_g": 0.0,
+        "fat_g": 3.24,
+        "protein_g": 32.1
+      },
+      "publication_date": "4/1/2019",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "cooked"
+    },
+    {
+      "fdc_id": 331897,
+      "name": "Chicken, broilers or fryers, drumstick, meat only, cooked, braised",
+      "per_100g": {
+        "calories_kcal": 156.0,
+        "carbohydrates_g": 0.0,
+        "fat_g": 5.95,
+        "protein_g": 23.9
+      },
+      "publication_date": "4/1/2019",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "cooked"
+    },
+    {
+      "fdc_id": 2727566,
+      "name": "Chicken, drumstick, meat and skin, raw",
+      "per_100g": {
+        "calories_kcal": 125.0,
+        "carbohydrates_g": -0.475,
+        "fat_g": 5.94,
+        "protein_g": 18.4
+      },
+      "publication_date": "4/24/2025",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "raw"
+    },
+    {
+      "fdc_id": 2514746,
+      "name": "Chicken, ground, with additives, raw",
+      "per_100g": {
+        "calories_kcal": 133.0,
+        "carbohydrates_g": 0.0,
+        "fat_g": 7.16,
+        "protein_g": 17.9
+      },
+      "publication_date": "4/20/2023",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "raw"
+    },
+    {
+      "fdc_id": 2646171,
+      "name": "Chicken, thigh, boneless, skinless, raw",
+      "per_100g": {
+        "calories_kcal": 144.0,
+        "carbohydrates_g": 0.0,
+        "fat_g": 7.92,
+        "protein_g": 18.6
+      },
+      "publication_date": "10/26/2023",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "raw"
+    },
+    {
+      "fdc_id": 2727567,
+      "name": "Chicken, thigh, meat and skin, raw",
+      "per_100g": {
+        "calories_kcal": 188.0,
+        "carbohydrates_g": -0.173,
+        "fat_g": 13.4,
+        "protein_g": 17.1
+      },
+      "publication_date": "4/24/2025",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "raw"
+    },
+    {
+      "fdc_id": 2727568,
+      "name": "Chicken, wing, meat and skin, raw",
+      "per_100g": {
+        "calories_kcal": 168.0,
+        "carbohydrates_g": -0.459,
+        "fat_g": 10.6,
+        "protein_g": 18.4
+      },
+      "publication_date": "4/24/2025",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "raw"
+    },
+    {
+      "fdc_id": 2644288,
+      "name": "Chickpeas (garbanzo beans, bengal gram), canned, sodium added, drained and rinsed",
+      "per_100g": {
+        "calories_kcal": 137.0,
+        "carbohydrates_g": 20.3,
+        "fat_g": 3.1,
+        "protein_g": 7.02
+      },
+      "publication_date": "10/26/2023",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "canned"
+    },
+    {
+      "fdc_id": 2644282,
+      "name": "Chickpeas, (garbanzo beans, bengal gram), dry",
+      "per_100g": {
+        "calories_kcal": 383.0,
+        "carbohydrates_g": 60.4,
+        "fat_g": 6.27,
+        "protein_g": 21.3
+      },
+      "publication_date": "10/26/2023",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "as_published"
+    },
+    {
+      "fdc_id": 2747654,
+      "name": "Cod, Pacific or Alaskan, frozen, wild caught",
+      "per_100g": {
+        "calories_kcal": 60.8,
+        "carbohydrates_g": 0.524,
+        "fat_g": 0.216,
+        "protein_g": 14.2
+      },
+      "publication_date": "12/18/2025",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "as_published"
+    },
+    {
+      "fdc_id": 2685574,
+      "name": "Collards, raw",
+      "per_100g": {
+        "calories_kcal": 46.9,
+        "carbohydrates_g": 7.02,
+        "fat_g": 0.77,
+        "fibre_g": 3.82,
+        "protein_g": 2.97
+      },
+      "publication_date": "4/18/2024",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "raw"
+    },
+    {
+      "fdc_id": 333008,
+      "name": "Cookies, oatmeal, soft, with raisins",
+      "per_100g": {
+        "calories_kcal": 430.0,
+        "carbohydrates_g": 69.6,
+        "fat_g": 14.3,
+        "fibre_g": 3.3,
+        "protein_g": 5.79
+      },
+      "publication_date": "4/1/2019",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "as_published"
+    },
+    {
+      "fdc_id": 2710835,
+      "name": "Corn flour, masa harina, white or yellow, dry, raw",
+      "per_100g": {
+        "calories_kcal": 376.0,
+        "carbohydrates_g": 76.7,
+        "fat_g": 4.34,
+        "fibre_g": 7.04,
+        "protein_g": 7.56
+      },
+      "publication_date": "10/31/2024",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "raw"
+    },
+    {
+      "fdc_id": 2710826,
+      "name": "Corn, sweet, yellow and white kernels, \u00a0fresh, raw",
+      "per_100g": {
+        "calories_kcal": 84.6,
+        "carbohydrates_g": 14.7,
+        "fat_g": 1.63,
+        "fibre_g": 2.43,
+        "protein_g": 2.79
+      },
+      "publication_date": "10/31/2024",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "raw"
+    },
+    {
+      "fdc_id": 2346384,
+      "name": "Cottage cheese, full fat, large or small curd",
+      "per_100g": {
+        "calories_kcal": 103.0,
+        "carbohydrates_g": 4.6,
+        "fat_g": 4.22,
+        "protein_g": 11.6
+      },
+      "publication_date": "10/28/2022",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "as_published"
+    },
+    {
+      "fdc_id": 2003594,
+      "name": "Cranberry juice, not fortified, from concentrate, shelf stable",
+      "per_100g": {
+        "calories_kcal": 32.1,
+        "carbohydrates_g": 7.26,
+        "fat_g": 0.338,
+        "protein_g": 0.0
+      },
+      "publication_date": "10/28/2021",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "as_published"
+    },
+    {
+      "fdc_id": 2346385,
+      "name": "Cream cheese, full fat, block",
+      "per_100g": {
+        "calories_kcal": 343.0,
+        "carbohydrates_g": 4.56,
+        "fat_g": 33.5,
+        "protein_g": 5.79
+      },
+      "publication_date": "10/28/2022",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "as_published"
+    },
+    {
+      "fdc_id": 2346386,
+      "name": "Cream, heavy",
+      "per_100g": {
+        "calories_kcal": 343.0,
+        "carbohydrates_g": 3.8,
+        "fat_g": 35.6,
+        "protein_g": 2.02
+      },
+      "publication_date": "10/28/2022",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "as_published"
+    },
+    {
+      "fdc_id": 2346387,
+      "name": "Cream, sour, full fat",
+      "per_100g": {
+        "calories_kcal": 196.0,
+        "carbohydrates_g": 5.56,
+        "fat_g": 18.0,
+        "protein_g": 3.07
+      },
+      "publication_date": "10/28/2022",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "as_published"
+    },
+    {
+      "fdc_id": 2684446,
+      "name": "Crustaceans, crab, blue swimming, lump, pasteurized, refrigerated",
+      "per_100g": {
+        "calories_kcal": 81.0,
+        "carbohydrates_g": 0.0,
+        "fat_g": 0.808,
+        "protein_g": 18.6
+      },
+      "publication_date": "4/18/2024",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "as_published"
+    },
+    {
+      "fdc_id": 2684443,
+      "name": "Crustaceans, shrimp, farm raised, raw",
+      "per_100g": {
+        "calories_kcal": 71.4,
+        "carbohydrates_g": 0.485,
+        "fat_g": 0.801,
+        "protein_g": 15.6
+      },
+      "publication_date": "4/18/2024",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "raw"
+    },
+    {
+      "fdc_id": 2346406,
+      "name": "Cucumber, with peel, raw",
+      "per_100g": {
+        "calories_kcal": 15.9,
+        "carbohydrates_g": 2.95,
+        "fat_g": 0.178,
+        "protein_g": 0.625
+      },
+      "publication_date": "10/28/2022",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "raw"
+    },
+    {
+      "fdc_id": 323793,
+      "name": "Egg, white, dried",
+      "per_100g": {
+        "calories_kcal": 376.0,
+        "carbohydrates_g": 6.02,
+        "fat_g": 0.65,
+        "protein_g": 79.9
+      },
+      "publication_date": "4/1/2019",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "as_published"
+    },
+    {
+      "fdc_id": 323697,
+      "name": "Egg, white, raw, frozen, pasteurized",
+      "per_100g": {
+        "calories_kcal": 48.0,
+        "carbohydrates_g": 0.74,
+        "fat_g": 0.16,
+        "protein_g": 10.1
+      },
+      "publication_date": "4/1/2019",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "raw"
+    },
+    {
+      "fdc_id": 329490,
+      "name": "Egg, whole, dried",
+      "per_100g": {
+        "calories_kcal": 575.0,
+        "carbohydrates_g": 1.87,
+        "fat_g": 39.8,
+        "protein_g": 48.1
+      },
+      "publication_date": "4/1/2019",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "as_published"
+    },
+    {
+      "fdc_id": 323604,
+      "name": "Egg, whole, raw, frozen, pasteurized",
+      "per_100g": {
+        "calories_kcal": 150.0,
+        "carbohydrates_g": 0.91,
+        "fat_g": 10.3,
+        "protein_g": 12.3
+      },
+      "publication_date": "4/1/2019",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "raw"
+    },
+    {
+      "fdc_id": 329716,
+      "name": "Egg, yolk, dried",
+      "per_100g": {
+        "calories_kcal": 654.0,
+        "carbohydrates_g": 1.07,
+        "fat_g": 55.5,
+        "protein_g": 34.2
+      },
+      "publication_date": "4/1/2019",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "as_published"
+    },
+    {
+      "fdc_id": 329596,
+      "name": "Egg, yolk, raw, frozen, pasteurized",
+      "per_100g": {
+        "calories_kcal": 296.0,
+        "carbohydrates_g": 0.59,
+        "fat_g": 25.1,
+        "protein_g": 15.6
+      },
+      "publication_date": "4/1/2019",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "raw"
+    },
+    {
+      "fdc_id": 2685577,
+      "name": "Eggplant, raw",
+      "per_100g": {
+        "calories_kcal": 26.1,
+        "carbohydrates_g": 5.4,
+        "fat_g": 0.12,
+        "fibre_g": 2.45,
+        "protein_g": 0.852
+      },
+      "publication_date": "4/18/2024",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "raw"
+    },
+    {
+      "fdc_id": 747997,
+      "name": "Eggs, Grade A, Large, egg white",
+      "per_100g": {
+        "calories_kcal": 55.0,
+        "carbohydrates_g": 2.36,
+        "fat_g": 0.0,
+        "protein_g": 10.7
+      },
+      "publication_date": "12/16/2019",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "as_published"
+    },
+    {
+      "fdc_id": 748967,
+      "name": "Eggs, Grade A, Large, egg whole",
+      "per_100g": {
+        "calories_kcal": 148.0,
+        "carbohydrates_g": 0.96,
+        "fat_g": 9.96,
+        "fibre_g": 0.0,
+        "protein_g": 12.4
+      },
+      "publication_date": "12/16/2019",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "as_published"
+    },
+    {
+      "fdc_id": 748236,
+      "name": "Eggs, Grade A, Large, egg yolk",
+      "per_100g": {
+        "calories_kcal": 334.0,
+        "carbohydrates_g": 1.02,
+        "fat_g": 28.8,
+        "protein_g": 16.2
+      },
+      "publication_date": "12/16/2019",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "as_published"
+    },
+    {
+      "fdc_id": 2710827,
+      "name": "Einkorn, grain, dry, raw",
+      "per_100g": {
+        "calories_kcal": 369.0,
+        "carbohydrates_g": 68.7,
+        "fat_g": 3.81,
+        "fibre_g": 8.91,
+        "protein_g": 15.1
+      },
+      "publication_date": "10/31/2024",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "raw"
+    },
+    {
+      "fdc_id": 2710828,
+      "name": "Farro, pearled, dry, raw",
+      "per_100g": {
+        "calories_kcal": 367.0,
+        "carbohydrates_g": 72.1,
+        "fat_g": 3.1,
+        "fibre_g": 7.31,
+        "protein_g": 12.6
+      },
+      "publication_date": "10/31/2024",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "raw"
+    },
+    {
+      "fdc_id": 2747655,
+      "name": "Fennel, bulb, raw",
+      "per_100g": {
+        "calories_kcal": 26.9,
+        "carbohydrates_g": 5.49,
+        "fat_g": 0.14,
+        "fibre_g": 2.05,
+        "protein_g": 0.922
+      },
+      "publication_date": "12/18/2025",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "raw"
+    },
+    {
+      "fdc_id": 746768,
+      "name": "Figs, dried, uncooked",
+      "per_100g": {
+        "calories_kcal": 249.0,
+        "carbohydrates_g": 63.9,
+        "fat_g": 0.92,
+        "fibre_g": 9.8,
+        "protein_g": 3.3
+      },
+      "publication_date": "12/16/2019",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "cooked"
+    },
+    {
+      "fdc_id": 2684445,
+      "name": "Fish, catfish, farm raised, raw",
+      "per_100g": {
+        "calories_kcal": 129.0,
+        "carbohydrates_g": 0.0,
+        "fat_g": 7.31,
+        "protein_g": 16.5
+      },
+      "publication_date": "4/18/2024",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "raw"
+    },
+    {
+      "fdc_id": 2684444,
+      "name": "Fish, cod, Atlantic, wild caught, raw",
+      "per_100g": {
+        "calories_kcal": 66.0,
+        "carbohydrates_g": 0.0,
+        "fat_g": 0.668,
+        "protein_g": 16.1
+      },
+      "publication_date": "4/18/2024",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "raw"
+    },
+    {
+      "fdc_id": 333374,
+      "name": "Fish, haddock, raw",
+      "per_100g": {
+        "calories_kcal": 74.0,
+        "carbohydrates_g": 0.0,
+        "fat_g": 0.45,
+        "protein_g": 16.3
+      },
+      "publication_date": "4/1/2019",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "raw"
+    },
+    {
+      "fdc_id": 333476,
+      "name": "Fish, pollock, raw",
+      "per_100g": {
+        "calories_kcal": 56.0,
+        "carbohydrates_g": 0.0,
+        "fat_g": 0.41,
+        "protein_g": 12.3
+      },
+      "publication_date": "4/1/2019",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "raw"
+    },
+    {
+      "fdc_id": 2684441,
+      "name": "Fish, salmon, Atlantic, farm raised, raw",
+      "per_100g": {
+        "calories_kcal": 197.0,
+        "carbohydrates_g": 0.0,
+        "fat_g": 13.1,
+        "protein_g": 20.3
+      },
+      "publication_date": "4/18/2024",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "raw"
+    },
+    {
+      "fdc_id": 2684440,
+      "name": "Fish, salmon, sockeye, wild caught, raw",
+      "per_100g": {
+        "calories_kcal": 130.0,
+        "carbohydrates_g": 0.0,
+        "fat_g": 4.94,
+        "protein_g": 22.3
+      },
+      "publication_date": "4/18/2024",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "raw"
+    },
+    {
+      "fdc_id": 2684442,
+      "name": "Fish, tilapia, farm raised, raw",
+      "per_100g": {
+        "calories_kcal": 94.7,
+        "carbohydrates_g": 0.0,
+        "fat_g": 2.48,
+        "protein_g": 19.0
+      },
+      "publication_date": "4/18/2024",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "raw"
+    },
+    {
+      "fdc_id": 334194,
+      "name": "Fish, tuna, light, canned in water, drained solids",
+      "per_100g": {
+        "calories_kcal": 90.0,
+        "carbohydrates_g": 0.08,
+        "fat_g": 0.94,
+        "protein_g": 19.0
+      },
+      "publication_date": "4/1/2019",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "canned"
+    },
+    {
+      "fdc_id": 2262075,
+      "name": "Flaxseed, ground",
+      "per_100g": {
+        "calories_kcal": 545.0,
+        "carbohydrates_g": 34.4,
+        "fat_g": 37.3,
+        "fibre_g": 23.1,
+        "protein_g": 18.0
+      },
+      "publication_date": "4/28/2022",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "as_published"
+    },
+    {
+      "fdc_id": 2003586,
+      "name": "Flour, 00",
+      "per_100g": {
+        "calories_kcal": 357.0,
+        "carbohydrates_g": 74.4,
+        "fat_g": 1.52,
+        "fibre_g": 2.66,
+        "protein_g": 11.4
+      },
+      "publication_date": "10/28/2021",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "as_published"
+    },
+    {
+      "fdc_id": 2261420,
+      "name": "Flour, almond",
+      "per_100g": {
+        "calories_kcal": 622.0,
+        "carbohydrates_g": 16.2,
+        "fat_g": 50.2,
+        "fibre_g": 9.27,
+        "protein_g": 26.2
+      },
+      "publication_date": "4/28/2022",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "as_published"
+    },
+    {
+      "fdc_id": 2512371,
+      "name": "Flour, amaranth",
+      "per_100g": {
+        "calories_kcal": 384.0,
+        "carbohydrates_g": 68.8,
+        "fat_g": 6.24,
+        "fibre_g": 7.21,
+        "protein_g": 13.2
+      },
+      "publication_date": "4/20/2023",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "as_published"
+    },
+    {
+      "fdc_id": 2512376,
+      "name": "Flour, barley",
+      "per_100g": {
+        "calories_kcal": 367.0,
+        "carbohydrates_g": 77.4,
+        "fat_g": 2.45,
+        "fibre_g": 12.8,
+        "protein_g": 8.72
+      },
+      "publication_date": "4/20/2023",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "as_published"
+    },
+    {
+      "fdc_id": 790146,
+      "name": "Flour, bread, white, enriched, unbleached",
+      "per_100g": {
+        "calories_kcal": 363.0,
+        "carbohydrates_g": 72.8,
+        "fat_g": 1.65,
+        "protein_g": 14.3
+      },
+      "publication_date": "4/1/2020",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "as_published"
+    },
+    {
+      "fdc_id": 2512374,
+      "name": "Flour, buckwheat",
+      "per_100g": {
+        "calories_kcal": 358.0,
+        "carbohydrates_g": 75.0,
+        "fat_g": 2.48,
+        "fibre_g": 10.4,
+        "protein_g": 8.88
+      },
+      "publication_date": "4/20/2023",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "as_published"
+    },
+    {
+      "fdc_id": 2512377,
+      "name": "Flour, cassava",
+      "per_100g": {
+        "calories_kcal": 357.0,
+        "carbohydrates_g": 87.3,
+        "fat_g": 0.494,
+        "fibre_g": 4.83,
+        "protein_g": 0.918
+      },
+      "publication_date": "4/20/2023",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "as_published"
+    },
+    {
+      "fdc_id": 2515377,
+      "name": "Flour, chestnut",
+      "per_100g": {
+        "calories_kcal": 385.0,
+        "carbohydrates_g": 80.5,
+        "fat_g": 4.64,
+        "fibre_g": 8.71,
+        "protein_g": 5.29
+      },
+      "publication_date": "4/20/2023",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "as_published"
+    },
+    {
+      "fdc_id": 2515382,
+      "name": "Flour, coconut",
+      "per_100g": {
+        "calories_kcal": 438.0,
+        "carbohydrates_g": 58.9,
+        "fat_g": 15.3,
+        "fibre_g": 34.2,
+        "protein_g": 16.1
+      },
+      "publication_date": "4/20/2023",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "as_published"
+    },
+    {
+      "fdc_id": 790276,
+      "name": "Flour, corn, yellow, fine meal, enriched",
+      "per_100g": {
+        "calories_kcal": 364.0,
+        "carbohydrates_g": 80.8,
+        "fat_g": 1.74,
+        "fibre_g": 4.3,
+        "protein_g": 6.2
+      },
+      "publication_date": "4/1/2020",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "as_published"
+    },
+    {
+      "fdc_id": 2261421,
+      "name": "Flour, oat, whole grain",
+      "per_100g": {
+        "calories_kcal": 389.0,
+        "carbohydrates_g": 69.9,
+        "fat_g": 6.31,
+        "fibre_g": 10.5,
+        "protein_g": 13.2
+      },
+      "publication_date": "4/28/2022",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "as_published"
+    },
+    {
+      "fdc_id": 1104913,
+      "name": "Flour, pastry, unenriched, unbleached",
+      "per_100g": {
+        "calories_kcal": 358.0,
+        "carbohydrates_g": 77.2,
+        "fat_g": 1.64,
+        "protein_g": 8.75
+      },
+      "publication_date": "10/30/2020",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "as_published"
+    },
+    {
+      "fdc_id": 2261422,
+      "name": "Flour, potato",
+      "per_100g": {
+        "calories_kcal": 361.0,
+        "carbohydrates_g": 79.9,
+        "fat_g": 0.951,
+        "fibre_g": 5.4,
+        "protein_g": 8.11
+      },
+      "publication_date": "4/28/2022",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "as_published"
+    },
+    {
+      "fdc_id": 2512372,
+      "name": "Flour, quinoa",
+      "per_100g": {
+        "calories_kcal": 385.0,
+        "carbohydrates_g": 69.5,
+        "fat_g": 6.6,
+        "fibre_g": 6.3,
+        "protein_g": 11.9
+      },
+      "publication_date": "4/20/2023",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "as_published"
+    },
+    {
+      "fdc_id": 1104812,
+      "name": "Flour, rice, brown",
+      "per_100g": {
+        "calories_kcal": 365.0,
+        "carbohydrates_g": 75.5,
+        "fat_g": 3.85,
+        "protein_g": 7.19
+      },
+      "publication_date": "10/30/2020",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "as_published"
+    },
+    {
+      "fdc_id": 1104867,
+      "name": "Flour, rice, glutinous",
+      "per_100g": {
+        "calories_kcal": 358.0,
+        "carbohydrates_g": 80.1,
+        "fat_g": 1.16,
+        "protein_g": 6.69
+      },
+      "publication_date": "10/30/2020",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "as_published"
+    },
+    {
+      "fdc_id": 790214,
+      "name": "Flour, rice, white, unenriched",
+      "per_100g": {
+        "calories_kcal": 359.0,
+        "carbohydrates_g": 79.8,
+        "fat_g": 1.3,
+        "fibre_g": 0.5,
+        "protein_g": 6.94
+      },
+      "publication_date": "4/1/2020",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "as_published"
+    },
+    {
+      "fdc_id": 2512375,
+      "name": "Flour, rye",
+      "per_100g": {
+        "calories_kcal": 359.0,
+        "carbohydrates_g": 77.2,
+        "fat_g": 1.91,
+        "fibre_g": 13.7,
+        "protein_g": 8.4
+      },
+      "publication_date": "4/20/2023",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "as_published"
+    },
+    {
+      "fdc_id": 2003588,
+      "name": "Flour, semolina, coarse and semi-coarse",
+      "per_100g": {
+        "calories_kcal": 357.0,
+        "carbohydrates_g": 73.8,
+        "fat_g": 1.6,
+        "fibre_g": 3.22,
+        "protein_g": 11.7
+      },
+      "publication_date": "10/28/2021",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "as_published"
+    },
+    {
+      "fdc_id": 2003589,
+      "name": "Flour, semolina, fine",
+      "per_100g": {
+        "calories_kcal": 358.0,
+        "carbohydrates_g": 72.0,
+        "fat_g": 1.84,
+        "fibre_g": 3.68,
+        "protein_g": 13.3
+      },
+      "publication_date": "10/28/2021",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "as_published"
+    },
+    {
+      "fdc_id": 2512373,
+      "name": "Flour, sorghum",
+      "per_100g": {
+        "calories_kcal": 375.0,
+        "carbohydrates_g": 77.4,
+        "fat_g": 3.59,
+        "fibre_g": 6.02,
+        "protein_g": 8.27
+      },
+      "publication_date": "4/20/2023",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "as_published"
+    },
+    {
+      "fdc_id": 1104705,
+      "name": "Flour, soy, defatted",
+      "per_100g": {
+        "calories_kcal": 366.0,
+        "carbohydrates_g": 32.9,
+        "fat_g": 3.33,
+        "protein_g": 51.1
+      },
+      "publication_date": "10/30/2020",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "as_published"
+    },
+    {
+      "fdc_id": 1104766,
+      "name": "Flour, soy, full-fat",
+      "per_100g": {
+        "calories_kcal": 452.0,
+        "carbohydrates_g": 27.9,
+        "fat_g": 20.7,
+        "protein_g": 38.6
+      },
+      "publication_date": "10/30/2020",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "as_published"
+    },
+    {
+      "fdc_id": 2003587,
+      "name": "Flour, spelt, whole grain",
+      "per_100g": {
+        "calories_kcal": 364.0,
+        "carbohydrates_g": 70.7,
+        "fat_g": 2.54,
+        "fibre_g": 9.34,
+        "protein_g": 14.5
+      },
+      "publication_date": "10/28/2021",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "as_published"
+    },
+    {
+      "fdc_id": 789890,
+      "name": "Flour, wheat, all-purpose, enriched, bleached",
+      "per_100g": {
+        "calories_kcal": 366.0,
+        "carbohydrates_g": 77.3,
+        "fat_g": 1.48,
+        "protein_g": 10.9
+      },
+      "publication_date": "4/1/2020",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "as_published"
+    },
+    {
+      "fdc_id": 789951,
+      "name": "Flour, wheat, all-purpose, enriched, unbleached",
+      "per_100g": {
+        "calories_kcal": 358.0,
+        "carbohydrates_g": 73.2,
+        "fat_g": 1.48,
+        "protein_g": 13.1
+      },
+      "publication_date": "4/1/2020",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "as_published"
+    },
+    {
+      "fdc_id": 790018,
+      "name": "Flour, wheat, all-purpose, unenriched, unbleached",
+      "per_100g": {
+        "calories_kcal": 362.0,
+        "carbohydrates_g": 74.6,
+        "fat_g": 1.7,
+        "fibre_g": 3.0,
+        "protein_g": 12.0
+      },
+      "publication_date": "4/1/2020",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "as_published"
+    },
+    {
+      "fdc_id": 790085,
+      "name": "Flour, whole wheat, unenriched",
+      "per_100g": {
+        "calories_kcal": 370.0,
+        "carbohydrates_g": 71.2,
+        "fat_g": 2.73,
+        "fibre_g": 10.6,
+        "protein_g": 15.1
+      },
+      "publication_date": "4/1/2020",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "as_published"
+    },
+    {
+      "fdc_id": 2710829,
+      "name": "Fonio, grain, dry, raw",
+      "per_100g": {
+        "calories_kcal": 369.0,
+        "carbohydrates_g": 81.3,
+        "fat_g": 1.69,
+        "fibre_g": 2.2,
+        "protein_g": 7.17
+      },
+      "publication_date": "10/31/2024",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "raw"
+    },
+    {
+      "fdc_id": 323121,
+      "name": "Frankfurter, beef, unheated",
+      "per_100g": {
+        "calories_kcal": 314.0,
+        "carbohydrates_g": 2.89,
+        "fat_g": 28.0,
+        "protein_g": 11.7
+      },
+      "publication_date": "4/1/2019",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "as_published"
+    },
+    {
+      "fdc_id": 1104647,
+      "name": "Garlic, raw",
+      "per_100g": {
+        "calories_kcal": 143.0,
+        "carbohydrates_g": 28.2,
+        "fat_g": 0.38,
+        "fibre_g": 2.7,
+        "protein_g": 6.62
+      },
+      "publication_date": "10/30/2020",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "raw"
+    },
+    {
+      "fdc_id": 2003592,
+      "name": "Grape juice, purple, with added vitamin C, from concentrate, shelf stable",
+      "per_100g": {
+        "calories_kcal": 66.1,
+        "carbohydrates_g": 15.6,
+        "fat_g": 0.288,
+        "protein_g": 0.258
+      },
+      "publication_date": "10/28/2021",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "as_published"
+    },
+    {
+      "fdc_id": 2003593,
+      "name": "Grape juice, white, with added vitamin C, from concentrate, shelf stable",
+      "per_100g": {
+        "calories_kcal": 66.1,
+        "carbohydrates_g": 15.8,
+        "fat_g": 0.265,
+        "protein_g": 0.094
+      },
+      "publication_date": "10/28/2021",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "as_published"
+    },
+    {
+      "fdc_id": 2003595,
+      "name": "Grapefruit juice, red, not fortified, not from concentrate, refrigerated",
+      "per_100g": {
+        "calories_kcal": 41.1,
+        "carbohydrates_g": 9.1,
+        "fat_g": 0.267,
+        "protein_g": 0.57
+      },
+      "publication_date": "10/28/2021",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "as_published"
+    },
+    {
+      "fdc_id": 325287,
+      "name": "Grapefruit juice, white, canned or bottled, unsweetened",
+      "per_100g": {
+        "calories_kcal": 37.0,
+        "carbohydrates_g": 7.59,
+        "fat_g": 0.7,
+        "fibre_g": 0.2,
+        "protein_g": 0.55
+      },
+      "publication_date": "4/1/2019",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "canned"
+    },
+    {
+      "fdc_id": 2346413,
+      "name": "Grapes, green, seedless, raw",
+      "per_100g": {
+        "calories_kcal": 80.1,
+        "carbohydrates_g": 18.6,
+        "fat_g": 0.232,
+        "protein_g": 0.899
+      },
+      "publication_date": "10/28/2022",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "raw"
+    },
+    {
+      "fdc_id": 2346412,
+      "name": "Grapes, red, seedless, raw",
+      "per_100g": {
+        "calories_kcal": 85.9,
+        "carbohydrates_g": 20.2,
+        "fat_g": 0.164,
+        "protein_g": 0.914
+      },
+      "publication_date": "10/28/2022",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "raw"
+    },
+    {
+      "fdc_id": 2747656,
+      "name": "Halibut, frozen, wild caught",
+      "per_100g": {
+        "calories_kcal": 81.3,
+        "carbohydrates_g": -0.06,
+        "fat_g": 0.592,
+        "protein_g": 19.1
+      },
+      "publication_date": "12/18/2025",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "as_published"
+    },
+    {
+      "fdc_id": 332397,
+      "name": "Ham, sliced, pre-packaged, deli meat (96%fat free, water added)",
+      "per_100g": {
+        "calories_kcal": 106.0,
+        "carbohydrates_g": 0.27,
+        "fat_g": 3.73,
+        "protein_g": 16.7
+      },
+      "publication_date": "4/1/2019",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "as_published"
+    },
+    {
+      "fdc_id": 746952,
+      "name": "Ham, sliced, restaurant",
+      "per_100g": {
+        "calories_kcal": 121.0,
+        "carbohydrates_g": 2.36,
+        "fat_g": 3.68,
+        "protein_g": 19.6
+      },
+      "publication_date": "12/16/2019",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "as_published"
+    },
+    {
+      "fdc_id": 321358,
+      "name": "Hummus, commercial",
+      "per_100g": {
+        "calories_kcal": 229.0,
+        "carbohydrates_g": 14.9,
+        "fat_g": 17.1,
+        "fibre_g": 5.4,
+        "protein_g": 7.35
+      },
+      "publication_date": "4/1/2019",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "as_published"
+    },
+    {
+      "fdc_id": 326196,
+      "name": "Kale, frozen, cooked, boiled, drained, without salt",
+      "per_100g": {
+        "calories_kcal": 36.0,
+        "carbohydrates_g": 5.3,
+        "fat_g": 1.21,
+        "protein_g": 2.94
+      },
+      "publication_date": "4/1/2019",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "cooked"
+    },
+    {
+      "fdc_id": 323505,
+      "name": "Kale, raw",
+      "per_100g": {
+        "calories_kcal": 35.0,
+        "carbohydrates_g": 4.42,
+        "fat_g": 1.49,
+        "fibre_g": 4.1,
+        "protein_g": 2.92
+      },
+      "publication_date": "4/1/2019",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "raw"
+    },
+    {
+      "fdc_id": 747693,
+      "name": "Ketchup, restaurant",
+      "per_100g": {
+        "calories_kcal": 117.0,
+        "carbohydrates_g": 26.8,
+        "fat_g": 0.55,
+        "protein_g": 1.11
+      },
+      "publication_date": "12/16/2019",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "as_published"
+    },
+    {
+      "fdc_id": 2710830,
+      "name": "Khorasan, grain, dry, raw",
+      "per_100g": {
+        "calories_kcal": 371.0,
+        "carbohydrates_g": 71.8,
+        "fat_g": 2.8,
+        "fibre_g": 10.5,
+        "protein_g": 14.8
+      },
+      "publication_date": "10/31/2024",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "raw"
+    },
+    {
+      "fdc_id": 2710831,
+      "name": "Kiwifruit (kiwi), green, peeled, raw",
+      "per_100g": {
+        "calories_kcal": 65.1,
+        "carbohydrates_g": 13.8,
+        "fat_g": 0.64,
+        "fibre_g": 2.13,
+        "protein_g": 1.01
+      },
+      "publication_date": "10/31/2024",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "raw"
+    },
+    {
+      "fdc_id": 327046,
+      "name": "Kiwifruit, green, raw",
+      "per_100g": {
+        "calories_kcal": 58.0,
+        "carbohydrates_g": 14.0,
+        "fat_g": 0.44,
+        "fibre_g": 3.0,
+        "protein_g": 1.06
+      },
+      "publication_date": "4/1/2019",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "raw"
+    },
+    {
+      "fdc_id": 2727570,
+      "name": "Lamb, ground, raw",
+      "per_100g": {
+        "calories_kcal": 237.0,
+        "carbohydrates_g": -0.251,
+        "fat_g": 18.6,
+        "protein_g": 17.5
+      },
+      "publication_date": "4/24/2025",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "raw"
+    },
+    {
+      "fdc_id": 2644283,
+      "name": "Lentils, dry",
+      "per_100g": {
+        "calories_kcal": 360.0,
+        "carbohydrates_g": 62.2,
+        "fat_g": 1.92,
+        "protein_g": 23.6
+      },
+      "publication_date": "10/26/2023",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "as_published"
+    },
+    {
+      "fdc_id": 746769,
+      "name": "Lettuce, cos or romaine, raw",
+      "per_100g": {
+        "calories_kcal": 17.0,
+        "carbohydrates_g": 3.24,
+        "fat_g": 0.26,
+        "fibre_g": 1.8,
+        "protein_g": 1.24
+      },
+      "publication_date": "12/16/2019",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "raw"
+    },
+    {
+      "fdc_id": 2346388,
+      "name": "Lettuce, iceberg, raw",
+      "per_100g": {
+        "calories_kcal": 17.1,
+        "carbohydrates_g": 3.37,
+        "fat_g": 0.074,
+        "protein_g": 0.742
+      },
+      "publication_date": "10/28/2022",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "raw"
+    },
+    {
+      "fdc_id": 2346391,
+      "name": "Lettuce, leaf, green, raw",
+      "per_100g": {
+        "calories_kcal": 22.0,
+        "carbohydrates_g": 4.07,
+        "fat_g": 0.156,
+        "protein_g": 1.09
+      },
+      "publication_date": "10/28/2022",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "raw"
+    },
+    {
+      "fdc_id": 2346390,
+      "name": "Lettuce, leaf, red, raw",
+      "per_100g": {
+        "calories_kcal": 17.5,
+        "carbohydrates_g": 3.26,
+        "fat_g": 0.106,
+        "protein_g": 0.883
+      },
+      "publication_date": "10/28/2022",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "raw"
+    },
+    {
+      "fdc_id": 2346389,
+      "name": "Lettuce, romaine, green, raw",
+      "per_100g": {
+        "calories_kcal": 20.8,
+        "carbohydrates_g": 4.06,
+        "fat_g": 0.071,
+        "protein_g": 0.977
+      },
+      "publication_date": "10/28/2022",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "raw"
+    },
+    {
+      "fdc_id": 2747657,
+      "name": "Lobster, tail only, frozen, wild caught",
+      "per_100g": {
+        "calories_kcal": 58.8,
+        "carbohydrates_g": 0.886,
+        "fat_g": 0.367,
+        "protein_g": 13.0
+      },
+      "publication_date": "12/18/2025",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "as_published"
+    },
+    {
+      "fdc_id": 2747658,
+      "name": "Mahi mahi, frozen, wild caught",
+      "per_100g": {
+        "calories_kcal": 83.7,
+        "carbohydrates_g": 0.287,
+        "fat_g": 0.377,
+        "protein_g": 19.8
+      },
+      "publication_date": "12/18/2025",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "as_published"
+    },
+    {
+      "fdc_id": 2710832,
+      "name": "Mandarin, seedless, peeled, raw",
+      "per_100g": {
+        "calories_kcal": 62.0,
+        "carbohydrates_g": 13.4,
+        "fat_g": 0.458,
+        "fibre_g": 1.33,
+        "protein_g": 1.04
+      },
+      "publication_date": "10/31/2024",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "raw"
+    },
+    {
+      "fdc_id": 2710834,
+      "name": "Mango, Ataulfo, peeled, raw",
+      "per_100g": {
+        "calories_kcal": 78.5,
+        "carbohydrates_g": 17.4,
+        "fat_g": 0.681,
+        "fibre_g": 1.29,
+        "protein_g": 0.688
+      },
+      "publication_date": "10/31/2024",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "raw"
+    },
+    {
+      "fdc_id": 2710833,
+      "name": "Mango, Tommy Atkins, peeled, raw",
+      "per_100g": {
+        "calories_kcal": 68.5,
+        "carbohydrates_g": 15.3,
+        "fat_g": 0.572,
+        "fibre_g": 1.75,
+        "protein_g": 0.562
+      },
+      "publication_date": "10/31/2024",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "raw"
+    },
+    {
+      "fdc_id": 746770,
+      "name": "Melons, cantaloupe, raw",
+      "per_100g": {
+        "calories_kcal": 34.0,
+        "carbohydrates_g": 8.16,
+        "fat_g": 0.18,
+        "fibre_g": 0.8,
+        "protein_g": 0.82
+      },
+      "publication_date": "12/16/2019",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "raw"
+    },
+    {
+      "fdc_id": 2710816,
+      "name": "Melons, honeydew, raw",
+      "per_100g": {
+        "calories_kcal": 36.7,
+        "carbohydrates_g": 8.15,
+        "fat_g": 0.216,
+        "protein_g": 0.531
+      },
+      "publication_date": "10/31/2024",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "raw"
+    },
+    {
+      "fdc_id": 746772,
+      "name": "Milk, lowfat, fluid, 1% milkfat, with added vitamin A and vitamin D",
+      "per_100g": {
+        "calories_kcal": 43.0,
+        "carbohydrates_g": 5.18,
+        "fat_g": 0.95,
+        "protein_g": 3.38
+      },
+      "publication_date": "12/16/2019",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "as_published"
+    },
+    {
+      "fdc_id": 746776,
+      "name": "Milk, nonfat, fluid, with added vitamin A and vitamin D (fat free or skim)",
+      "per_100g": {
+        "calories_kcal": 34.0,
+        "carbohydrates_g": 4.92,
+        "fat_g": 0.08,
+        "protein_g": 3.43
+      },
+      "publication_date": "12/16/2019",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "as_published"
+    },
+    {
+      "fdc_id": 746778,
+      "name": "Milk, reduced fat, fluid, 2% milkfat, with added vitamin A and vitamin D",
+      "per_100g": {
+        "calories_kcal": 50.0,
+        "carbohydrates_g": 4.9,
+        "fat_g": 1.9,
+        "protein_g": 3.36
+      },
+      "publication_date": "12/16/2019",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "as_published"
+    },
+    {
+      "fdc_id": 746782,
+      "name": "Milk, whole, 3.25% milkfat, with added vitamin D",
+      "per_100g": {
+        "calories_kcal": 60.0,
+        "carbohydrates_g": 4.63,
+        "fat_g": 3.2,
+        "protein_g": 3.27
+      },
+      "publication_date": "12/16/2019",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "as_published"
+    },
+    {
+      "fdc_id": 2512379,
+      "name": "Millet, whole grain",
+      "per_100g": {
+        "calories_kcal": 376.0,
+        "carbohydrates_g": 74.4,
+        "fat_g": 4.19,
+        "fibre_g": 2.62,
+        "protein_g": 10.0
+      },
+      "publication_date": "4/20/2023",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "as_published"
+    },
+    {
+      "fdc_id": 2003603,
+      "name": "Mushroom, beech",
+      "per_100g": {
+        "calories_kcal": 39.8,
+        "carbohydrates_g": 6.76,
+        "fat_g": 0.449,
+        "fibre_g": 3.14,
+        "protein_g": 2.18
+      },
+      "publication_date": "10/28/2021",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "as_published"
+    },
+    {
+      "fdc_id": 2003601,
+      "name": "Mushroom, crimini",
+      "per_100g": {
+        "calories_kcal": 30.2,
+        "carbohydrates_g": 4.01,
+        "fat_g": 0.197,
+        "fibre_g": 1.78,
+        "protein_g": 3.09
+      },
+      "publication_date": "10/28/2021",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "as_published"
+    },
+    {
+      "fdc_id": 2003600,
+      "name": "Mushroom, enoki",
+      "per_100g": {
+        "calories_kcal": 44.4,
+        "carbohydrates_g": 8.14,
+        "fat_g": 0.245,
+        "fibre_g": 2.94,
+        "protein_g": 2.42
+      },
+      "publication_date": "10/28/2021",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "as_published"
+    },
+    {
+      "fdc_id": 2003599,
+      "name": "Mushroom, king oyster",
+      "per_100g": {
+        "calories_kcal": 46.4,
+        "carbohydrates_g": 8.5,
+        "fat_g": 0.308,
+        "fibre_g": 3.01,
+        "protein_g": 2.41
+      },
+      "publication_date": "10/28/2021",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "as_published"
+    },
+    {
+      "fdc_id": 1999626,
+      "name": "Mushroom, lion's mane",
+      "per_100g": {
+        "calories_kcal": 42.7,
+        "carbohydrates_g": 7.59,
+        "fat_g": 0.256,
+        "fibre_g": 4.38,
+        "protein_g": 2.5
+      },
+      "publication_date": "10/28/2021",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "as_published"
+    },
+    {
+      "fdc_id": 2003602,
+      "name": "Mushroom, maitake",
+      "per_100g": {
+        "calories_kcal": 37.6,
+        "carbohydrates_g": 6.6,
+        "fat_g": 0.265,
+        "fibre_g": 3.07,
+        "protein_g": 2.2
+      },
+      "publication_date": "10/28/2021",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "as_published"
+    },
+    {
+      "fdc_id": 1999627,
+      "name": "Mushroom, oyster",
+      "per_100g": {
+        "calories_kcal": 41.0,
+        "carbohydrates_g": 6.94,
+        "fat_g": 0.188,
+        "fibre_g": 2.85,
+        "protein_g": 2.9
+      },
+      "publication_date": "10/28/2021",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "as_published"
+    },
+    {
+      "fdc_id": 2003604,
+      "name": "Mushroom, pioppini",
+      "per_100g": {
+        "calories_kcal": 39.2,
+        "carbohydrates_g": 5.76,
+        "fat_g": 0.24,
+        "fibre_g": 2.75,
+        "protein_g": 3.5
+      },
+      "publication_date": "10/28/2021",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "as_published"
+    },
+    {
+      "fdc_id": 2003598,
+      "name": "Mushroom, portabella",
+      "per_100g": {
+        "calories_kcal": 32.4,
+        "carbohydrates_g": 4.66,
+        "fat_g": 0.312,
+        "fibre_g": 1.88,
+        "protein_g": 2.75
+      },
+      "publication_date": "10/28/2021",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "as_published"
+    },
+    {
+      "fdc_id": 1999628,
+      "name": "Mushrooms, shiitake",
+      "per_100g": {
+        "calories_kcal": 44.1,
+        "carbohydrates_g": 8.17,
+        "fat_g": 0.195,
+        "fibre_g": 4.17,
+        "protein_g": 2.41
+      },
+      "publication_date": "10/28/2021",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "as_published"
+    },
+    {
+      "fdc_id": 1999629,
+      "name": "Mushrooms, white button",
+      "per_100g": {
+        "calories_kcal": 31.2,
+        "carbohydrates_g": 4.08,
+        "fat_g": 0.371,
+        "fibre_g": 1.72,
+        "protein_g": 2.89
+      },
+      "publication_date": "10/28/2021",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "as_published"
+    },
+    {
+      "fdc_id": 326698,
+      "name": "Mustard, prepared, yellow",
+      "per_100g": {
+        "calories_kcal": 61.0,
+        "carbohydrates_g": 5.3,
+        "fat_g": 3.38,
+        "fibre_g": 4.3,
+        "protein_g": 4.25
+      },
+      "publication_date": "4/1/2019",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "as_published"
+    },
+    {
+      "fdc_id": 327357,
+      "name": "Nectarines, raw",
+      "per_100g": {
+        "calories_kcal": 39.0,
+        "carbohydrates_g": 9.18,
+        "fat_g": 0.28,
+        "fibre_g": 1.5,
+        "protein_g": 1.06
+      },
+      "publication_date": "4/1/2019",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "raw"
+    },
+    {
+      "fdc_id": 323294,
+      "name": "Nuts, almonds, dry roasted, with salt added",
+      "per_100g": {
+        "calories_kcal": 620.0,
+        "carbohydrates_g": 16.2,
+        "fat_g": 57.8,
+        "fibre_g": 11.0,
+        "protein_g": 20.4
+      },
+      "publication_date": "4/1/2019",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "roasted"
+    },
+    {
+      "fdc_id": 2346393,
+      "name": "Nuts, almonds, whole, raw",
+      "per_100g": {
+        "calories_kcal": 626.0,
+        "carbohydrates_g": 20.0,
+        "fat_g": 51.1,
+        "fibre_g": 10.8,
+        "protein_g": 21.5
+      },
+      "publication_date": "10/28/2022",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "raw"
+    },
+    {
+      "fdc_id": 2515373,
+      "name": "Nuts, brazilnuts, raw",
+      "per_100g": {
+        "calories_kcal": 664.0,
+        "carbohydrates_g": 21.6,
+        "fat_g": 57.4,
+        "fibre_g": 5.98,
+        "protein_g": 15.0
+      },
+      "publication_date": "4/20/2023",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "raw"
+    },
+    {
+      "fdc_id": 2515374,
+      "name": "Nuts, cashew nuts, raw",
+      "per_100g": {
+        "calories_kcal": 565.0,
+        "carbohydrates_g": 36.3,
+        "fat_g": 38.9,
+        "fibre_g": 4.1,
+        "protein_g": 17.4
+      },
+      "publication_date": "4/20/2023",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "raw"
+    },
+    {
+      "fdc_id": 2515375,
+      "name": "Nuts, hazelnuts or filberts, raw",
+      "per_100g": {
+        "calories_kcal": 641.0,
+        "carbohydrates_g": 26.5,
+        "fat_g": 53.5,
+        "fibre_g": 8.41,
+        "protein_g": 13.5
+      },
+      "publication_date": "4/20/2023",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "raw"
+    },
+    {
+      "fdc_id": 2515378,
+      "name": "Nuts, macadamia nuts, raw",
+      "per_100g": {
+        "calories_kcal": 712.0,
+        "carbohydrates_g": 24.1,
+        "fat_g": 64.9,
+        "fibre_g": 7.56,
+        "protein_g": 7.79
+      },
+      "publication_date": "4/20/2023",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "raw"
+    },
+    {
+      "fdc_id": 2346395,
+      "name": "Nuts, pecans, halves, raw",
+      "per_100g": {
+        "calories_kcal": 750.0,
+        "carbohydrates_g": 12.7,
+        "fat_g": 73.3,
+        "fibre_g": 5.79,
+        "protein_g": 9.96
+      },
+      "publication_date": "10/28/2022",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "raw"
+    },
+    {
+      "fdc_id": 2346392,
+      "name": "Nuts, pine nuts, raw",
+      "per_100g": {
+        "calories_kcal": 689.0,
+        "carbohydrates_g": 18.6,
+        "fat_g": 61.3,
+        "fibre_g": 3.94,
+        "protein_g": 15.7
+      },
+      "publication_date": "10/28/2022",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "raw"
+    },
+    {
+      "fdc_id": 2515379,
+      "name": "Nuts, pistachio nuts, raw",
+      "per_100g": {
+        "calories_kcal": 598.0,
+        "carbohydrates_g": 27.7,
+        "fat_g": 45.0,
+        "fibre_g": 6.97,
+        "protein_g": 20.5
+      },
+      "publication_date": "4/20/2023",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "raw"
+    },
+    {
+      "fdc_id": 2346394,
+      "name": "Nuts, walnuts, English, halves, raw",
+      "per_100g": {
+        "calories_kcal": 730.0,
+        "carbohydrates_g": 10.9,
+        "fat_g": 69.7,
+        "fibre_g": 5.21,
+        "protein_g": 14.6
+      },
+      "publication_date": "10/28/2022",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "raw"
+    },
+    {
+      "fdc_id": 2257046,
+      "name": "Oat milk, unsweetened, plain, refrigerated",
+      "per_100g": {
+        "calories_kcal": 48.3,
+        "carbohydrates_g": 5.1,
+        "fat_g": 2.75,
+        "fibre_g": 0.0,
+        "protein_g": 0.797
+      },
+      "publication_date": "4/28/2022",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "as_published"
+    },
+    {
+      "fdc_id": 2346396,
+      "name": "Oats, whole grain, rolled, old fashioned",
+      "per_100g": {
+        "calories_kcal": 382.0,
+        "carbohydrates_g": 68.7,
+        "fat_g": 5.89,
+        "protein_g": 13.5
+      },
+      "publication_date": "10/28/2022",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "as_published"
+    },
+    {
+      "fdc_id": 2346397,
+      "name": "Oats, whole grain, steel cut",
+      "per_100g": {
+        "calories_kcal": 381.0,
+        "carbohydrates_g": 69.8,
+        "fat_g": 5.8,
+        "protein_g": 12.5
+      },
+      "publication_date": "10/28/2022",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "as_published"
+    },
+    {
+      "fdc_id": 330458,
+      "name": "Oil, coconut",
+      "per_100g": {
+        "calories_kcal": 833.0,
+        "carbohydrates_g": 0.84,
+        "fat_g": 99.1,
+        "protein_g": 0.0
+      },
+      "publication_date": "4/1/2019",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "as_published"
+    },
+    {
+      "fdc_id": 332791,
+      "name": "Olives, green, Manzanilla, stuffed with pimiento",
+      "per_100g": {
+        "calories_kcal": 130.0,
+        "carbohydrates_g": 4.96,
+        "fat_g": 12.9,
+        "fibre_g": 4.0,
+        "protein_g": 1.15
+      },
+      "publication_date": "4/1/2019",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "as_published"
+    },
+    {
+      "fdc_id": 324317,
+      "name": "Onion rings, breaded, par fried, frozen, prepared, heated in oven",
+      "per_100g": {
+        "calories_kcal": 288.0,
+        "carbohydrates_g": 36.3,
+        "fat_g": 14.4,
+        "fibre_g": 2.4,
+        "protein_g": 4.52
+      },
+      "publication_date": "4/1/2019",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "fried"
+    },
+    {
+      "fdc_id": 790577,
+      "name": "Onions, red, raw",
+      "per_100g": {
+        "calories_kcal": 44.0,
+        "carbohydrates_g": 9.93,
+        "fat_g": 0.1,
+        "fibre_g": 2.2,
+        "protein_g": 0.94
+      },
+      "publication_date": "4/1/2020",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "raw"
+    },
+    {
+      "fdc_id": 1104962,
+      "name": "Onions, white, raw",
+      "per_100g": {
+        "calories_kcal": 35.0,
+        "carbohydrates_g": 7.68,
+        "fat_g": 0.13,
+        "fibre_g": 1.2,
+        "protein_g": 0.89
+      },
+      "publication_date": "10/30/2020",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "raw"
+    },
+    {
+      "fdc_id": 790646,
+      "name": "Onions, yellow, raw",
+      "per_100g": {
+        "calories_kcal": 38.0,
+        "carbohydrates_g": 8.61,
+        "fat_g": 0.05,
+        "fibre_g": 1.9,
+        "protein_g": 0.83
+      },
+      "publication_date": "4/1/2020",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "raw"
+    },
+    {
+      "fdc_id": 2003591,
+      "name": "Orange juice, no pulp, not fortified, from concentrate, refrigerated",
+      "per_100g": {
+        "calories_kcal": 47.2,
+        "carbohydrates_g": 10.3,
+        "fat_g": 0.325,
+        "protein_g": 0.734
+      },
+      "publication_date": "10/28/2021",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "as_published"
+    },
+    {
+      "fdc_id": 2003597,
+      "name": "Orange juice, no pulp, not fortified, not from concentrate, refrigerated",
+      "per_100g": {
+        "calories_kcal": 46.5,
+        "carbohydrates_g": 10.0,
+        "fat_g": 0.356,
+        "protein_g": 0.812
+      },
+      "publication_date": "10/28/2021",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "as_published"
+    },
+    {
+      "fdc_id": 746771,
+      "name": "Oranges, raw, navels",
+      "per_100g": {
+        "calories_kcal": 47.0,
+        "carbohydrates_g": 11.8,
+        "fat_g": 0.15,
+        "fibre_g": 2.0,
+        "protein_g": 0.91
+      },
+      "publication_date": "12/16/2019",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "raw"
+    },
+    {
+      "fdc_id": 2747659,
+      "name": "Parsnips, raw",
+      "per_100g": {
+        "calories_kcal": 87.1,
+        "carbohydrates_g": 19.3,
+        "fat_g": 0.538,
+        "fibre_g": 5.35,
+        "protein_g": 1.27
+      },
+      "publication_date": "12/18/2025",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "raw"
+    },
+    {
+      "fdc_id": 325430,
+      "name": "Peaches, yellow, raw",
+      "per_100g": {
+        "calories_kcal": 42.0,
+        "carbohydrates_g": 10.1,
+        "fat_g": 0.27,
+        "fibre_g": 1.5,
+        "protein_g": 0.91
+      },
+      "publication_date": "4/1/2019",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "raw"
+    },
+    {
+      "fdc_id": 2262072,
+      "name": "Peanut butter, creamy",
+      "per_100g": {
+        "calories_kcal": 632.0,
+        "carbohydrates_g": 22.7,
+        "fat_g": 49.4,
+        "fibre_g": 6.32,
+        "protein_g": 24.0
+      },
+      "publication_date": "4/28/2022",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "as_published"
+    },
+    {
+      "fdc_id": 2515376,
+      "name": "Peanuts, raw",
+      "per_100g": {
+        "calories_kcal": 588.0,
+        "carbohydrates_g": 26.5,
+        "fat_g": 43.3,
+        "fibre_g": 8.01,
+        "protein_g": 23.2
+      },
+      "publication_date": "4/20/2023",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "raw"
+    },
+    {
+      "fdc_id": 2710836,
+      "name": "Pear, Anjou, green, with skin, raw",
+      "per_100g": {
+        "calories_kcal": 63.7,
+        "carbohydrates_g": 14.8,
+        "fat_g": 0.371,
+        "fibre_g": 2.64,
+        "protein_g": 0.312
+      },
+      "publication_date": "10/31/2024",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "raw"
+    },
+    {
+      "fdc_id": 746773,
+      "name": "Pears, raw, bartlett",
+      "per_100g": {
+        "calories_kcal": 57.0,
+        "carbohydrates_g": 15.1,
+        "fat_g": 0.16,
+        "fibre_g": 3.1,
+        "protein_g": 0.38
+      },
+      "publication_date": "12/16/2019",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "raw"
+    },
+    {
+      "fdc_id": 2644291,
+      "name": "Peas, green, sweet, canned, sodium added, sugar added, drained and rinsed",
+      "per_100g": {
+        "calories_kcal": 80.1,
+        "carbohydrates_g": 12.7,
+        "fat_g": 1.15,
+        "protein_g": 4.73
+      },
+      "publication_date": "10/26/2023",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "canned"
+    },
+    {
+      "fdc_id": 2747660,
+      "name": "Peppers, banana or Hungarian wax, seeded, raw",
+      "per_100g": {
+        "calories_kcal": 23.9,
+        "carbohydrates_g": 4.97,
+        "fat_g": 0.131,
+        "fibre_g": 1.79,
+        "protein_g": 0.723
+      },
+      "publication_date": "12/18/2025",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "raw"
+    },
+    {
+      "fdc_id": 2258588,
+      "name": "Peppers, bell, green, raw",
+      "per_100g": {
+        "calories_kcal": 22.9,
+        "carbohydrates_g": 4.78,
+        "fat_g": 0.106,
+        "fibre_g": 0.942,
+        "protein_g": 0.715
+      },
+      "publication_date": "4/28/2022",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "raw"
+    },
+    {
+      "fdc_id": 2258591,
+      "name": "Peppers, bell, orange, raw",
+      "per_100g": {
+        "calories_kcal": 31.7,
+        "carbohydrates_g": 6.7,
+        "fat_g": 0.156,
+        "fibre_g": 0.967,
+        "protein_g": 0.882
+      },
+      "publication_date": "4/28/2022",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "raw"
+    },
+    {
+      "fdc_id": 2258590,
+      "name": "Peppers, bell, red, raw",
+      "per_100g": {
+        "calories_kcal": 31.3,
+        "carbohydrates_g": 6.65,
+        "fat_g": 0.126,
+        "fibre_g": 1.16,
+        "protein_g": 0.896
+      },
+      "publication_date": "4/28/2022",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "raw"
+    },
+    {
+      "fdc_id": 2258589,
+      "name": "Peppers, bell, yellow, raw",
+      "per_100g": {
+        "calories_kcal": 30.8,
+        "carbohydrates_g": 6.6,
+        "fat_g": 0.121,
+        "fibre_g": 1.07,
+        "protein_g": 0.819
+      },
+      "publication_date": "4/28/2022",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "raw"
+    },
+    {
+      "fdc_id": 2747661,
+      "name": "Peppers, jalapeno, seeded, raw",
+      "per_100g": {
+        "calories_kcal": 24.1,
+        "carbohydrates_g": 5.08,
+        "fat_g": 0.149,
+        "fibre_g": 1.72,
+        "protein_g": 0.621
+      },
+      "publication_date": "12/18/2025",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "raw"
+    },
+    {
+      "fdc_id": 2747662,
+      "name": "Peppers, poblano, seeded, raw",
+      "per_100g": {
+        "calories_kcal": 28.0,
+        "carbohydrates_g": 5.14,
+        "fat_g": 0.191,
+        "fibre_g": 2.07,
+        "protein_g": 1.43
+      },
+      "publication_date": "12/18/2025",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "raw"
+    },
+    {
+      "fdc_id": 2747663,
+      "name": "Peppers, serrano, seeded, raw",
+      "per_100g": {
+        "calories_kcal": 29.2,
+        "carbohydrates_g": 6.14,
+        "fat_g": 0.141,
+        "fibre_g": 2.52,
+        "protein_g": 0.856
+      },
+      "publication_date": "12/18/2025",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "raw"
+    },
+    {
+      "fdc_id": 324653,
+      "name": "Pickles, cucumber, dill or kosher dill",
+      "per_100g": {
+        "calories_kcal": 12.0,
+        "carbohydrates_g": 1.99,
+        "fat_g": 0.43,
+        "fibre_g": 1.0,
+        "protein_g": 0.48
+      },
+      "publication_date": "4/1/2019",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "as_published"
+    },
+    {
+      "fdc_id": 2346398,
+      "name": "Pineapple, raw",
+      "per_100g": {
+        "calories_kcal": 60.1,
+        "carbohydrates_g": 14.1,
+        "fat_g": 0.211,
+        "fibre_g": 0.935,
+        "protein_g": 0.461
+      },
+      "publication_date": "10/28/2022",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "raw"
+    },
+    {
+      "fdc_id": 2710843,
+      "name": "Plantains, overripe, raw",
+      "per_100g": {
+        "calories_kcal": 130.0,
+        "carbohydrates_g": 29.2,
+        "fat_g": 0.99,
+        "fibre_g": 1.79,
+        "protein_g": 1.17
+      },
+      "publication_date": "10/31/2024",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "raw"
+    },
+    {
+      "fdc_id": 2710817,
+      "name": "Plantains, ripe, raw",
+      "per_100g": {
+        "calories_kcal": 136.0,
+        "carbohydrates_g": 31.0,
+        "fat_g": 0.893,
+        "fibre_g": 2.12,
+        "protein_g": 1.16
+      },
+      "publication_date": "10/31/2024",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "raw"
+    },
+    {
+      "fdc_id": 2710818,
+      "name": "Plantains, underripe, raw",
+      "per_100g": {
+        "calories_kcal": 145.0,
+        "carbohydrates_g": 33.6,
+        "fat_g": 0.685,
+        "fibre_g": 2.53,
+        "protein_g": 1.23
+      },
+      "publication_date": "10/31/2024",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "raw"
+    },
+    {
+      "fdc_id": 2710837,
+      "name": "Plum, black, with skin, raw",
+      "per_100g": {
+        "calories_kcal": 52.7,
+        "carbohydrates_g": 13.5,
+        "fat_g": 0.282,
+        "fibre_g": 1.35,
+        "protein_g": 0.578
+      },
+      "publication_date": "10/31/2024",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "raw"
+    },
+    {
+      "fdc_id": 2727576,
+      "name": "Pork, belly, with skin, raw",
+      "per_100g": {
+        "calories_kcal": 380.0,
+        "carbohydrates_g": -0.705,
+        "fat_g": 35.8,
+        "protein_g": 15.2
+      },
+      "publication_date": "4/24/2025",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "raw"
+    },
+    {
+      "fdc_id": 2727575,
+      "name": "Pork, chop, center cut, raw",
+      "per_100g": {
+        "calories_kcal": 138.0,
+        "carbohydrates_g": -0.562,
+        "fat_g": 5.48,
+        "protein_g": 22.8
+      },
+      "publication_date": "4/24/2025",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "raw"
+    },
+    {
+      "fdc_id": 749420,
+      "name": "Pork, cured, bacon, cooked, restaurant",
+      "per_100g": {
+        "calories_kcal": 500.0,
+        "carbohydrates_g": 2.1,
+        "fat_g": 36.5,
+        "protein_g": 40.9
+      },
+      "publication_date": "12/16/2019",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "cooked"
+    },
+    {
+      "fdc_id": 2514745,
+      "name": "Pork, ground, raw",
+      "per_100g": {
+        "calories_kcal": 228.0,
+        "carbohydrates_g": 0.0,
+        "fat_g": 17.5,
+        "protein_g": 17.8
+      },
+      "publication_date": "4/20/2023",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "raw"
+    },
+    {
+      "fdc_id": 2646168,
+      "name": "Pork, loin, boneless, raw",
+      "per_100g": {
+        "calories_kcal": 168.0,
+        "carbohydrates_g": 0.0,
+        "fat_g": 9.47,
+        "protein_g": 21.1
+      },
+      "publication_date": "10/26/2023",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "raw"
+    },
+    {
+      "fdc_id": 2646169,
+      "name": "Pork, loin, tenderloin, boneless, raw",
+      "per_100g": {
+        "calories_kcal": 119.0,
+        "carbohydrates_g": 0.0,
+        "fat_g": 3.9,
+        "protein_g": 21.6
+      },
+      "publication_date": "10/26/2023",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "raw"
+    },
+    {
+      "fdc_id": 2346403,
+      "name": "Potatoes, gold, without skin, raw",
+      "per_100g": {
+        "calories_kcal": 73.5,
+        "carbohydrates_g": 16.0,
+        "fat_g": 0.264,
+        "protein_g": 1.81
+      },
+      "publication_date": "10/28/2022",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "raw"
+    },
+    {
+      "fdc_id": 2346402,
+      "name": "Potatoes, red, without skin, raw",
+      "per_100g": {
+        "calories_kcal": 75.6,
+        "carbohydrates_g": 16.3,
+        "fat_g": 0.248,
+        "protein_g": 2.06
+      },
+      "publication_date": "10/28/2022",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "raw"
+    },
+    {
+      "fdc_id": 2346401,
+      "name": "Potatoes, russet, without skin, raw",
+      "per_100g": {
+        "calories_kcal": 83.4,
+        "carbohydrates_g": 17.8,
+        "fat_g": 0.36,
+        "protein_g": 2.27
+      },
+      "publication_date": "10/28/2022",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "raw"
+    },
+    {
+      "fdc_id": 2747664,
+      "name": "Radicchio, raw",
+      "per_100g": {
+        "calories_kcal": 26.4,
+        "carbohydrates_g": 4.96,
+        "fat_g": 0.143,
+        "fibre_g": 2.11,
+        "protein_g": 1.31
+      },
+      "publication_date": "12/18/2025",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "raw"
+    },
+    {
+      "fdc_id": 2747665,
+      "name": "Radishes, red, raw",
+      "per_100g": {
+        "calories_kcal": 19.6,
+        "carbohydrates_g": 4.06,
+        "fat_g": 0.083,
+        "fibre_g": 1.31,
+        "protein_g": 0.656
+      },
+      "publication_date": "12/18/2025",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "raw"
+    },
+    {
+      "fdc_id": 2346410,
+      "name": "Raspberries, raw",
+      "per_100g": {
+        "calories_kcal": 57.3,
+        "carbohydrates_g": 12.9,
+        "fat_g": 0.188,
+        "protein_g": 1.01
+      },
+      "publication_date": "10/28/2022",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "raw"
+    },
+    {
+      "fdc_id": 334536,
+      "name": "Restaurant, Chinese, fried rice, without meat",
+      "per_100g": {
+        "calories_kcal": 174.0,
+        "carbohydrates_g": 32.5,
+        "fat_g": 3.19,
+        "protein_g": 3.84
+      },
+      "publication_date": "4/1/2019",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "fried"
+    },
+    {
+      "fdc_id": 746774,
+      "name": "Restaurant, Chinese, sweet and sour pork",
+      "per_100g": {
+        "calories_kcal": 260.0,
+        "carbohydrates_g": 25.5,
+        "fat_g": 13.6,
+        "fibre_g": 1.0,
+        "protein_g": 8.88
+      },
+      "publication_date": "12/16/2019",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "as_published"
+    },
+    {
+      "fdc_id": 334720,
+      "name": "Restaurant, Latino, pupusas con frijoles (pupusas, bean)",
+      "per_100g": {
+        "calories_kcal": 229.0,
+        "carbohydrates_g": 31.5,
+        "fat_g": 9.01,
+        "fibre_g": 5.8,
+        "protein_g": 5.59
+      },
+      "publication_date": "4/1/2019",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "as_published"
+    },
+    {
+      "fdc_id": 334628,
+      "name": "Restaurant, Latino, tamale, pork",
+      "per_100g": {
+        "calories_kcal": 174.0,
+        "carbohydrates_g": 15.8,
+        "fat_g": 9.04,
+        "fibre_g": 2.4,
+        "protein_g": 7.38
+      },
+      "publication_date": "4/1/2019",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "as_published"
+    },
+    {
+      "fdc_id": 2710825,
+      "name": "Rice, black, unenriched, raw",
+      "per_100g": {
+        "calories_kcal": 370.0,
+        "carbohydrates_g": 77.2,
+        "fat_g": 3.44,
+        "fibre_g": 4.18,
+        "protein_g": 7.57
+      },
+      "publication_date": "10/31/2024",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "raw"
+    },
+    {
+      "fdc_id": 2512380,
+      "name": "Rice, brown, long grain, unenriched, raw",
+      "per_100g": {
+        "calories_kcal": 366.0,
+        "carbohydrates_g": 76.7,
+        "fat_g": 3.31,
+        "fibre_g": 3.02,
+        "protein_g": 7.25
+      },
+      "publication_date": "4/20/2023",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "raw"
+    },
+    {
+      "fdc_id": 2710838,
+      "name": "Rice, red, unenriched, dry, raw",
+      "per_100g": {
+        "calories_kcal": 370.0,
+        "carbohydrates_g": 76.2,
+        "fat_g": 3.44,
+        "fibre_g": 4.2,
+        "protein_g": 8.56
+      },
+      "publication_date": "10/31/2024",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "raw"
+    },
+    {
+      "fdc_id": 2512381,
+      "name": "Rice, white, long grain, unenriched, raw",
+      "per_100g": {
+        "calories_kcal": 359.0,
+        "carbohydrates_g": 80.3,
+        "fat_g": 1.03,
+        "fibre_g": 0.149,
+        "protein_g": 7.04
+      },
+      "publication_date": "4/20/2023",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "raw"
+    },
+    {
+      "fdc_id": 332282,
+      "name": "Sauce, pasta, spaghetti/marinara, ready-to-serve",
+      "per_100g": {
+        "calories_kcal": 45.0,
+        "carbohydrates_g": 8.05,
+        "fat_g": 1.48,
+        "fibre_g": 1.8,
+        "protein_g": 1.41
+      },
+      "publication_date": "4/1/2019",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "as_published"
+    },
+    {
+      "fdc_id": 746777,
+      "name": "Sauce, salsa, ready-to-serve",
+      "per_100g": {
+        "calories_kcal": 29.0,
+        "carbohydrates_g": 6.74,
+        "fat_g": 0.19,
+        "fibre_g": 1.8,
+        "protein_g": 1.44
+      },
+      "publication_date": "12/16/2019",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "as_published"
+    },
+    {
+      "fdc_id": 746780,
+      "name": "Sausage, Italian, pork, mild, cooked, pan-fried",
+      "per_100g": {
+        "calories_kcal": 322.0,
+        "carbohydrates_g": 2.15,
+        "fat_g": 26.2,
+        "protein_g": 18.2
+      },
+      "publication_date": "12/16/2019",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "cooked"
+    },
+    {
+      "fdc_id": 746779,
+      "name": "Sausage, breakfast sausage, beef, pre-cooked, unprepared",
+      "per_100g": {
+        "calories_kcal": 328.0,
+        "carbohydrates_g": 3.37,
+        "fat_g": 28.7,
+        "protein_g": 13.3
+      },
+      "publication_date": "12/16/2019",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "cooked"
+    },
+    {
+      "fdc_id": 746781,
+      "name": "Sausage, pork, chorizo, link or ground, cooked, pan-fried",
+      "per_100g": {
+        "calories_kcal": 346.0,
+        "carbohydrates_g": 2.63,
+        "fat_g": 28.1,
+        "protein_g": 19.3
+      },
+      "publication_date": "12/16/2019",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "cooked"
+    },
+    {
+      "fdc_id": 746783,
+      "name": "Sausage, turkey, breakfast links, mild, raw",
+      "per_100g": {
+        "calories_kcal": 169.0,
+        "carbohydrates_g": 0.93,
+        "fat_g": 10.4,
+        "protein_g": 16.7
+      },
+      "publication_date": "12/16/2019",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "raw"
+    },
+    {
+      "fdc_id": 2747666,
+      "name": "Scallops, bay, Patagonian, frozen, wild caught",
+      "per_100g": {
+        "calories_kcal": 78.5,
+        "carbohydrates_g": 2.28,
+        "fat_g": 0.419,
+        "protein_g": 16.4
+      },
+      "publication_date": "12/18/2025",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "as_published"
+    },
+    {
+      "fdc_id": 2747667,
+      "name": "Scallops, sea, frozen, wild caught",
+      "per_100g": {
+        "calories_kcal": 66.4,
+        "carbohydrates_g": 1.97,
+        "fat_g": 0.493,
+        "protein_g": 13.5
+      },
+      "publication_date": "12/18/2025",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "as_published"
+    },
+    {
+      "fdc_id": 2747668,
+      "name": "Sea bass, Chilean, frozen, wild caught",
+      "per_100g": {
+        "calories_kcal": 209.0,
+        "carbohydrates_g": 0.139,
+        "fat_g": 16.6,
+        "protein_g": 14.9
+      },
+      "publication_date": "12/18/2025",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "as_published"
+    },
+    {
+      "fdc_id": 2515380,
+      "name": "Seeds, pumpkin seeds (pepitas), raw",
+      "per_100g": {
+        "calories_kcal": 555.0,
+        "carbohydrates_g": 18.7,
+        "fat_g": 40.0,
+        "fibre_g": 5.08,
+        "protein_g": 29.9
+      },
+      "publication_date": "4/20/2023",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "raw"
+    },
+    {
+      "fdc_id": 325524,
+      "name": "Seeds, sunflower seed kernels, dry roasted, with salt added",
+      "per_100g": {
+        "calories_kcal": 612.0,
+        "carbohydrates_g": 17.1,
+        "fat_g": 56.1,
+        "fibre_g": 10.3,
+        "protein_g": 21.0
+      },
+      "publication_date": "4/1/2019",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "roasted"
+    },
+    {
+      "fdc_id": 2515381,
+      "name": "Seeds, sunflower seed, kernel, raw",
+      "per_100g": {
+        "calories_kcal": 609.0,
+        "carbohydrates_g": 24.5,
+        "fat_g": 48.4,
+        "fibre_g": 7.22,
+        "protein_g": 18.9
+      },
+      "publication_date": "4/20/2023",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "raw"
+    },
+    {
+      "fdc_id": 2262073,
+      "name": "Sesame butter, creamy",
+      "per_100g": {
+        "calories_kcal": 697.0,
+        "carbohydrates_g": 14.2,
+        "fat_g": 62.4,
+        "fibre_g": 8.37,
+        "protein_g": 19.7
+      },
+      "publication_date": "4/28/2022",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "as_published"
+    },
+    {
+      "fdc_id": 2747669,
+      "name": "Snapper, frozen, wild caught",
+      "per_100g": {
+        "calories_kcal": 89.5,
+        "carbohydrates_g": 0.441,
+        "fat_g": 0.569,
+        "protein_g": 20.7
+      },
+      "publication_date": "12/18/2025",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "as_published"
+    },
+    {
+      "fdc_id": 2747670,
+      "name": "Snow crab, legs only, frozen  ",
+      "per_100g": {
+        "calories_kcal": 69.2,
+        "carbohydrates_g": 1.11,
+        "fat_g": 0.294,
+        "protein_g": 15.5
+      },
+      "publication_date": "12/18/2025",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "as_published"
+    },
+    {
+      "fdc_id": 2710839,
+      "name": "Sorghum bran, white, unenriched, dry, raw",
+      "per_100g": {
+        "calories_kcal": 403.0,
+        "carbohydrates_g": 68.7,
+        "fat_g": 9.26,
+        "fibre_g": 35.0,
+        "protein_g": 11.2
+      },
+      "publication_date": "10/31/2024",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "raw"
+    },
+    {
+      "fdc_id": 2710840,
+      "name": "Sorghum flour, white, pearled, unenriched, dry, raw",
+      "per_100g": {
+        "calories_kcal": 364.0,
+        "carbohydrates_g": 73.5,
+        "fat_g": 3.24,
+        "fibre_g": 3.3,
+        "protein_g": 10.2
+      },
+      "publication_date": "10/31/2024",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "raw"
+    },
+    {
+      "fdc_id": 2710841,
+      "name": "Sorghum grain, white, pearled, unenriched, dry, raw",
+      "per_100g": {
+        "calories_kcal": 370.0,
+        "carbohydrates_g": 74.9,
+        "fat_g": 3.26,
+        "fibre_g": 3.92,
+        "protein_g": 10.2
+      },
+      "publication_date": "10/31/2024",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "raw"
+    },
+    {
+      "fdc_id": 2710842,
+      "name": "Sorghum, whole grain, white, dry, raw",
+      "per_100g": {
+        "calories_kcal": 373.0,
+        "carbohydrates_g": 73.6,
+        "fat_g": 4.22,
+        "fibre_g": 8.27,
+        "protein_g": 10.1
+      },
+      "publication_date": "10/31/2024",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "raw"
+    },
+    {
+      "fdc_id": 2257044,
+      "name": "Soy milk, sweetened, plain, refrigerated",
+      "per_100g": {
+        "calories_kcal": 40.7,
+        "carbohydrates_g": 3.0,
+        "fat_g": 1.96,
+        "fibre_g": 0.0,
+        "protein_g": 2.78
+      },
+      "publication_date": "4/28/2022",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "as_published"
+    },
+    {
+      "fdc_id": 1999630,
+      "name": "Soy milk, unsweetened, plain, shelf stable",
+      "per_100g": {
+        "calories_kcal": 38.5,
+        "carbohydrates_g": 1.29,
+        "fat_g": 2.12,
+        "fibre_g": 0.0,
+        "protein_g": 3.55
+      },
+      "publication_date": "10/28/2021",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "as_published"
+    },
+    {
+      "fdc_id": 1999632,
+      "name": "Spinach, baby",
+      "per_100g": {
+        "calories_kcal": 26.6,
+        "carbohydrates_g": 2.41,
+        "fat_g": 0.619,
+        "fibre_g": 1.56,
+        "protein_g": 2.85
+      },
+      "publication_date": "10/28/2021",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "as_published"
+    },
+    {
+      "fdc_id": 1999633,
+      "name": "Spinach, mature",
+      "per_100g": {
+        "calories_kcal": 27.6,
+        "carbohydrates_g": 2.64,
+        "fat_g": 0.604,
+        "fibre_g": 1.59,
+        "protein_g": 2.91
+      },
+      "publication_date": "10/28/2021",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "as_published"
+    },
+    {
+      "fdc_id": 2685568,
+      "name": "Squash, summer, green, zucchini, includes skin, raw",
+      "per_100g": {
+        "calories_kcal": 19.0,
+        "carbohydrates_g": 3.27,
+        "fat_g": 0.205,
+        "fibre_g": 0.752,
+        "protein_g": 0.984
+      },
+      "publication_date": "4/18/2024",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "raw"
+    },
+    {
+      "fdc_id": 2685569,
+      "name": "Squash, summer, yellow, includes skin, raw",
+      "per_100g": {
+        "calories_kcal": 22.0,
+        "carbohydrates_g": 4.39,
+        "fat_g": 0.135,
+        "fibre_g": 0.956,
+        "protein_g": 0.891
+      },
+      "publication_date": "4/18/2024",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "raw"
+    },
+    {
+      "fdc_id": 2685571,
+      "name": "Squash, winter, acorn, raw",
+      "per_100g": {
+        "calories_kcal": 48.6,
+        "carbohydrates_g": 10.5,
+        "fat_g": 0.182,
+        "fibre_g": 2.64,
+        "protein_g": 1.25
+      },
+      "publication_date": "4/18/2024",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "raw"
+    },
+    {
+      "fdc_id": 2685570,
+      "name": "Squash, winter, butternut, raw",
+      "per_100g": {
+        "calories_kcal": 48.1,
+        "carbohydrates_g": 10.5,
+        "fat_g": 0.168,
+        "fibre_g": 1.96,
+        "protein_g": 1.15
+      },
+      "publication_date": "4/18/2024",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "raw"
+    },
+    {
+      "fdc_id": 2747671,
+      "name": "Squid (calamari), frozen, tubes only",
+      "per_100g": {
+        "calories_kcal": 43.9,
+        "carbohydrates_g": 0.932,
+        "fat_g": 0.551,
+        "protein_g": 8.81
+      },
+      "publication_date": "12/18/2025",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "as_published"
+    },
+    {
+      "fdc_id": 2346409,
+      "name": "Strawberries, raw",
+      "per_100g": {
+        "calories_kcal": 36.4,
+        "carbohydrates_g": 7.96,
+        "fat_g": 0.22,
+        "protein_g": 0.641
+      },
+      "publication_date": "10/28/2022",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "raw"
+    },
+    {
+      "fdc_id": 746784,
+      "name": "Sugars, granulated",
+      "per_100g": {
+        "calories_kcal": 385.0,
+        "carbohydrates_g": 99.6,
+        "fat_g": 0.32,
+        "protein_g": 0.0
+      },
+      "publication_date": "12/16/2019",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "as_published"
+    },
+    {
+      "fdc_id": 2346404,
+      "name": "Sweet potatoes, orange flesh, without skin, raw",
+      "per_100g": {
+        "calories_kcal": 79.0,
+        "carbohydrates_g": 17.3,
+        "fat_g": 0.375,
+        "protein_g": 1.58
+      },
+      "publication_date": "10/28/2022",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "raw"
+    },
+    {
+      "fdc_id": 2747672,
+      "name": "Swordfish, frozen, wild caught",
+      "per_100g": {
+        "calories_kcal": 152.0,
+        "carbohydrates_g": 0.45,
+        "fat_g": 8.12,
+        "protein_g": 19.2
+      },
+      "publication_date": "12/18/2025",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "as_published"
+    },
+    {
+      "fdc_id": 2003596,
+      "name": "Tomato juice, with added ingredients, from concentrate, shelf stable",
+      "per_100g": {
+        "calories_kcal": 23.3,
+        "carbohydrates_g": 4.32,
+        "fat_g": 0.288,
+        "protein_g": 0.859
+      },
+      "publication_date": "10/28/2021",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "as_published"
+    },
+    {
+      "fdc_id": 2685580,
+      "name": "Tomato, paste, canned, without salt added",
+      "per_100g": {
+        "calories_kcal": 104.0,
+        "carbohydrates_g": 20.2,
+        "fat_g": 0.732,
+        "fibre_g": 4.7,
+        "protein_g": 4.23
+      },
+      "publication_date": "4/18/2024",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "canned"
+    },
+    {
+      "fdc_id": 2685582,
+      "name": "Tomato, puree, canned",
+      "per_100g": {
+        "calories_kcal": 40.8,
+        "carbohydrates_g": 8.04,
+        "fat_g": 0.265,
+        "fibre_g": 1.97,
+        "protein_g": 1.58
+      },
+      "publication_date": "4/18/2024",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "canned"
+    },
+    {
+      "fdc_id": 1999634,
+      "name": "Tomato, roma",
+      "per_100g": {
+        "calories_kcal": 22.0,
+        "carbohydrates_g": 3.84,
+        "fat_g": 0.425,
+        "fibre_g": 0.971,
+        "protein_g": 0.696
+      },
+      "publication_date": "10/28/2021",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "as_published"
+    },
+    {
+      "fdc_id": 2685579,
+      "name": "Tomato, sauce, canned, with salt added",
+      "per_100g": {
+        "calories_kcal": 29.1,
+        "carbohydrates_g": 6.33,
+        "fat_g": 0.382,
+        "fibre_g": 1.64,
+        "protein_g": 1.35
+      },
+      "publication_date": "4/18/2024",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "canned"
+    },
+    {
+      "fdc_id": 333281,
+      "name": "Tomatoes, canned, red, ripe, diced",
+      "per_100g": {
+        "calories_kcal": 18.0,
+        "carbohydrates_g": 3.32,
+        "fat_g": 0.5,
+        "protein_g": 0.84
+      },
+      "publication_date": "4/1/2019",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "canned"
+    },
+    {
+      "fdc_id": 2685581,
+      "name": "Tomatoes, crushed, canned",
+      "per_100g": {
+        "calories_kcal": 37.9,
+        "carbohydrates_g": 7.14,
+        "fat_g": 0.398,
+        "fibre_g": 1.94,
+        "protein_g": 1.44
+      },
+      "publication_date": "4/18/2024",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "canned"
+    },
+    {
+      "fdc_id": 321360,
+      "name": "Tomatoes, grape, raw",
+      "per_100g": {
+        "calories_kcal": 27.0,
+        "carbohydrates_g": 5.51,
+        "fat_g": 0.63,
+        "fibre_g": 2.1,
+        "protein_g": 0.83
+      },
+      "publication_date": "4/1/2019",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "raw"
+    },
+    {
+      "fdc_id": 2685578,
+      "name": "Tomatoes, whole, canned, solids and liquids, with salt added",
+      "per_100g": {
+        "calories_kcal": 22.5,
+        "carbohydrates_g": 4.29,
+        "fat_g": 0.206,
+        "fibre_g": 0.872,
+        "protein_g": 0.868
+      },
+      "publication_date": "4/18/2024",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "canned"
+    },
+    {
+      "fdc_id": 2747673,
+      "name": "Tuna, ahi or yellowfin, frozen, wild caught",
+      "per_100g": {
+        "calories_kcal": 102.0,
+        "carbohydrates_g": -0.104,
+        "fat_g": 0.388,
+        "protein_g": 24.7
+      },
+      "publication_date": "12/18/2025",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "as_published"
+    },
+    {
+      "fdc_id": 746785,
+      "name": "Turkey, ground, 93% lean, 7% fat, pan-broiled crumbles",
+      "per_100g": {
+        "calories_kcal": 220.0,
+        "carbohydrates_g": 0.0,
+        "fat_g": 11.6,
+        "protein_g": 27.1
+      },
+      "publication_date": "12/16/2019",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "as_published"
+    },
+    {
+      "fdc_id": 2514747,
+      "name": "Turkey, ground, 93% lean/ 7% fat, raw",
+      "per_100g": {
+        "calories_kcal": 153.0,
+        "carbohydrates_g": 0.0,
+        "fat_g": 9.59,
+        "protein_g": 17.3
+      },
+      "publication_date": "4/20/2023",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "raw"
+    },
+    {
+      "fdc_id": 2747674,
+      "name": "Turnips, raw",
+      "per_100g": {
+        "calories_kcal": 34.0,
+        "carbohydrates_g": 7.27,
+        "fat_g": 0.119,
+        "fibre_g": 1.92,
+        "protein_g": 0.953
+      },
+      "publication_date": "12/18/2025",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "raw"
+    },
+    {
+      "fdc_id": 2747676,
+      "name": "Watermelon, seedless, rind only, raw",
+      "per_100g": {
+        "calories_kcal": 19.4,
+        "carbohydrates_g": 4.17,
+        "fat_g": 0.07,
+        "fibre_g": 1.54,
+        "protein_g": 0.531
+      },
+      "publication_date": "12/18/2025",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "raw"
+    },
+    {
+      "fdc_id": 2710821,
+      "name": "Wild rice, dry, raw",
+      "per_100g": {
+        "calories_kcal": 369.0,
+        "carbohydrates_g": 75.7,
+        "fat_g": 1.7,
+        "fibre_g": 4.26,
+        "protein_g": 12.8
+      },
+      "publication_date": "10/31/2024",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "raw"
+    },
+    {
+      "fdc_id": 330137,
+      "name": "Yogurt, Greek, plain, nonfat",
+      "per_100g": {
+        "calories_kcal": 61.0,
+        "carbohydrates_g": 3.64,
+        "fat_g": 0.37,
+        "protein_g": 10.3
+      },
+      "publication_date": "4/1/2019",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "as_published"
+    },
+    {
+      "fdc_id": 2259794,
+      "name": "Yogurt, Greek, plain, whole milk",
+      "per_100g": {
+        "calories_kcal": 93.7,
+        "carbohydrates_g": 4.75,
+        "fat_g": 4.39,
+        "protein_g": 8.78
+      },
+      "publication_date": "4/28/2022",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "as_published"
+    },
+    {
+      "fdc_id": 330415,
+      "name": "Yogurt, Greek, strawberry, nonfat",
+      "per_100g": {
+        "calories_kcal": 83.0,
+        "carbohydrates_g": 12.2,
+        "fat_g": 0.15,
+        "fibre_g": 0.6,
+        "protein_g": 8.06
+      },
+      "publication_date": "4/1/2019",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "raw"
+    },
+    {
+      "fdc_id": 2647437,
+      "name": "Yogurt, plain, nonfat",
+      "per_100g": {
+        "calories_kcal": 50.0,
+        "carbohydrates_g": 8.08,
+        "fat_g": 0.087,
+        "protein_g": 4.23
+      },
+      "publication_date": "10/26/2023",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "as_published"
+    },
+    {
+      "fdc_id": 2259793,
+      "name": "Yogurt, plain, whole milk",
+      "per_100g": {
+        "calories_kcal": 78.0,
+        "carbohydrates_g": 5.57,
+        "fat_g": 4.48,
+        "protein_g": 3.82
+      },
+      "publication_date": "4/28/2022",
+      "source": "USDA FoodData Central Foundation Foods",
+      "state": "as_published"
+    }
+  ],
+  "entry_count": 321,
+  "licence": "United States public domain; FoodData Central attribution retained",
+  "source": "USDA FoodData Central Foundation Foods, April 30 2026 JSON release",
+  "source_archive_sha256": "186e988ec542e913f51ef62b86a47758e8cdd0d1dc3889e7b055581f3c09c77a",
+  "source_url": "https://fdc.nal.usda.gov/fdc-datasets/FoodData_Central_foundation_food_json_2026-04-30.zip"
+}

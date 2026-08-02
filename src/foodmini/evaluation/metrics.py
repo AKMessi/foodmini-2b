@@ -49,8 +49,11 @@ def evaluate_predictions(records: Iterable[dict[str, Any]]) -> EvaluationResult:
         name: [] for name in ("calories_kcal", "protein_g", "carbohydrates_g", "fat_g", "fibre_g")
     }
     nutrition_pct: dict[str, list[float]] = {name: [] for name in nutrition_errors}
+    database_errors: dict[str, list[float]] = {name: [] for name in nutrition_errors}
+    database_pct: dict[str, list[float]] = {name: [] for name in nutrition_errors}
     per_example: list[dict[str, Any]] = []
     valid_json = schema_valid = nonfood_total = nonfood_correct = false_food = catastrophes = 0
+    food_total = food_correct = database_resolved = 0
     uncertainty_expected = uncertainty_present = 0
     ingredient_label_examples = 0
     latencies: list[float] = []
@@ -75,6 +78,11 @@ def evaluate_predictions(records: Iterable[dict[str, Any]]) -> EvaluationResult:
         is_schema_valid = is_json and not errors
         schema_valid += int(is_schema_valid)
         catastrophic = catastrophic_reasons(predicted) if is_json else ["invalid_json"]
+        if expected.get("is_food") and isinstance(predicted, dict) and not predicted.get("is_food"):
+            catastrophic.append("grounded_food_rejected")
+        if not expected.get("is_food") and isinstance(predicted, dict) and predicted.get("is_food"):
+            catastrophic.append("non_food_food_hallucination")
+        catastrophic = sorted(set(catastrophic))
         catastrophes += int(bool(catastrophic))
 
         predicted_foods = predicted.get("foods", []) if isinstance(predicted, dict) else []
@@ -139,12 +147,26 @@ def evaluate_predictions(records: Iterable[dict[str, Any]]) -> EvaluationResult:
                 nutrition_errors[name].append(abs(estimate - actual))
                 if actual:
                     nutrition_pct[name].append(abs(estimate - actual) / actual * 100)
+        database_nutrition = item.get("database_grounded_nutrition")
+        if expected_nutrition and isinstance(database_nutrition, dict):
+            database_resolved += 1
+            for name in database_errors:
+                if name not in expected_nutrition or name not in database_nutrition:
+                    continue
+                actual = float(expected_nutrition[name])
+                estimate = float(database_nutrition[name])
+                database_errors[name].append(abs(estimate - actual))
+                if actual:
+                    database_pct[name].append(abs(estimate - actual) / actual * 100)
 
         if not expected.get("is_food"):
             nonfood_total += 1
             rejected = isinstance(predicted, dict) and predicted.get("is_food") is False
             nonfood_correct += int(rejected)
             false_food += int(not rejected)
+        else:
+            food_total += 1
+            food_correct += int(isinstance(predicted, dict) and predicted.get("is_food") is True)
         if expected.get("uncertainties"):
             uncertainty_expected += 1
             uncertainty_present += int(bool(predicted and predicted.get("uncertainties")))
@@ -184,6 +206,13 @@ def evaluate_predictions(records: Iterable[dict[str, Any]]) -> EvaluationResult:
         "mass_range_coverage": _mean(range_hits),
         "calorie_mae": _mean(nutrition_errors["calories_kcal"]),
         "calorie_mape_percent": _mean(nutrition_pct["calories_kcal"]),
+        "database_grounded_calorie_mae": _mean(database_errors["calories_kcal"]),
+        "database_grounded_calorie_mape_percent": _mean(database_pct["calories_kcal"]),
+        "database_grounded_protein_mae_g": _mean(database_errors["protein_g"]),
+        "database_grounded_carbohydrate_mae_g": _mean(database_errors["carbohydrates_g"]),
+        "database_grounded_fat_mae_g": _mean(database_errors["fat_g"]),
+        "database_grounded_fibre_mae_g": _mean(database_errors["fibre_g"]),
+        "database_grounded_example_coverage": database_resolved / count,
         "protein_mae_g": _mean(nutrition_errors["protein_g"]),
         "carbohydrate_mae_g": _mean(nutrition_errors["carbohydrates_g"]),
         "fat_mae_g": _mean(nutrition_errors["fat_g"]),
@@ -191,6 +220,11 @@ def evaluate_predictions(records: Iterable[dict[str, Any]]) -> EvaluationResult:
         "valid_json_rate": valid_json / count if count else math.nan,
         "schema_valid_rate": schema_valid / count if count else math.nan,
         "non_food_accuracy": nonfood_correct / nonfood_total if nonfood_total else None,
+        "food_acceptance_accuracy": food_correct / food_total if food_total else None,
+        "food_non_food_accuracy": (food_correct + nonfood_correct) / count,
+        "false_non_food_rejection_rate": (
+            (food_total - food_correct) / food_total if food_total else None
+        ),
         "false_food_detection_rate": false_food / nonfood_total if nonfood_total else None,
         "catastrophic_output_rate": catastrophes / count if count else math.nan,
         "uncertainty_coverage": (

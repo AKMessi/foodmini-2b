@@ -1,0 +1,179 @@
+#!/usr/bin/env python3
+"""Generate resumable production-schema predictions on a frozen manifest."""
+
+from __future__ import annotations
+
+import argparse
+import importlib
+import json
+import os
+import time
+from pathlib import Path
+from typing import Any
+
+from foodmini.data.manifest import read_manifest
+from foodmini.training.formatting import Qwen35ConversationAdapter
+from foodmini.utils.jsonl import AppendOnlyJsonl
+
+STUDENT_REVISION = "15852e8c16360a2fea060d615a32b45270f8a8fc"
+
+
+def local_snapshot() -> Path:
+    root = Path(os.environ.get("HF_HOME", "/workspace/hf-cache"))
+    for candidate in (
+        root / "hub" / "models--Qwen--Qwen3.5-2B" / "snapshots" / STUDENT_REVISION,
+        root / "models--Qwen--Qwen3.5-2B" / "snapshots" / STUDENT_REVISION,
+    ):
+        if (candidate / "config.json").is_file():
+            return candidate
+    raise FileNotFoundError("pinned local student snapshot not found")
+
+
+def parse_object(text: str) -> tuple[dict[str, Any] | None, str | None]:
+    start, end = text.find("{"), text.rfind("}")
+    if start < 0 or end < start:
+        return None, "response contains no JSON object"
+    try:
+        value = json.loads(text[start : end + 1])
+    except json.JSONDecodeError as error:
+        return None, str(error)
+    return (value, None) if isinstance(value, dict) else (None, "JSON value is not an object")
+
+
+def expected_output(record: Any) -> dict[str, Any]:
+    if record.is_non_food:
+        return {
+            "is_food": False,
+            "foods": [],
+            "uncertainties": [],
+            "direct_nutrition_estimate": None,
+        }
+    foods = [
+        {"name": label.name, "estimated_mass_g": label.estimated_mass_g}
+        for label in record.food_labels
+        if label.estimated_mass_g is not None
+    ]
+    nutrition = None
+    if record.nutrition_labels is not None:
+        nutrition = {
+            key: value
+            for key, value in record.nutrition_labels.__dict__.items()
+            if value is not None
+        }
+    return {
+        "is_food": True,
+        "foods": foods,
+        "uncertainties": [],
+        "direct_nutrition_estimate": nutrition,
+    }
+
+
+def directory_size(path: Path) -> int:
+    return sum(item.stat().st_size for item in path.rglob("*") if item.is_file())
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("manifest", type=Path)
+    parser.add_argument("output", type=Path)
+    parser.add_argument("--variant", required=True)
+    parser.add_argument("--adapter", type=Path)
+    parser.add_argument("--merged", type=Path)
+    parser.add_argument("--max-examples", type=int)
+    parser.add_argument("--max-new-tokens", type=int, default=384)
+    parser.add_argument("--max-pixels", type=int, default=262144)
+    args = parser.parse_args()
+
+    import torch
+    from peft import PeftModel
+    from transformers import AutoModelForImageTextToText, AutoProcessor, BitsAndBytesConfig
+
+    if args.adapter is not None and args.merged is not None:
+        raise ValueError("--adapter and --merged are mutually exclusive")
+    snapshot = args.merged if args.merged is not None else local_snapshot()
+    processor = AutoProcessor.from_pretrained(snapshot, local_files_only=True)
+    size = processor.image_processor.size
+    size["longest_edge"] = args.max_pixels
+    size["shortest_edge"] = min(int(size.get("shortest_edge", args.max_pixels)), args.max_pixels)
+    quantization = (
+        None
+        if args.merged is not None
+        else BitsAndBytesConfig(
+            load_in_4bit=True,
+            bnb_4bit_quant_type="nf4",
+            bnb_4bit_use_double_quant=True,
+            bnb_4bit_compute_dtype=torch.bfloat16,
+        )
+    )
+    model = AutoModelForImageTextToText.from_pretrained(
+        snapshot,
+        quantization_config=quantization,
+        dtype=torch.bfloat16,
+        device_map="auto",
+        local_files_only=True,
+    )
+    if args.adapter is not None:
+        model = PeftModel.from_pretrained(model, args.adapter, is_trainable=False)
+    model.eval()
+    torch.cuda.reset_peak_memory_stats()
+    output = AppendOnlyJsonl(args.output, key_field="example_id")
+    adapter = Qwen35ConversationAdapter()
+    records = read_manifest(args.manifest)
+    if args.max_examples is not None:
+        records = records[: args.max_examples]
+    for index, record in enumerate(records, 1):
+        if output.contains(record.example_id):
+            continue
+        inputs = processor.apply_chat_template(
+            adapter.production_messages(image=record.local_image_path or record.image_path_or_url),
+            tokenize=True,
+            add_generation_prompt=True,
+            return_dict=True,
+            return_tensors="pt",
+        ).to(model.device)
+        started = time.perf_counter()
+        with torch.inference_mode():
+            generated = model.generate(
+                **inputs,
+                max_new_tokens=args.max_new_tokens,
+                do_sample=False,
+                use_cache=True,
+            )
+        latency = time.perf_counter() - started
+        tail = generated[:, inputs["input_ids"].shape[1] :]
+        text = processor.batch_decode(tail, skip_special_tokens=True)[0]
+        prediction, parse_error = parse_object(text)
+        peak_host = None
+        if os.name == "posix":
+            resource_module: Any = importlib.import_module("resource")
+            maximum_rss = resource_module.getrusage(resource_module.RUSAGE_SELF).ru_maxrss
+            peak_host = float(maximum_rss) / 1024
+        output.append(
+            {
+                "example_id": record.example_id,
+                "variant": args.variant,
+                "expected": expected_output(record),
+                "raw_text": text,
+                "prediction": prediction,
+                "parse_error": parse_error,
+                "latency_seconds": latency,
+                "peak_gpu_memory_mb": torch.cuda.max_memory_allocated() / (1024 * 1024),
+                "peak_host_memory_mb": peak_host,
+                "model_or_adapter_size_bytes": (
+                    directory_size(args.adapter)
+                    if args.adapter is not None
+                    else (
+                        directory_size(args.merged)
+                        if args.merged is not None
+                        else None
+                    )
+                ),
+            }
+        )
+        if index % 10 == 0:
+            print(f"GENERATED {index}/{len(records)}", flush=True)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
