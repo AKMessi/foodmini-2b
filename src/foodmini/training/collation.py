@@ -28,8 +28,10 @@ def make_multimodal_collator(processor: Any, torch_module: Any) -> Callable:
                 batch[key] = torch_module.nn.utils.rnn.pad_sequence(
                     tensors, batch_first=True, padding_value=padding_value
                 )
-            elif key in {"pixel_values", "image_grid_thw", "video_grid_thw"}:
+            elif key == "pixel_values":
                 batch[key] = torch_module.cat(tensors, dim=0)
+            elif key in {"image_grid_thw", "video_grid_thw"}:
+                batch[key] = torch_module.stack(tensors, dim=0)
             elif all(tensor.shape == tensors[0].shape for tensor in tensors):
                 batch[key] = torch_module.stack(tensors)
             else:

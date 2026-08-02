@@ -1,12 +1,62 @@
 from __future__ import annotations
 
 import json
+from dataclasses import dataclass
+from types import SimpleNamespace
 
 import pytest
 
 from foodmini.training.formatting import Qwen35ConversationAdapter, assistant_start_index
+from foodmini.training.collation import make_multimodal_collator
 from foodmini.training.lifecycle import REQUIRED_GATES, SmokeLifecycle
 from foodmini.training.module_discovery import discover_lora_targets
+
+
+@dataclass
+class SizeDictLike:
+    shortest_edge: int
+    longest_edge: int
+
+    def get(self, key: str, default=None):
+        return getattr(self, key, default)
+
+    def __setitem__(self, key: str, value: int) -> None:
+        setattr(self, key, value)
+
+
+def test_qwen_size_dict_contract_is_mutable_and_mapping_like() -> None:
+    size = SizeDictLike(shortest_edge=65_536, longest_edge=16_777_216)
+    assert callable(size.get)
+    size["longest_edge"] = 262_144
+    size["shortest_edge"] = min(size.get("shortest_edge"), size.longest_edge)
+    assert (size.shortest_edge, size.longest_edge) == (65_536, 262_144)
+
+
+def test_multimodal_collator_preserves_grid_rows() -> None:
+    torch = pytest.importorskip("torch")
+    processor = SimpleNamespace(
+        tokenizer=SimpleNamespace(pad_token_id=0, eos_token_id=1)
+    )
+    collate = make_multimodal_collator(processor, torch)
+    features = [
+        {
+            "input_ids": torch.tensor([1, 2]),
+            "labels": torch.tensor([-100, 2]),
+            "attention_mask": torch.tensor([1, 1]),
+            "pixel_values": torch.zeros((2, 4)),
+            "image_grid_thw": torch.tensor([1, 2, 3]),
+        },
+        {
+            "input_ids": torch.tensor([1]),
+            "labels": torch.tensor([1]),
+            "attention_mask": torch.tensor([1]),
+            "pixel_values": torch.zeros((3, 4)),
+            "image_grid_thw": torch.tensor([1, 4, 5]),
+        },
+    ]
+    batch = collate(features)
+    assert batch["pixel_values"].shape == (5, 4)
+    assert batch["image_grid_thw"].shape == (2, 3)
 
 
 class MockProcessor:

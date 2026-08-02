@@ -18,8 +18,7 @@ TEACHER_ID = "zy12123/Food-R1"
 TEACHER_REVISION = "c70e0d6585b1e81923432df46014d6ce32855e3f"
 REQUIRED_STUDENT_FILES = {
     "config.json",
-    "generation_config.json",
-    "model.safetensors",
+    "model.safetensors.index.json",
     "preprocessor_config.json",
     "tokenizer.json",
     "tokenizer_config.json",
@@ -146,6 +145,9 @@ def main() -> int:
                 missing = sorted(REQUIRED_STUDENT_FILES - present)
                 if missing:
                     raise RuntimeError(f"student snapshot is missing required files: {missing}")
+                weight_shards = sorted(snapshot.glob("model.safetensors-*-of-*.safetensors"))
+                if not weight_shards:
+                    raise RuntimeError("student snapshot has no indexed safetensors weight shard")
             entry.update(
                 {
                     "downloaded": True,

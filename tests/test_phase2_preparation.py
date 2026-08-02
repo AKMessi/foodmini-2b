@@ -117,6 +117,16 @@ def test_setup_is_idempotent_and_hides_secrets() -> None:
     assert "echo \"$HF_TOKEN\"" not in script
 
 
+def test_runpod_lock_uses_driver_550_compatible_cuda_runtime() -> None:
+    requirements = (ROOT / "requirements-lock.txt").read_text(encoding="utf-8")
+    assert "--extra-index-url https://download.pytorch.org/whl/cu124" in requirements
+    assert "torch==2.6.0+cu124" in requirements
+    assert "torchvision==0.21.0+cu124" in requirements
+    assert "triton==3.2.0" in requirements
+    assert "sympy==1.13.1" in requirements
+    assert "torch==2.13.0" not in requirements
+
+
 def test_pinned_student_and_teacher_disabled_by_default() -> None:
     namespace = runpy.run_path(str(ROOT / "scripts/download_smoke_models.py"))
     assert namespace["STUDENT_ID"] == "Qwen/Qwen3.5-2B"
@@ -127,6 +137,10 @@ def test_pinned_student_and_teacher_disabled_by_default() -> None:
     assert 'parser.add_argument(\n        "--include-teacher"' in source
     assert "action=\"store_true\"" in source
     assert "I_UNDERSTAND_TEACHER_IS_NOT_PART_OF_INITIAL_SMOKE" in source
+    required = namespace["REQUIRED_STUDENT_FILES"]
+    assert "model.safetensors.index.json" in required
+    assert "generation_config.json" not in required
+    assert 'snapshot.glob("model.safetensors-*-of-*.safetensors")' in source
 
 
 def test_smoke_bounds_and_no_production_continuation() -> None:
@@ -146,6 +160,10 @@ def test_smoke_bounds_and_no_production_continuation() -> None:
 
 def test_backup_excludes_base_cache_and_never_uploads() -> None:
     script = (ROOT / "scripts/backup_checkpoints.sh").read_text(encoding="utf-8")
+    assert "--include='/artifacts/'" in script
+    assert "--include='/artifacts/**/'" in script
+    assert 'latest_checkpoint="$(find "$SOURCE_DIR/artifacts"' in script
+    assert "Complete latest checkpoint included" in script
     assert "--exclude='/**/models--*/***'" in script
     assert "--exclude='/**/model.safetensors'" in script
     assert "--include-base-cache" in script

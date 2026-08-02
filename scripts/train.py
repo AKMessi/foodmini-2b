@@ -161,15 +161,16 @@ def main() -> int:
     image_processor = getattr(processor, "image_processor", None)
     if image_processor is not None and hasattr(image_processor, "max_pixels"):
         image_processor.max_pixels = int(config["training"]["max_pixels"])
-    elif image_processor is not None and isinstance(getattr(image_processor, "size", None), dict):
-        size = dict(image_processor.size)
+    elif image_processor is not None and callable(
+        getattr(getattr(image_processor, "size", None), "get", None)
+    ):
+        size = image_processor.size
         size["longest_edge"] = int(config["training"]["max_pixels"])
         shortest_edge = size.get("shortest_edge")
         size["shortest_edge"] = min(
             int(shortest_edge) if shortest_edge is not None else size["longest_edge"],
             size["longest_edge"],
         )
-        image_processor.size = size
     else:
         raise RuntimeError("real processor does not expose a supported pixel-count bound")
     quantization = BitsAndBytesConfig(
