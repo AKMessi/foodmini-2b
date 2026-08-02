@@ -25,12 +25,14 @@ def record_dict(**changes: Any) -> dict[str, Any]:
         "image_path_or_url": "https://example.org/image.jpg",
         "local_image_path": None,
         "sha256": "a" * 64,
+        "perceptual_hash": None,
         "source_dataset": "synthetic-test",
         "source_revision": "v1",
         "source_split": "train",
         "licence": "CC0-1.0",
         "provenance_url": "https://example.org/dataset",
         "permitted_usage_notes": "Synthetic unit-test record.",
+        "creator": "FoodMini test suite",
         "task_type": "food_analysis",
         "label_class": "gold",
         "food_labels": [
@@ -55,6 +57,7 @@ def record_dict(**changes: Any) -> dict[str, Any]:
         },
         "is_non_food": False,
         "role": "train",
+        "intended_smoke_role": None,
     }
     value.update(changes)
     return value

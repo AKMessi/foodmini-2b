@@ -28,10 +28,10 @@ canonical JSONL manifest --> provenance/licence/image audit
                   |                                    |
                   +--> parsed --> scored/filter status |
                                                        v
-                    mixture builder (train role only; gold wins)
+                    grounded supervision builder (train role only; gold wins)
                                                        |
                                                        v
-                    Qwen message adapter --> 20-example smoke JSONL
+          task schema + task prompt --> 20-example supervision JSONL
                                                        |
                                                        v
                     guarded QLoRA entrypoint --> adapter/checkpoints/provenance
@@ -48,11 +48,18 @@ records remain the target whenever they exist.
 ## Canonical boundaries
 
 - `schemas/food_analysis.schema.json` owns the production response contract.
+- `schemas/training/` owns the smaller training-only response contracts for `food_recognition`,
+  `portion_nutrition`, and `non_food`. They do not change or weaken the production contract.
 - `src/foodmini/data/` owns source provenance, labels, roles, and deterministic JSONL I/O.
 - `src/foodmini/teacher/` owns the concise evidence prompt, endpoint interface, and noisy-teacher
   quality decisions.
-- `src/foodmini/training/formatting.py` is the only Qwen-specific conversation layer. It relies on the
-  processor chat template and can be tested with a mock processor.
+- `src/foodmini/training/supervision.py` validates grounded target values, explicit supervised and
+  unsupervised field paths, a source for every serialized target leaf, and inherited provenance.
+- `src/foodmini/training/formatting.py` is the only Qwen-specific conversation layer. It selects a
+  task-specific training prompt/schema or the separate complete production prompt, relies on the
+  processor chat template, and can be tested with a mock processor.
+- `src/foodmini/training/collation.py` masks every prompt/image token from language-model loss; only
+  the explicitly serialized, grounded assistant target contributes labels.
 - `src/foodmini/training/module_discovery.py` inspects the real model. It does not encode guessed Qwen
   projection names.
 - `src/foodmini/evaluation/` owns metrics and the central catastrophic-output definition.
@@ -61,12 +68,14 @@ records remain the target whenever they exist.
 
 ## Safety gates
 
-The training entrypoint validates the pin, 20-record count, 12/8 class balance, 60-step cap, and budget
-environment before importing GPU libraries. It requires `--execute-smoke`. A Trainer callback records
+The training entrypoint validates the pin, 20-record count, exact 3/9/8 task mixture, 12/8 class
+balance, every task target, manifest inheritance, 60-step cap, and budget environment before importing
+GPU libraries. It prints per-task counts and requires `--execute-smoke`. A Trainer callback records
 cost at optimizer-step boundaries and requests save-and-stop before either the experiment's USD 0.69
 cap or the USD 6.50 overall compute ceiling. The process never deletes a Pod and always reminds the
 operator that Python termination does not end billing.
 
 The smoke lifecycle cannot pass unless image loading, model loading, forward, backward, adapter save,
-adapter reload, checkpoint save, checkpoint resume, and structured generation have all been marked as
-demonstrated. Output quality, VRAM, elapsed time, and cost are additional mandatory gates.
+adapter reload, checkpoint save, checkpoint resume, task-schema generation, and production-schema
+generation have all been marked as demonstrated. Missing labels are never scored. Output safety, VRAM,
+elapsed time, and cost are additional mandatory gates.

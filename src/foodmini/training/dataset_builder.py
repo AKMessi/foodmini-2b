@@ -8,6 +8,16 @@ from collections.abc import Iterable
 from typing import Any
 
 from foodmini.data.models import ExampleRecord, LabelClass, SplitRole, TaskType
+from foodmini.training.supervision import (
+    MEASURED_TOTAL_FIELD,
+    NON_FOOD_BRANCH_FIELDS,
+    PRODUCTION_FIELD_PATHS,
+    FieldSource,
+    GroundedConfidence,
+    SupervisionTaskType,
+    TrainingSupervisionRecord,
+    exact_non_food_target,
+)
 from foodmini.validation import validate_prediction
 
 MIXTURE_BUCKETS = ("gold", "recognition", "teacher", "general", "non_food")
@@ -40,7 +50,11 @@ def grounded_output(record: ExampleRecord) -> dict[str, Any]:
         )
     nutrition = None
     if record.nutrition_labels is not None:
-        nutrition = {key: round(value) for key, value in record.nutrition_labels.__dict__.items()}
+        nutrition = {
+            key: round(value)
+            for key, value in record.nutrition_labels.__dict__.items()
+            if value is not None
+        }
     output = {
         "is_food": True,
         "foods": foods,
@@ -115,3 +129,241 @@ def build_mixture(
                 }
             )
     return sorted(selected, key=lambda item: item["example_id"])
+
+
+def _source(
+    *,
+    record: ExampleRecord,
+    target_path: str,
+    field_path: str,
+    source_kind: str,
+    notes: str,
+) -> FieldSource:
+    return FieldSource(
+        target_path=target_path,
+        field_path=field_path,
+        source_kind=source_kind,
+        source_reference=record.provenance_url,
+        notes=notes,
+    )
+
+
+def _base_record(
+    record: ExampleRecord,
+    *,
+    task_type: SupervisionTaskType,
+    target: dict[str, Any],
+    supervised_fields: set[str],
+    unsupervised_fields: dict[str, str],
+    sources: list[FieldSource],
+) -> TrainingSupervisionRecord:
+    supervision = TrainingSupervisionRecord(
+        example_id=record.example_id,
+        task_type=task_type,
+        image=record.local_image_path or record.image_path_or_url,
+        image_sha256=record.sha256,
+        source_dataset=record.source_dataset,
+        source_revision=record.source_revision,
+        provenance_url=record.provenance_url,
+        licence=record.licence,
+        grounded_target=target,
+        supervised_fields=tuple(sorted(supervised_fields)),
+        unsupervised_fields=dict(sorted(unsupervised_fields.items())),
+        field_sources=tuple(sources),
+        grounded_confidence=GroundedConfidence.HIGH,
+    )
+    errors = supervision.validate()
+    if errors:
+        raise ValueError(f"{record.example_id}: {'; '.join(errors)}")
+    return supervision
+
+
+def _recognition_supervision(record: ExampleRecord) -> TrainingSupervisionRecord:
+    target = {
+        "is_food": True,
+        "foods": [{"name": label.name} for label in record.food_labels],
+    }
+    supervised = {"is_food", "foods[].name"}
+    missing_reason = "This recognition-only source does not provide a grounded annotation."
+    unsupervised = {
+        path: missing_reason
+        for path in (PRODUCTION_FIELD_PATHS | {MEASURED_TOTAL_FIELD}) - supervised
+    }
+    sources = [
+        _source(
+            record=record,
+            target_path="is_food",
+            field_path="is_food",
+            source_kind="human_verified_food_state",
+            notes="Image and source page were reviewed as containing food.",
+        )
+    ]
+    for index, _label in enumerate(record.food_labels):
+        sources.append(
+            _source(
+                record=record,
+                target_path=f"foods[{index}].name",
+                field_path="foods[].name",
+                source_kind="verified_source_label",
+                notes="Only the verified food identity is supervised.",
+            )
+        )
+    return _base_record(
+        record,
+        task_type=SupervisionTaskType.FOOD_RECOGNITION,
+        target=target,
+        supervised_fields=supervised,
+        unsupervised_fields=unsupervised,
+        sources=sources,
+    )
+
+
+def _portion_supervision(record: ExampleRecord) -> TrainingSupervisionRecord:
+    if record.nutrition_labels is None or not record.component_masses_g:
+        raise ValueError(f"{record.example_id}: portion_nutrition requires measured source labels")
+    foods = []
+    sources = [
+        _source(
+            record=record,
+            target_path="is_food",
+            field_path="is_food",
+            source_kind="measured_dataset_record",
+            notes="Nutrition5k dish record and image establish that this is food.",
+        )
+    ]
+    for index, label in enumerate(record.food_labels):
+        if label.estimated_mass_g is None:
+            raise ValueError(f"{record.example_id}: measured food label lacks component mass")
+        foods.append({"name": label.name, "estimated_mass_g": label.estimated_mass_g})
+        sources.extend(
+            [
+                _source(
+                    record=record,
+                    target_path=f"foods[{index}].name",
+                    field_path="foods[].name",
+                    source_kind="measured_dataset_record",
+                    notes="Component identity comes from the Nutrition5k dish annotation.",
+                ),
+                _source(
+                    record=record,
+                    target_path=f"foods[{index}].estimated_mass_g",
+                    field_path="foods[].estimated_mass_g",
+                    source_kind="measured_dataset_record",
+                    notes=(
+                        "Component measurement is serialized to the nearest integer gram by a "
+                        "fixed policy; no range is created."
+                    ),
+                ),
+            ]
+        )
+    measured_total = round(sum(record.component_masses_g.values()))
+    target: dict[str, Any] = {
+        "is_food": True,
+        "foods": foods,
+        "measured_total_mass_g": measured_total,
+    }
+    supervised = {
+        "is_food",
+        "foods[].name",
+        "foods[].estimated_mass_g",
+        MEASURED_TOTAL_FIELD,
+    }
+    sources.append(
+        _source(
+            record=record,
+            target_path="measured_total_mass_g",
+            field_path=MEASURED_TOTAL_FIELD,
+            source_kind="deterministic_measured_sum",
+            notes="Sum of measured manifest component masses, rounded to the nearest gram.",
+        )
+    )
+    nutrition = {}
+    for name in ("calories_kcal", "protein_g", "carbohydrates_g", "fat_g", "fibre_g"):
+        value = getattr(record.nutrition_labels, name)
+        if value is None:
+            continue
+        nutrition[name] = value
+        field_path = f"direct_nutrition_estimate.{name}"
+        supervised.add(field_path)
+        sources.append(
+            _source(
+                record=record,
+                target_path=f"measured_nutrition.{name}",
+                field_path=field_path,
+                source_kind="measured_dataset_record",
+                notes="Value is copied from the Nutrition5k dish annotation without imputation.",
+            )
+        )
+    if nutrition:
+        target["measured_nutrition"] = nutrition
+    unsupervised = {
+        "foods[].mass_range_g": (
+            "An exact measurement does not justify fabricating an uncertainty interval."
+        ),
+        "foods[].visible_ingredients": (
+            "Nutrition5k ingredient annotations do not prove that each ingredient is visible."
+        ),
+        "foods[].cooking_method": "Nutrition5k does not provide a grounded cooking-method label.",
+        "foods[].confidence": "No fixed output-confidence supervision policy is adopted.",
+        "uncertainties": "No grounded uncertainty text annotation is present.",
+    }
+    for field_path in PRODUCTION_FIELD_PATHS - supervised - set(unsupervised):
+        unsupervised[field_path] = "This field is absent from the source annotation."
+    return _base_record(
+        record,
+        task_type=SupervisionTaskType.PORTION_NUTRITION,
+        target=target,
+        supervised_fields=supervised,
+        unsupervised_fields=unsupervised,
+        sources=sources,
+    )
+
+
+def _non_food_supervision(record: ExampleRecord) -> TrainingSupervisionRecord:
+    target = exact_non_food_target()
+    sources = [
+        _source(
+            record=record,
+            target_path=path,
+            field_path=path,
+            source_kind="human_verified_non_food",
+            notes="Exact non-food branch follows from the reviewed non-food image label.",
+        )
+        for path in ("is_food", "foods", "uncertainties", "direct_nutrition_estimate")
+    ]
+    return _base_record(
+        record,
+        task_type=SupervisionTaskType.NON_FOOD,
+        target=target,
+        supervised_fields=set(NON_FOOD_BRANCH_FIELDS),
+        unsupervised_fields={},
+        sources=sources,
+    )
+
+
+def build_smoke_supervision(records: Iterable[ExampleRecord]) -> list[TrainingSupervisionRecord]:
+    output: list[TrainingSupervisionRecord] = []
+    for record in sorted(records, key=lambda item: item.example_id):
+        if record.role != SplitRole.TRAIN:
+            raise ValueError(
+                f"{record.example_id}: smoke supervision may contain only train-role data"
+            )
+        if record.is_non_food:
+            output.append(_non_food_supervision(record))
+        elif record.component_masses_g:
+            output.append(_portion_supervision(record))
+        else:
+            output.append(_recognition_supervision(record))
+    counts = {
+        task: sum(item.task_type == task for item in output) for task in SupervisionTaskType
+    }
+    expected = {
+        SupervisionTaskType.PORTION_NUTRITION: 3,
+        SupervisionTaskType.FOOD_RECOGNITION: 9,
+        SupervisionTaskType.NON_FOOD: 8,
+        SupervisionTaskType.FULL_FOOD_SCHEMA: 0,
+    }
+    if counts != expected:
+        rendered = {task.value: count for task, count in counts.items()}
+        raise ValueError(f"smoke supervision task counts are invalid: {rendered}")
+    return output

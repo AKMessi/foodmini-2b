@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://foodmini.local/schemas/training/food_recognition.schema.json",
+  "title": "FoodMini grounded food-recognition training target",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["is_food", "foods"],
+  "properties": {
+    "is_food": { "const": true },
+    "foods": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 20,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name"],
+        "properties": {
+          "name": { "type": "string", "minLength": 1, "maxLength": 120 }
+        }
+      }
+    }
+  }
+}

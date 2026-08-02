@@ -13,6 +13,7 @@ Status: specified and CPU-tested only. No GPU smoke has been run.
   actually supports them.
 - Maximum optimizer steps: 60.
 - Maximum estimated smoke cost: USD 0.69.
+- Training-task mixture: exactly 3 `portion_nutrition`, 9 `food_recognition`, and 8 `non_food`.
 
 ## Exact pass criteria
 
@@ -20,6 +21,8 @@ The smoke passes only when every criterion below is evidenced in `smoke_result.j
 logs, checkpoints, and provenance:
 
 - all 20 images load;
+- all 20 task-specific training targets validate and contain only sourced grounded values;
+- all 8 non-food records use the exact complete non-food target;
 - student and processor load at the pinned revision;
 - successful multimodal forward pass;
 - successful backward pass;
@@ -28,9 +31,13 @@ logs, checkpoints, and provenance:
 - adapter saved;
 - adapter reloaded;
 - checkpoint resumed;
-- at least one post-training structured generation;
+- task-specific post-training generations parse against their training schemas;
+- at least one complete production-schema post-training structured generation;
 - 100% schema-valid output on the controlled generation checks;
 - at least 6 of 8 non-food images rejected correctly;
+- required food-name checks run only where names are grounded;
+- no catastrophic outputs;
+- no metric is computed against an absent label;
 - peak VRAM recorded;
 - total elapsed time recorded;
 - estimated cost at or below USD 0.69;
@@ -46,14 +53,16 @@ Set `POD_START_TIMESTAMP` to the actual UTC Pod creation timestamp, not the Pyth
 command refuses malformed budget variables. Install the pinned project training dependencies only on
 the approved Pod and prepare `data/training/smoke_20.jsonl` from an audited manifest first.
 
-## Exact first smoke command
+## Exact first paid-environment command
 
-Run from the repository root on the approved RunPod instance after setting the actual Pod start time:
+Run from the repository root on the approved RunPod instance after setting all required variables:
 
 ```bash
-bash scripts/run_smoke.sh
+bash scripts/setup_runpod.sh
 ```
 
-The wrapper requires `POD_START_TIMESTAMP`, starts the independent watchdog, runs budget preflight,
+After setup and a successful reviewed partial-supervision preflight, the paid launcher is
+`I_UNDERSTAND_THIS_IS_PAID=1 bash scripts/start_paid_smoke.sh`. It starts the independent watchdog,
 invokes only the guarded smoke entrypoint, stops its watchdog on exit, and prints the manual Pod
-termination instruction. This is an operator-invoked Phase 2 action. Phase 1 did not execute it.
+termination instruction. Phase 2B cleared the former incomplete-label blocker without changing the
+production schema; the paid action still requires explicit operator approval.

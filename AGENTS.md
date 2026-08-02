@@ -20,6 +20,9 @@ These rules apply to the entire repository and every project phase.
 - Preserve raw teacher outputs.
 - Treat Food-R1 as a noisy teacher, not ground truth.
 - Prefer grounded labels over teacher-generated labels.
+- Keep the complete production inference schema separate from task-specific training schemas.
+- Supervise only fields backed by recorded provenance; never fill an absent annotation with a guess,
+  placeholder, synthetic range, or inferred nutrition value.
 
 ## Enforcement
 
@@ -28,5 +31,5 @@ These rules apply to the entire repository and every project phase.
 - Keep raw data, derived labels, teacher outputs, splits, and evaluation results distinguishable by manifest and path.
 - Keep evaluation dish IDs and near-duplicate images out of training and teacher-label selection.
 - A license attached to code or annotations does not automatically license underlying images.
-- Phase 1 is CPU-side pipeline implementation only. Do not begin Phase 2 or paid GPU work without
-  operator approval.
+- Phase 2B is local CPU work only. Do not start a Pod, download model weights, begin paid GPU work, or
+  proceed to teacher generation/production training without a new operator approval.

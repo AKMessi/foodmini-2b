@@ -1,6 +1,7 @@
-# PHASE 1 SPECIFICATION ONLY. The script additionally requires --execute-smoke.
-phase: 1
+# PHASE 2B PAID-SMOKE SPECIFICATION. Execution additionally requires the paid gate.
+phase: 2b
 enabled: false
+production_training_enabled: false
 experiment_id: qwen35_2b_qlora_smoke_20
 model:
   id: Qwen/Qwen3.5-2B
@@ -20,14 +21,21 @@ model:
     dropout: 0.05
     target_scope: runtime_discovered_language_linear_layers
 data:
+  supervision_mode: reviewed_field_level_partial
+  canonical_manifest: data/manifests/smoke_20.jsonl
+  controlled_checks: data/manifests/smoke_controlled_checks.jsonl
+  training_dataset: data/training/smoke_20.jsonl
   train_examples: 20
+  max_train_examples: 20
   required_food_examples: 12
   required_non_food_examples: 8
+  supervision_task_counts:
+    portion_nutrition: 3
+    food_recognition: 9
+    non_food: 8
   mixture_percentages:
-    gold: 60
-    recognition: 0
-    teacher: 0
-    general: 0
+    portion_nutrition: 15
+    food_recognition: 45
     non_food: 40
   source_policy: operator_owned_or_explicitly_licensed
   preserve_teacher_outputs: true
@@ -40,7 +48,9 @@ training:
   gradient_accumulation_steps: 4
   learning_rate: 0.0002
   gradient_checkpointing: true
-  max_length: null
+  max_length: 4096
+  task_max_new_tokens: 256
+  max_new_tokens: 512
   max_pixels: 262144
   seed: 20260802
   one_image_per_example: true
@@ -49,6 +59,17 @@ training:
   save_checkpoint: true
   verify_checkpoint_resume: true
   require_structured_generation: true
+  save_steps: 10
+  output_dir: /workspace/foodmini-2b/artifacts/smoke_qwen35_2b
+  push_to_hub: false
+  report_to: []
+  auto_continue_to_full_training: false
+  overfit_debug:
+    enabled: true
+    examples: 4
+    required_food_examples: 2
+    required_non_food_examples: 2
+    max_steps: 8
 evaluation:
   schema_validity_required: 1.0
   non_food_rejection_required: 0.75

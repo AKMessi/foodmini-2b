@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://foodmini.local/schemas/training/non_food.schema.json",
+  "title": "FoodMini exact non-food training target",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["is_food", "foods", "uncertainties", "direct_nutrition_estimate"],
+  "properties": {
+    "is_food": { "const": false },
+    "foods": { "type": "array", "maxItems": 0 },
+    "uncertainties": { "type": "array", "maxItems": 0 },
+    "direct_nutrition_estimate": { "type": "null" }
+  }
+}

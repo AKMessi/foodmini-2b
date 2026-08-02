@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://foodmini.local/schemas/training/portion_nutrition.schema.json",
+  "title": "FoodMini grounded portion-and-nutrition training target",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["is_food", "foods"],
+  "properties": {
+    "is_food": { "const": true },
+    "foods": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 20,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "estimated_mass_g"],
+        "properties": {
+          "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+          "estimated_mass_g": { "type": "integer", "minimum": 0, "maximum": 3000 }
+        }
+      }
+    },
+    "measured_total_mass_g": { "type": "integer", "minimum": 0, "maximum": 6000 },
+    "measured_nutrition": {
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "calories_kcal": { "type": "number", "minimum": 0, "maximum": 10000 },
+        "protein_g": { "type": "number", "minimum": 0, "maximum": 750 },
+        "carbohydrates_g": { "type": "number", "minimum": 0, "maximum": 750 },
+        "fat_g": { "type": "number", "minimum": 0, "maximum": 500 },
+        "fibre_g": { "type": "number", "minimum": 0, "maximum": 200 }
+      }
+    }
+  }
+}

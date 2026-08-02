@@ -21,10 +21,20 @@ dataset was downloaded, no GPU was used, and no money was spent.
 The GPU smoke has not run. See `reports/GPU_SMOKE_SPEC.md` for its exact future pass criteria and guarded
 operator command.
 
+## Phase 2 preparation status
+
+The cleared 20-image set, controlled checks, pinned Linux dependency lock, student-only downloader,
+RunPod setup/orchestrator, cost gate, artifact backup, and CPU tests are complete. Phase 2B resolves the
+reviewed incomplete-label blocker with separate, task-specific training contracts. The production
+inference schema remains unchanged and complete; training targets contain only grounded fields. The
+smoke mixture is exactly 3 `portion_nutrition`, 9 `food_recognition`, and 8 `non_food` records. No model
+weights, GPU, Pod, upload, or paid service was used.
+
 ## Repository map
 
 - `configs/`: disabled-by-default experiment plans and immutable model revisions.
 - `schemas/`: the strict production JSON Schema plus valid and invalid fixtures.
+- `schemas/training/`: strict task-specific schemas for grounded partial supervision.
 - `data/manifests/`: provenance, license, split, and checksum manifest guidance.
 - `scripts/`: manifest, teacher, mixture, training, evaluation, budget, and validation entrypoints.
 - `src/foodmini/`: typed pipeline implementation.
@@ -60,6 +70,11 @@ multimodal QLoRA has passed.
 - [GPU smoke specification](reports/GPU_SMOKE_SPEC.md)
 - [CPU test report](reports/CPU_TEST_REPORT.md)
 - [Phase 1 status](reports/PHASE_1_STATUS.md)
+- [Phase 2 preparation status](reports/PHASE_2_PREPARATION_STATUS.md)
+- [Partial-supervision design](reports/PARTIAL_SUPERVISION_DESIGN.md)
+- [Phase 2B status](reports/PHASE_2B_STATUS.md)
+- [Smoke dataset audit](reports/SMOKE_DATASET_AUDIT.md)
+- [RunPod execution plan](reports/RUNPOD_EXECUTION_PLAN.md)
 
-The permanent operating constraints are in [AGENTS.md](AGENTS.md). Stop after Phase 1 for operator
-review.
+The permanent operating constraints are in [AGENTS.md](AGENTS.md). Phase 2B stops before any paid GPU
+action for operator review.

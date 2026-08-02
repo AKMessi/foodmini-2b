@@ -6,6 +6,8 @@ import json
 from dataclasses import dataclass
 from typing import Any, Protocol
 
+from foodmini.training.supervision import SupervisionTaskType
+
 
 class ChatTemplateProcessor(Protocol):
     def apply_chat_template(
@@ -13,10 +15,31 @@ class ChatTemplateProcessor(Protocol):
     ) -> Any: ...
 
 
-SYSTEM_PROMPT = (
-    "Return only compact JSON conforming to the FoodMini food analysis schema. "
-    "Describe visible evidence and uncertainty; reject non-food images."
+PRODUCTION_SYSTEM_PROMPT = (
+    "Return only one compact JSON object conforming to the complete FoodMini production food "
+    "analysis schema. Include every required production field, use honest uncertainty, and reject "
+    "non-food images with the exact non-food branch."
 )
+SYSTEM_PROMPT = PRODUCTION_SYSTEM_PROMPT
+
+TRAINING_PROMPTS = {
+    SupervisionTaskType.FOOD_RECOGNITION: (
+        "Training task: food_recognition. Return only compact JSON with is_food=true and the "
+        "grounded visible food names. Do not add mass, ranges, ingredients, cooking method, "
+        "confidence, uncertainty, or nutrition."
+    ),
+    SupervisionTaskType.PORTION_NUTRITION: (
+        "Training task: portion_nutrition. Return only compact JSON containing the annotated food "
+        "names, measured component grams, measured total grams, and only the measured nutrition "
+        "fields supported by this record. Do not add ranges, fibre, ingredients, cooking method, "
+        "confidence, or uncertainty unless explicitly present in the target schema."
+    ),
+    SupervisionTaskType.NON_FOOD: (
+        "Training task: non_food. Return exactly the complete non-food JSON object with is_food "
+        "false, empty foods and uncertainties, and null direct_nutrition_estimate."
+    ),
+    SupervisionTaskType.FULL_FOOD_SCHEMA: PRODUCTION_SYSTEM_PROMPT,
+}
 
 
 def assistant_start_index(full_token_ids: list[int], prompt_token_ids: list[int]) -> int:
@@ -37,11 +60,16 @@ class Qwen35ConversationAdapter:
 
     system_prompt: str = SYSTEM_PROMPT
 
-    def messages(
-        self, *, image: str, user_prompt: str, assistant_output: dict[str, Any] | None = None
+    @staticmethod
+    def _conversation(
+        *,
+        image: str,
+        system_prompt: str,
+        user_prompt: str,
+        assistant_output: dict[str, Any] | None,
     ) -> list[dict[str, Any]]:
         conversation: list[dict[str, Any]] = [
-            {"role": "system", "content": [{"type": "text", "text": self.system_prompt}]},
+            {"role": "system", "content": [{"type": "text", "text": system_prompt}]},
             {
                 "role": "user",
                 "content": [
@@ -68,6 +96,38 @@ class Qwen35ConversationAdapter:
                 }
             )
         return conversation
+
+    def messages(
+        self, *, image: str, user_prompt: str, assistant_output: dict[str, Any] | None = None
+    ) -> list[dict[str, Any]]:
+        return self._conversation(
+            image=image,
+            system_prompt=self.system_prompt,
+            user_prompt=user_prompt,
+            assistant_output=assistant_output,
+        )
+
+    def training_messages(
+        self,
+        *,
+        image: str,
+        task_type: SupervisionTaskType,
+        assistant_output: dict[str, Any] | None,
+    ) -> list[dict[str, Any]]:
+        return self._conversation(
+            image=image,
+            system_prompt=TRAINING_PROMPTS[task_type],
+            user_prompt=f"Apply only the {task_type.value} training contract to this image.",
+            assistant_output=assistant_output,
+        )
+
+    def production_messages(self, *, image: str) -> list[dict[str, Any]]:
+        return self._conversation(
+            image=image,
+            system_prompt=PRODUCTION_SYSTEM_PROMPT,
+            user_prompt="Analyze this image using the complete production food-analysis schema.",
+            assistant_output=None,
+        )
 
     def render(
         self,

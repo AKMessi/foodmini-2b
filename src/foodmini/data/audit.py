@@ -92,6 +92,18 @@ def audit_records(
             else:
                 try:
                     hashes[record.example_id] = dhash_image(path)
+                    if (
+                        record.perceptual_hash is not None
+                        and hashes[record.example_id] != record.perceptual_hash
+                    ):
+                        issues.append(
+                            AuditIssue(
+                                "perceptual_hash_mismatch",
+                                "critical",
+                                "stored perceptual hash does not match the local image",
+                                (record.example_id,),
+                            )
+                        )
                 except (OSError, RuntimeError) as error:
                     issues.append(
                         AuditIssue(
@@ -118,6 +130,8 @@ def audit_records(
             missing.append("source_dataset")
         if not record.permitted_usage_notes.strip():
             missing.append("permitted_usage_notes")
+        if not record.creator.strip():
+            missing.append("creator")
         if missing:
             issues.append(
                 AuditIssue(

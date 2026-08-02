@@ -52,6 +52,7 @@ def evaluate_predictions(records: Iterable[dict[str, Any]]) -> EvaluationResult:
     per_example: list[dict[str, Any]] = []
     valid_json = schema_valid = nonfood_total = nonfood_correct = false_food = catastrophes = 0
     uncertainty_expected = uncertainty_present = 0
+    ingredient_label_examples = 0
     latencies: list[float] = []
     peak_host: list[float] = []
     peak_gpu: list[float] = []
@@ -87,19 +88,23 @@ def evaluate_predictions(records: Iterable[dict[str, Any]]) -> EvaluationResult:
         counts = _set_scores(expected_names, predicted_names)
         component_counts = [a + b for a, b in zip(component_counts, counts, strict=True)]
 
-        expected_ingredients = {
-            normalize_name(name)
-            for food in expected_foods
-            for name in food.get("visible_ingredients", [])
-        }
-        predicted_ingredients = {
-            normalize_name(name)
-            for food in predicted_foods
-            if isinstance(food, dict)
-            for name in food.get("visible_ingredients", [])
-        }
-        counts = _set_scores(expected_ingredients, predicted_ingredients)
-        ingredient_counts = [a + b for a, b in zip(ingredient_counts, counts, strict=True)]
+        if any("visible_ingredients" in food for food in expected_foods):
+            ingredient_label_examples += 1
+            expected_ingredients = {
+                normalize_name(name)
+                for food in expected_foods
+                for name in food.get("visible_ingredients", [])
+            }
+            predicted_ingredients = {
+                normalize_name(name)
+                for food in predicted_foods
+                if isinstance(food, dict)
+                for name in food.get("visible_ingredients", [])
+            }
+            counts = _set_scores(expected_ingredients, predicted_ingredients)
+            ingredient_counts = [
+                a + b for a, b in zip(ingredient_counts, counts, strict=True)
+            ]
 
         predicted_by_name = {
             normalize_name(food.get("name", "")): food
@@ -107,21 +112,28 @@ def evaluate_predictions(records: Iterable[dict[str, Any]]) -> EvaluationResult:
             if isinstance(food, dict)
         }
         for food in expected_foods:
+            if food.get("estimated_mass_g") is None:
+                continue
             match = predicted_by_name.get(normalize_name(food["name"]))
             if not match:
                 continue
             actual = float(food["estimated_mass_g"])
+            if match.get("estimated_mass_g") is None:
+                continue
             estimate = float(match["estimated_mass_g"])
             mass_errors.append(abs(estimate - actual))
             if actual:
                 mass_pct_errors.append(abs(estimate - actual) / actual * 100)
-            bounds = match["mass_range_g"]
-            range_hits.append(float(bounds["minimum"] <= actual <= bounds["maximum"]))
+            bounds = match.get("mass_range_g")
+            if isinstance(bounds, dict) and {"minimum", "maximum"} <= set(bounds):
+                range_hits.append(float(bounds["minimum"] <= actual <= bounds["maximum"]))
 
         expected_nutrition = _nutrition(expected)
         predicted_nutrition = _nutrition(predicted) if isinstance(predicted, dict) else None
         if expected_nutrition and predicted_nutrition:
             for name in nutrition_errors:
+                if name not in expected_nutrition or name not in predicted_nutrition:
+                    continue
                 actual = float(expected_nutrition[name])
                 estimate = float(predicted_nutrition[name])
                 nutrition_errors[name].append(abs(estimate - actual))
@@ -164,9 +176,9 @@ def evaluate_predictions(records: Iterable[dict[str, Any]]) -> EvaluationResult:
         "food_component_precision": component_prf[0],
         "food_component_recall": component_prf[1],
         "food_component_f1": component_prf[2],
-        "ingredient_precision": ingredient_prf[0],
-        "ingredient_recall": ingredient_prf[1],
-        "ingredient_f1": ingredient_prf[2],
+        "ingredient_precision": ingredient_prf[0] if ingredient_label_examples else None,
+        "ingredient_recall": ingredient_prf[1] if ingredient_label_examples else None,
+        "ingredient_f1": ingredient_prf[2] if ingredient_label_examples else None,
         "portion_mass_mae_g": _mean(mass_errors),
         "portion_mass_mape_percent": _mean(mass_pct_errors),
         "mass_range_coverage": _mean(range_hits),

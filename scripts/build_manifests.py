@@ -21,7 +21,7 @@ def main() -> int:
         mismatches = []
         for record in records:
             if record.local_image_path and Path(record.local_image_path).is_file():
-                actual = sha256_file(record.local_image_path)
+                actual = sha256_file(Path(record.local_image_path))
                 if actual != record.sha256:
                     mismatches.append(record.example_id)
         if mismatches:

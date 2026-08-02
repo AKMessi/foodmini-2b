@@ -10,7 +10,7 @@ from pathlib import Path
 import yaml
 
 from foodmini.data.manifest import read_jsonl_objects, read_manifest, write_jsonl_objects
-from foodmini.training.dataset_builder import build_mixture
+from foodmini.training.dataset_builder import build_mixture, build_smoke_supervision
 from foodmini.training.formatting import Qwen35ConversationAdapter
 
 
@@ -22,6 +22,19 @@ def main() -> int:
     parser.add_argument("--teacher-filtered", type=Path)
     args = parser.parse_args()
     config = yaml.safe_load(args.config.read_text(encoding="utf-8"))
+    if config.get("data", {}).get("supervision_mode") == "reviewed_field_level_partial":
+        supervision = build_smoke_supervision(read_manifest(args.manifest))
+        write_jsonl_objects(args.output, (item.to_dict() for item in supervision))
+        counts: dict[str, int] = {}
+        for item in supervision:
+            counts[item.task_type.value] = counts.get(item.task_type.value, 0) + 1
+        print(
+            json.dumps(
+                {"count": len(supervision), "task_counts": counts, "output": str(args.output)},
+                sort_keys=True,
+            )
+        )
+        return 0
     teacher = {}
     if args.teacher_filtered:
         teacher = {item["example_id"]: item for item in read_jsonl_objects(args.teacher_filtered)}

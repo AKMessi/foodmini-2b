@@ -67,9 +67,11 @@ def test_checkpoint_resume_lifecycle_requires_every_gate() -> None:
     for gate in REQUIRED_GATES:
         state.mark(gate)
     state.schema_valid_generation_rate = 1.0
+    state.training_task_schema_valid_rate = 1.0
     state.non_food_total = 8
     state.non_food_correct = 6
     state.peak_vram_mb = 100
+    state.peak_host_memory_mb = 200
     state.elapsed_seconds = 10
     state.estimated_cost_usd = 0.69
     assert state.passed
