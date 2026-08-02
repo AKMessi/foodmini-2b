@@ -1,0 +1,15 @@
+phase: 1
+enabled: false
+model_id: Qwen/Qwen3.5-2B
+model_revision: 15852e8c16360a2fea060d615a32b45270f8a8fc
+teacher_id: zy12123/Food-R1
+teacher_revision: c70e0d6585b1e81923432df46014d6ce32855e3f
+seed: 20260802
+total_examples: 100
+mixture_percentages:
+  gold: 30
+  recognition: 15
+  teacher: 30
+  general: 10
+  non_food: 15
+note: Future Phase 2 plan only; accepted teacher records only and gold labels take precedence.

@@ -1,0 +1,47 @@
+{
+  "schema_version": "1.0.0",
+  "is_food": true,
+  "rejection_reason": null,
+  "components": [
+    {
+      "name": "plain dosa",
+      "visible_ingredients": [],
+      "cooking_methods": [
+        {
+          "method": "griddle-cooked",
+          "visual_evidence": "thin browned crepe with crisp surface",
+          "confidence": "medium"
+        }
+      ],
+      "mass_g": {
+        "estimate": 90,
+        "minimum": 65,
+        "maximum": 125,
+        "confidence": "low"
+      },
+      "confidence": "medium",
+      "uncertainties": ["plate scale is unknown"]
+    },
+    {
+      "name": "coconut chutney",
+      "visible_ingredients": [],
+      "cooking_methods": [],
+      "mass_g": {
+        "estimate": 35,
+        "minimum": 20,
+        "maximum": 55,
+        "confidence": "low"
+      },
+      "confidence": "medium",
+      "uncertainties": ["ingredients are blended and not individually visible"]
+    }
+  ],
+  "total_mass_g": {
+    "estimate": 125,
+    "minimum": 85,
+    "maximum": 180,
+    "confidence": "low"
+  },
+  "nutrition_comparison": null,
+  "uncertainties": ["single RGB view has no reliable absolute scale"]
+}

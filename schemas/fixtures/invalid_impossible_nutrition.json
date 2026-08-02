@@ -1,0 +1,13 @@
+{
+  "is_food": true,
+  "foods": [{
+    "name": "apple",
+    "estimated_mass_g": 100,
+    "mass_range_g": { "minimum": 80, "maximum": 120 },
+    "visible_ingredients": ["apple"],
+    "cooking_method": "",
+    "confidence": "high"
+  }],
+  "uncertainties": [],
+  "direct_nutrition_estimate": {"calories_kcal": 99999, "protein_g": 0, "carbohydrates_g": 10, "fat_g": 0, "fibre_g": 2}
+}

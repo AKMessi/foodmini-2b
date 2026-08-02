@@ -1,0 +1,10 @@
+{
+  "is_food": true,
+  "foods": [
+    {"name": "component one", "estimated_mass_g": 3000, "mass_range_g": {"minimum": 2500, "maximum": 3000}, "visible_ingredients": [], "cooking_method": "", "confidence": "low"},
+    {"name": "component two", "estimated_mass_g": 3000, "mass_range_g": {"minimum": 2500, "maximum": 3000}, "visible_ingredients": [], "cooking_method": "", "confidence": "low"},
+    {"name": "component three", "estimated_mass_g": 1, "mass_range_g": {"minimum": 0, "maximum": 1}, "visible_ingredients": [], "cooking_method": "", "confidence": "low"}
+  ],
+  "uncertainties": ["synthetic invalid total"],
+  "direct_nutrition_estimate": {"calories_kcal": 1, "protein_g": 0, "carbohydrates_g": 0, "fat_g": 0, "fibre_g": 0}
+}

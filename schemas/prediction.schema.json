@@ -1,0 +1,133 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://foodmini.local/schemas/prediction.schema.json",
+  "title": "FoodMini prediction",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "is_food",
+    "rejection_reason",
+    "components",
+    "total_mass_g",
+    "nutrition_comparison",
+    "uncertainties"
+  ],
+  "properties": {
+    "schema_version": { "const": "1.0.0" },
+    "is_food": { "type": "boolean" },
+    "rejection_reason": { "type": ["string", "null"] },
+    "components": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/component" }
+    },
+    "total_mass_g": {
+      "oneOf": [
+        { "$ref": "#/$defs/massEstimate" },
+        { "type": "null" }
+      ]
+    },
+    "nutrition_comparison": {
+      "oneOf": [
+        { "$ref": "#/$defs/nutrition" },
+        { "type": "null" }
+      ]
+    },
+    "uncertainties": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 },
+      "uniqueItems": true
+    }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "is_food": { "const": false } }, "required": ["is_food"] },
+      "then": {
+        "properties": {
+          "rejection_reason": { "type": "string", "minLength": 1 },
+          "components": { "maxItems": 0 },
+          "total_mass_g": { "type": "null" },
+          "nutrition_comparison": { "type": "null" }
+        }
+      },
+      "else": {
+        "properties": {
+          "rejection_reason": { "type": "null" },
+          "components": { "minItems": 1 },
+          "total_mass_g": { "$ref": "#/$defs/massEstimate" }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "confidence": {
+      "type": "string",
+      "enum": ["low", "medium", "high"]
+    },
+    "massEstimate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["estimate", "minimum", "maximum", "confidence"],
+      "properties": {
+        "estimate": { "type": "number", "minimum": 0 },
+        "minimum": { "type": "number", "minimum": 0 },
+        "maximum": { "type": "number", "minimum": 0 },
+        "confidence": { "$ref": "#/$defs/confidence" }
+      }
+    },
+    "cookingEvidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["method", "visual_evidence", "confidence"],
+      "properties": {
+        "method": { "type": "string", "minLength": 1 },
+        "visual_evidence": { "type": "string", "minLength": 1 },
+        "confidence": { "$ref": "#/$defs/confidence" }
+      }
+    },
+    "component": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "visible_ingredients",
+        "cooking_methods",
+        "mass_g",
+        "confidence",
+        "uncertainties"
+      ],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "visible_ingredients": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "uniqueItems": true
+        },
+        "cooking_methods": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/cookingEvidence" },
+          "uniqueItems": true
+        },
+        "mass_g": { "$ref": "#/$defs/massEstimate" },
+        "confidence": { "$ref": "#/$defs/confidence" },
+        "uncertainties": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "uniqueItems": true
+        }
+      }
+    },
+    "nutrition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["calories_kcal", "protein_g", "carbohydrate_g", "fat_g", "confidence"],
+      "properties": {
+        "calories_kcal": { "type": ["number", "null"], "minimum": 0 },
+        "protein_g": { "type": ["number", "null"], "minimum": 0 },
+        "carbohydrate_g": { "type": ["number", "null"], "minimum": 0 },
+        "fat_g": { "type": ["number", "null"], "minimum": 0 },
+        "confidence": { "$ref": "#/$defs/confidence" }
+      }
+    }
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "is_food": true,
+  "foods": [{
+    "name": "rice",
+    "estimated_mass_g": 100,
+    "mass_range_g": { "minimum": 150, "maximum": 50 },
+    "visible_ingredients": [],
+    "cooking_method": "boiled",
+    "confidence": "medium"
+  }],
+  "uncertainties": [],
+  "direct_nutrition_estimate": {"calories_kcal": 200, "protein_g": 4, "carbohydrates_g": 40, "fat_g": 1, "fibre_g": 1}
+}

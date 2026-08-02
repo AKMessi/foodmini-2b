@@ -1,0 +1,112 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://foodmini.local/schemas/food_analysis.schema.json",
+  "title": "FoodMini food analysis",
+  "description": "Strict image-level food analysis response. Bounds are conservative safety limits, not nutrition advice.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["is_food", "foods", "uncertainties", "direct_nutrition_estimate"],
+  "properties": {
+    "is_food": { "type": "boolean" },
+    "foods": {
+      "type": "array",
+      "maxItems": 20,
+      "items": { "$ref": "#/$defs/food" }
+    },
+    "uncertainties": {
+      "type": "array",
+      "maxItems": 20,
+      "items": { "type": "string", "minLength": 1, "maxLength": 240 },
+      "uniqueItems": true
+    },
+    "direct_nutrition_estimate": {
+      "oneOf": [
+        { "$ref": "#/$defs/nutrition" },
+        { "type": "null" }
+      ]
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": { "is_food": { "const": false } },
+        "required": ["is_food"]
+      },
+      "then": {
+        "properties": {
+          "foods": { "maxItems": 0 },
+          "uncertainties": { "maxItems": 0 },
+          "direct_nutrition_estimate": { "type": "null" }
+        }
+      },
+      "else": {
+        "properties": {
+          "foods": { "minItems": 1 },
+          "direct_nutrition_estimate": { "$ref": "#/$defs/nutrition" }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "confidence": {
+      "type": "string",
+      "enum": ["low", "medium", "high"]
+    },
+    "mass_range": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["minimum", "maximum"],
+      "properties": {
+        "minimum": { "type": "integer", "minimum": 0, "maximum": 3000 },
+        "maximum": { "type": "integer", "minimum": 0, "maximum": 3000 }
+      }
+    },
+    "food": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "estimated_mass_g",
+        "mass_range_g",
+        "visible_ingredients",
+        "cooking_method",
+        "confidence"
+      ],
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "estimated_mass_g": { "type": "integer", "minimum": 0, "maximum": 3000 },
+        "mass_range_g": { "$ref": "#/$defs/mass_range" },
+        "visible_ingredients": {
+          "type": "array",
+          "maxItems": 40,
+          "items": { "type": "string", "minLength": 1, "maxLength": 100 },
+          "uniqueItems": true
+        },
+        "cooking_method": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "Empty string means the cooking method is not visually supported."
+        },
+        "confidence": { "$ref": "#/$defs/confidence" }
+      }
+    },
+    "nutrition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "calories_kcal",
+        "protein_g",
+        "carbohydrates_g",
+        "fat_g",
+        "fibre_g"
+      ],
+      "properties": {
+        "calories_kcal": { "type": "integer", "minimum": 0, "maximum": 10000 },
+        "protein_g": { "type": "integer", "minimum": 0, "maximum": 750 },
+        "carbohydrates_g": { "type": "integer", "minimum": 0, "maximum": 750 },
+        "fat_g": { "type": "integer", "minimum": 0, "maximum": 500 },
+        "fibre_g": { "type": "integer", "minimum": 0, "maximum": 200 }
+      }
+    }
+  }
+}

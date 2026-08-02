@@ -1,0 +1,60 @@
+# PHASE 1 SPECIFICATION ONLY. The script additionally requires --execute-smoke.
+phase: 1
+enabled: false
+experiment_id: qwen35_2b_qlora_smoke_20
+model:
+  id: Qwen/Qwen3.5-2B
+  revision: 15852e8c16360a2fea060d615a32b45270f8a8fc
+  trust_remote_code: false
+  quantization:
+    load_in_4bit: true
+    quant_type: nf4
+    double_quant: true
+    compute_dtype: bfloat16
+  freeze_vision_encoder: true
+  # Resolve exact language-model Linear module names by runtime introspection.
+  # Do not silently apply adapters to the vision encoder.
+  lora:
+    rank: 16
+    alpha: 32
+    dropout: 0.05
+    target_scope: runtime_discovered_language_linear_layers
+data:
+  train_examples: 20
+  required_food_examples: 12
+  required_non_food_examples: 8
+  mixture_percentages:
+    gold: 60
+    recognition: 0
+    teacher: 0
+    general: 0
+    non_food: 40
+  source_policy: operator_owned_or_explicitly_licensed
+  preserve_teacher_outputs: true
+  use_teacher_as_ground_truth: false
+  split_by_content_hash: true
+training:
+  epochs: 3
+  max_steps_cap: 60
+  micro_batch_size: 1
+  gradient_accumulation_steps: 4
+  learning_rate: 0.0002
+  gradient_checkpointing: true
+  max_length: null
+  max_pixels: 262144
+  seed: 20260802
+  one_image_per_example: true
+  save_adapter: true
+  verify_adapter_reload: true
+  save_checkpoint: true
+  verify_checkpoint_resume: true
+  require_structured_generation: true
+evaluation:
+  schema_validity_required: 1.0
+  non_food_rejection_required: 0.75
+  compare_to_untuned_baseline: true
+budget:
+  gpu: RTX_4090_24GB
+  hard_runtime_hours: 1.0
+  assumed_rate_usd_per_hour: 0.69
+  hard_cost_cap_usd: 0.69

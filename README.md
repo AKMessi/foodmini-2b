@@ -1,0 +1,65 @@
+# FoodMini-2B
+
+FoodMini-2B is a research project to build a practical food vision-language model for 4-bit, on-device inference on iPhone 14 Pro and newer devices. The model should reject non-food images, identify every visible food component and visible ingredient, estimate component and total mass with honest ranges, infer cooking methods only from visible evidence, and emit strict JSON. Nutrition is primarily a deterministic database-lookup concern; model-generated calories and macros are secondary comparison fields.
+
+## Phase 0 decision
+
+The recommended student is [`Qwen/Qwen3.5-2B`](https://huggingface.co/Qwen/Qwen3.5-2B), pinned for research reproducibility to Hugging Face revision `15852e8c16360a2fea060d615a32b45270f8a8fc` as observed on 2026-08-02. It is the official post-trained, native multimodal 2B checkpoint, uses `Qwen3_5ForConditionalGeneration`, and includes the official Qwen vision processor files. Its model repository declares Apache-2.0.
+
+The verified teacher is [`zy12123/Food-R1`](https://huggingface.co/zy12123/Food-R1), revision `c70e0d6585b1e81923432df46014d6ce32855e3f`. It is a full Qwen3-VL-8B-derived checkpoint: its BF16 tensor index is 17,534,247,392 bytes, despite a misleading Hugging Face UI parameter display. Teacher outputs are weak supervision and must be preserved verbatim beside any normalized labels.
+
+No model, dataset, or package was downloaded and no training was performed in Phase 0.
+
+## Phase 1 status
+
+The CPU-side pipeline for the mandatory 20-example smoke is implemented and tested. It includes the
+strict schema, typed manifests and leakage audits, immutable teacher-output handling, teacher filtering,
+mixture construction, mocked Qwen formatting, runtime LoRA target discovery, a guarded QLoRA entrypoint,
+evaluation, synthetic nutrition grounding, budget protection, and run provenance. No model or large
+dataset was downloaded, no GPU was used, and no money was spent.
+
+The GPU smoke has not run. See `reports/GPU_SMOKE_SPEC.md` for its exact future pass criteria and guarded
+operator command.
+
+## Repository map
+
+- `configs/`: disabled-by-default experiment plans and immutable model revisions.
+- `schemas/`: the strict production JSON Schema plus valid and invalid fixtures.
+- `data/manifests/`: provenance, license, split, and checksum manifest guidance.
+- `scripts/`: manifest, teacher, mixture, training, evaluation, budget, and validation entrypoints.
+- `src/foodmini/`: typed pipeline implementation.
+- `tests/`: CPU-compatible schema, data, teacher, training, evaluation, nutrition, budget, and
+  provenance tests.
+- `reports/`: Phase 0 audits and Phase 1 architecture, smoke, test, and status reports.
+- `artifacts/`: artifact policy; model weights and dataset payloads stay untracked.
+
+## Local validation
+
+Python 3.10 or newer is required.
+
+```powershell
+python -m pip install -e ".[dev]"
+python scripts/validate_prediction.py schemas/fixtures/valid_food.json
+python -m pytest
+python -m ruff check .
+python -m mypy src scripts
+```
+
+Installing the `train` extra is intentionally deferred to the future approved RunPod smoke. The package
+versions in `pyproject.toml` are compatibility candidates, not a claim that end-to-end Qwen3.5
+multimodal QLoRA has passed.
+
+## Read first
+
+- [Research plan](reports/RESEARCH_PLAN.md)
+- [Model audit](reports/MODEL_AUDIT.md)
+- [Dataset audit](reports/DATASET_AUDIT.md)
+- [Deployment audit](reports/DEPLOYMENT_AUDIT.md)
+- [Phase 0 status](reports/PHASE_0_STATUS.md)
+- [Pipeline architecture](reports/PIPELINE_ARCHITECTURE.md)
+- [GPU smoke specification](reports/GPU_SMOKE_SPEC.md)
+- [CPU test report](reports/CPU_TEST_REPORT.md)
+- [Phase 1 status](reports/PHASE_1_STATUS.md)
+
+The permanent operating constraints are in [AGENTS.md](AGENTS.md). Stop after Phase 1 for operator
+review.

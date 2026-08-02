@@ -1,0 +1,19 @@
+phase: 0
+status: complete
+training_enabled: false
+downloads_enabled: false
+student:
+  model_id: Qwen/Qwen3.5-2B
+  revision: 15852e8c16360a2fea060d615a32b45270f8a8fc
+  license_declared: Apache-2.0
+  model_type: qwen3_5
+  architecture: Qwen3_5ForConditionalGeneration
+  processor_class: Qwen3VLProcessor
+teacher:
+  model_id: zy12123/Food-R1
+  revision: c70e0d6585b1e81923432df46014d6ce32855e3f
+  license_status: "Apache-2.0 metadata and project license; checkpoint repository lacks LICENSE file"
+budget_usd:
+  available: 8.00
+  maximum_planned: 6.50
+  emergency_reserve: 1.50

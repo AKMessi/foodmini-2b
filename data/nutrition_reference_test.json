@@ -1,0 +1,27 @@
+{
+  "source": "FoodMini Phase 1 synthetic arithmetic-only reference; not a nutrition authority",
+  "licence": "CC0-1.0 project-authored synthetic test data",
+  "entries": [
+    {
+      "name": "test rice",
+      "aliases": ["synthetic rice"],
+      "state": "cooked",
+      "per_100g": {"calories_kcal": 130, "protein_g": 3, "carbohydrates_g": 28, "fat_g": 1, "fibre_g": 1},
+      "source": "synthetic test constants"
+    },
+    {
+      "name": "test rice",
+      "aliases": ["synthetic dry rice"],
+      "state": "raw",
+      "per_100g": {"calories_kcal": 360, "protein_g": 7, "carbohydrates_g": 80, "fat_g": 1, "fibre_g": 2},
+      "source": "synthetic test constants"
+    },
+    {
+      "name": "test lentil stew",
+      "aliases": ["synthetic dal"],
+      "state": "cooked",
+      "per_100g": {"calories_kcal": 100, "protein_g": 6, "carbohydrates_g": 15, "fat_g": 2, "fibre_g": 5},
+      "source": "synthetic test constants"
+    }
+  ]
+}

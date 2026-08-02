@@ -1,0 +1,29 @@
+{
+  "is_food": true,
+  "foods": [
+    {
+      "name": "plain dosa",
+      "estimated_mass_g": 90,
+      "mass_range_g": { "minimum": 65, "maximum": 125 },
+      "visible_ingredients": [],
+      "cooking_method": "griddle-cooked",
+      "confidence": "medium"
+    },
+    {
+      "name": "coconut chutney",
+      "estimated_mass_g": 35,
+      "mass_range_g": { "minimum": 20, "maximum": 55 },
+      "visible_ingredients": [],
+      "cooking_method": "",
+      "confidence": "low"
+    }
+  ],
+  "uncertainties": ["single RGB view has no reliable absolute scale"],
+  "direct_nutrition_estimate": {
+    "calories_kcal": 260,
+    "protein_g": 6,
+    "carbohydrates_g": 38,
+    "fat_g": 9,
+    "fibre_g": 4
+  }
+}

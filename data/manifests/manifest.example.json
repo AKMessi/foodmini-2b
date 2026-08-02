@@ -1,0 +1,26 @@
+{
+  "dataset_id": "replace-me",
+  "source_url": "https://example.invalid/dataset",
+  "source_revision": "replace-me",
+  "retrieved_at": null,
+  "payload_sha256": null,
+  "rights": {
+    "license_identifier": "UNKNOWN",
+    "license_evidence": null,
+    "training_allowed": false,
+    "commercial_use_allowed": false,
+    "redistribution_allowed": false,
+    "underlying_image_rights_verified": false
+  },
+  "labels": {
+    "grounding": "unknown",
+    "teacher_model": null,
+    "raw_teacher_output_path": null
+  },
+  "split": {
+    "name": null,
+    "group_key": null,
+    "content_sha256": null,
+    "perceptual_hash": null
+  }
+}
