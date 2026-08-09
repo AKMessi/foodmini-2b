@@ -1,0 +1,49 @@
+{
+  "audit_epoch": 1786250475,
+  "audit_timestamp_utc": "2026-08-09T04:41:15Z",
+  "budget": {
+    "absolute_allowed_seconds": 41333,
+    "gpu_hourly_usd": 0.27,
+    "max_compute_usd": 3.1,
+    "paid_acknowledgement": true,
+    "protected_reserve_usd": 1.5
+  },
+  "filesystem": {
+    "available_bytes_reported": 250195320700928,
+    "emergency_free_floor_bytes": 8589934592,
+    "mount_source": "mfs#ca-mtl-1.runpod.net:9421",
+    "task_description_claims_local_volume": true
+  },
+  "gpu": {
+    "cuda_compiler": "12.4 V12.4.131",
+    "driver": "580.159.04",
+    "driver_cuda": "13.0",
+    "memory_mib": 24564,
+    "model": "NVIDIA RTX A5000",
+    "processes": 0
+  },
+  "host": {
+    "available_ram_gib": 407,
+    "python": "3.11.10",
+    "pip": "24.2",
+    "swap_bytes": 0,
+    "total_ram_gib": 503
+  },
+  "remote_access": {
+    "final_hf_initial_sha": "60363c7302acb241f369748a931926755300ff8b",
+    "final_hf_private": true,
+    "final_hf_repo": "AKMESSI/FoodMini-2B-Mobile-GGUF",
+    "github_push_dry_run": true,
+    "github_repo": "AKMessi/foodmini-2b",
+    "github_viewer_permission": "ADMIN",
+    "source_hf_private": true,
+    "source_hf_repo": "AKMESSI/FoodMini-2B-GGUF",
+    "source_hf_sha": "498ad0719dda91a1874b456a4368c84e10a6330d"
+  },
+  "repository": {
+    "branch": "salvage/mobile-llamacpp-v0.1",
+    "clean_at_start": true,
+    "commit_at_start": "df6fba5",
+    "path": "/workspace/foodmini-salvage"
+  }
+}

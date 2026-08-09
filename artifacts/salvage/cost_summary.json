@@ -1,0 +1,31 @@
+{
+  "absolute_allowed_seconds": 41333,
+  "elapsed_seconds": 5964,
+  "end_epoch": 1786256439,
+  "estimated_compute_usd": 0.44730000000000003,
+  "estimated_remaining_compute_usd": 2.6527000000000003,
+  "final_watchdog_state": {
+    "absolute_allowed_seconds": 41333,
+    "allowed": true,
+    "current_epoch": 1786256438,
+    "elapsed_seconds": 5963,
+    "estimated_compute_usd": 0.44722500000000004,
+    "gpu_hourly_usd": 0.27,
+    "max_compute_usd": 3.1,
+    "policy_state": "normal",
+    "projected_seconds": 0,
+    "refusal_reasons": [],
+    "remaining_compute_usd": 2.652775,
+    "remaining_seconds": 35370,
+    "spend_fraction": 0.14426612903225808,
+    "spend_percent": 14.426612903225807,
+    "stage": "final_complete",
+    "stage_kind": "preservation",
+    "start_epoch": 1786250475,
+    "workspace_emergency_floor_bytes": 8589934592,
+    "workspace_free_bytes": 248874746707968
+  },
+  "gpu_hourly_usd": 0.27,
+  "maximum_compute_usd": 3.1,
+  "start_epoch": 1786250475
+}

@@ -1,0 +1,12 @@
+{
+  "diagnostic_binary": {
+    "classification_agreement": 1.0,
+    "component_agreement_f1": 0.0,
+    "component_agreement_precision": 0.0,
+    "component_agreement_recall": 0.0,
+    "decision_scored": 40,
+    "exact_component_set_agreement": 1.0,
+    "examples": 40
+  },
+  "selected_adapter_sha256": "679a5b80d5c953eb1d145e13a37ac8e3c3f989e9126603ba1601617cc89c7560"
+}

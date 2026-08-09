@@ -1,0 +1,76 @@
+{
+  "attempts": [
+    {
+      "attempt": 1,
+      "error": null,
+      "http_status": 200,
+      "latency_seconds": 0.49938644899521023,
+      "raw_output": "{\"is_food\":true,\"foods\":[{\"name\":\"cucumbers\",\"mass_g\":53}]}",
+      "raw_response": "{\"choices\":[{\"finish_reason\":\"stop\",\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"{\\\"is_food\\\":true,\\\"foods\\\":[{\\\"name\\\":\\\"cucumbers\\\",\\\"mass_g\\\":53}]}\"}}],\"created\":1786254491,\"model\":\"/workspace/hf-cache/hub/models--AKMESSI--FoodMini-2B-GGUF/snapshots/498ad0719dda91a1874b456a4368c84e10a6330d/gguf/FoodMini-2B-BF16.gguf\",\"system_fingerprint\":\"b10226-272700b36\",\"object\":\"chat.completion\",\"usage\":{\"completion_tokens\":23,\"prompt_tokens\":464,\"total_tokens\":487,\"prompt_tokens_details\":{\"cached_tokens\":0}},\"id\":\"chatcmpl-fWciVY8ImmGypakByedIK7mZDTVJUe8R\",\"timings\":{\"cache_n\":0,\"prompt_n\":464,\"prompt_ms\":107.324,\"prompt_per_token_ms\":0.23130172413793104,\"prompt_per_second\":4323.35731057359,\"predicted_n\":23,\"predicted_ms\":188.626,\"predicted_per_token_ms\":8.201130434782609,\"predicted_per_second\":121.9344098904711}}",
+      "response": {
+        "choices": [
+          {
+            "finish_reason": "stop",
+            "index": 0,
+            "message": {
+              "content": "{\"is_food\":true,\"foods\":[{\"name\":\"cucumbers\",\"mass_g\":53}]}",
+              "role": "assistant"
+            }
+          }
+        ],
+        "created": 1786254491,
+        "id": "chatcmpl-fWciVY8ImmGypakByedIK7mZDTVJUe8R",
+        "model": "/workspace/hf-cache/hub/models--AKMESSI--FoodMini-2B-GGUF/snapshots/498ad0719dda91a1874b456a4368c84e10a6330d/gguf/FoodMini-2B-BF16.gguf",
+        "object": "chat.completion",
+        "system_fingerprint": "b10226-272700b36",
+        "timings": {
+          "cache_n": 0,
+          "predicted_ms": 188.626,
+          "predicted_n": 23,
+          "predicted_per_second": 121.9344098904711,
+          "predicted_per_token_ms": 8.201130434782609,
+          "prompt_ms": 107.324,
+          "prompt_n": 464,
+          "prompt_per_second": 4323.35731057359,
+          "prompt_per_token_ms": 0.23130172413793104
+        },
+        "usage": {
+          "completion_tokens": 23,
+          "prompt_tokens": 464,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          },
+          "total_tokens": 487
+        }
+      },
+      "validation": {
+        "errors": [],
+        "json_valid": true,
+        "schema_valid": true,
+        "semantic_valid": true,
+        "value": {
+          "foods": [
+            {
+              "mass_g": 53,
+              "name": "cucumbers"
+            }
+          ],
+          "is_food": true
+        }
+      }
+    }
+  ],
+  "failure": null,
+  "latency_seconds": 0.4994017329881899,
+  "ok": true,
+  "output": {
+    "foods": [
+      {
+        "mass_g": 53,
+        "name": "cucumbers"
+      }
+    ],
+    "is_food": true
+  },
+  "retry_count": 0
+}

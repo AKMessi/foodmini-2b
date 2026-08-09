@@ -1,0 +1,69 @@
+{
+  "command": [
+    "/root/llama.cpp-pinned/build-cuda/bin/llama-mtmd-cli",
+    "-m",
+    "/workspace/hf-cache/hub/models--AKMESSI--FoodMini-2B-GGUF/snapshots/498ad0719dda91a1874b456a4368c84e10a6330d/gguf/FoodMini-2B-BF16.gguf",
+    "--mmproj",
+    "/workspace/hf-cache/hub/models--AKMESSI--FoodMini-2B-GGUF/snapshots/498ad0719dda91a1874b456a4368c84e10a6330d/gguf/FoodMini-2B-mmproj-F16.gguf",
+    "--image",
+    "data/raw/nutrition5k/images/dish_1560444570.png",
+    "--prompt",
+    "Look carefully at the image.\nIs the primary content edible food or drink?\nAnswer exactly:\nFOOD\nor\nNOT_FOOD",
+    "--gpu-layers",
+    "99",
+    "--ctx-size",
+    "4096",
+    "--parallel",
+    "1",
+    "--predict",
+    "12",
+    "--temperature",
+    "0",
+    "--seed",
+    "42"
+  ],
+  "example_id": "n5k-dish_1560444570",
+  "generation_parameters": {
+    "ctx_size": 4096,
+    "image_max_tokens": null,
+    "image_min_tokens": null,
+    "jinja": false,
+    "max_new_tokens": 12,
+    "parallel": 1,
+    "prompt_cache": false,
+    "seed": 42,
+    "temperature": 0
+  },
+  "image_token_placement": "<__media__> immediately before prompt text in user turn",
+  "processor_metadata": {
+    "dynamic_image_tokens": true,
+    "image_size": 768,
+    "observed_image_tokens": 300,
+    "patch_size": 16,
+    "projector": "qwen3vl_merger",
+    "spatial_merge": 2
+  },
+  "rendered_message": "<|im_start|>user\n<__media__>Look carefully at the image.\nIs the primary content edible food or drink?\nAnswer exactly:\nFOOD\nor\nNOT_FOOD<|im_end|>\n<|im_start|>assistant\n",
+  "runtime_template_mode": "built_in_non_jinja",
+  "special_tokens": {
+    "eos": {
+      "id": 248046,
+      "text": "<|im_end|>"
+    },
+    "image": {
+      "id": 248056,
+      "text": "<|image_pad|>"
+    },
+    "vision_end": {
+      "id": 248054,
+      "text": "<|vision_end|>"
+    },
+    "vision_start": {
+      "id": 248053,
+      "text": "<|vision_start|>"
+    }
+  },
+  "system_prompt": null,
+  "user_prompt": "Look carefully at the image.\nIs the primary content edible food or drink?\nAnswer exactly:\nFOOD\nor\nNOT_FOOD",
+  "variant": "existing_bf16_mtmd"
+}

@@ -1,0 +1,75 @@
+{
+  "failures": [],
+  "private": true,
+  "repo_id": "AKMESSI/FoodMini-2B-Mobile-GGUF",
+  "repo_sha": "2c2ecf38208fda20d160c40794ab01d977218c94",
+  "required_paths": {
+    "CONVERSION_REPORT.md": {
+      "local_bytes": 1984,
+      "present": true,
+      "remote_bytes": 1984,
+      "size_matches": true
+    },
+    "EVALUATION_REPORT.md": {
+      "local_bytes": 3757,
+      "present": true,
+      "remote_bytes": 3757,
+      "size_matches": true
+    },
+    "FoodMini-2B-Mobile-Q4_K_M.gguf": {
+      "local_bytes": 1274396032,
+      "present": true,
+      "remote_bytes": 1274396032,
+      "size_matches": true
+    },
+    "FoodMini-2B-Mobile-mmproj-F16.gguf": {
+      "local_bytes": 668226624,
+      "present": true,
+      "remote_bytes": 668226624,
+      "size_matches": true
+    },
+    "LLAMACPP_RUNTIME.md": {
+      "local_bytes": 2313,
+      "present": true,
+      "remote_bytes": 2313,
+      "size_matches": true
+    },
+    "MODEL_LIMITATIONS.md": {
+      "local_bytes": 1184,
+      "present": true,
+      "remote_bytes": 1184,
+      "size_matches": true
+    },
+    "README.md": {
+      "local_bytes": 3343,
+      "present": true,
+      "remote_bytes": 3343,
+      "size_matches": true
+    },
+    "checksums.sha256": {
+      "local_bytes": 894,
+      "present": true,
+      "remote_bytes": 894,
+      "size_matches": true
+    },
+    "foodmini_mobile_v1.prompt.txt": {
+      "local_bytes": 840,
+      "present": true,
+      "remote_bytes": 840,
+      "size_matches": true
+    },
+    "foodmini_mobile_v1.schema.json": {
+      "local_bytes": 734,
+      "present": true,
+      "remote_bytes": 734,
+      "size_matches": true
+    },
+    "manifest.json": {
+      "local_bytes": 1802,
+      "present": true,
+      "remote_bytes": 1802,
+      "size_matches": true
+    }
+  },
+  "verified": true
+}

@@ -1,0 +1,52 @@
+{
+  "base_model": {
+    "cache_verification_checked_files": 13,
+    "model_file": "model.safetensors-00001-of-00001.safetensors",
+    "model_file_bytes": 4548221488,
+    "model_file_sha256": "aa33250c4fc64891ddfaba3a314fd9542ea371843c387178b425fbcc5ed680b1",
+    "repository": "Qwen/Qwen3.5-2B",
+    "revision": "15852e8c16360a2fea060d615a32b45270f8a8fc"
+  },
+  "source_repository": {
+    "files": [
+      {
+        "bytes": 67332688,
+        "path": "adapter/adapter_model.safetensors",
+        "sha256": "679a5b80d5c953eb1d145e13a37ac8e3c3f989e9126603ba1601617cc89c7560"
+      },
+      {
+        "bytes": 1235,
+        "path": "adapter/adapter_config.json",
+        "sha256": null
+      },
+      {
+        "bytes": 5184,
+        "path": "adapter/README.md",
+        "sha256": null
+      },
+      {
+        "bytes": 575,
+        "path": "checksums.sha256",
+        "sha256": null
+      },
+      {
+        "bytes": 3775708544,
+        "path": "gguf/FoodMini-2B-BF16.gguf",
+        "sha256": "0a43d57f8898f03bdb26a3fec70bfec6261c76b703354f074f75284230265505"
+      },
+      {
+        "bytes": 1274396032,
+        "path": "gguf/FoodMini-2B-Q4_K_M.gguf",
+        "sha256": "31a60320ec1352b88733e7209fc0d1b14608a95771b94eeee60891b1ed5685d4"
+      },
+      {
+        "bytes": 668226624,
+        "path": "gguf/FoodMini-2B-mmproj-F16.gguf",
+        "sha256": "cfb43987c1621bfeb184160d7f61f08eb63a362d9e9e691f1e27bdf4fae62e89"
+      }
+    ],
+    "repository": "AKMESSI/FoodMini-2B-GGUF",
+    "revision": "498ad0719dda91a1874b456a4368c84e10a6330d",
+    "verified": true
+  }
+}

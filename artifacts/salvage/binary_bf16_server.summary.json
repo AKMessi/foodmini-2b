@@ -1,0 +1,10 @@
+{
+  "accuracy": 1.0,
+  "errors": 0,
+  "food_acceptance": 1.0,
+  "invalid_decisions": 0,
+  "mean_latency_seconds": 0.25396819087472977,
+  "nonfood_rejection": 1.0,
+  "records": 40,
+  "variant": "existing_bf16_server"
+}
