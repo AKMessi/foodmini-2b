@@ -1,0 +1,56 @@
+{
+  "base_model": "Qwen/Qwen3.5-2B",
+  "base_revision": "15852e8c16360a2fea060d615a32b45270f8a8fc",
+  "classification": "USABLE_USER_CORRECTED_PROTOTYPE",
+  "files": [
+    {
+      "bytes": 1984,
+      "path": "CONVERSION_REPORT.md",
+      "sha256": "719279aaabda377ea7f037f7d57396a55fe5148cc854312a617776fb8192f91a"
+    },
+    {
+      "bytes": 3757,
+      "path": "EVALUATION_REPORT.md",
+      "sha256": "e8dc45da3290d59f20f5d3bfc1945d6bdd9b82bc20604ea4dc333046ba6fd886"
+    },
+    {
+      "bytes": 1274396032,
+      "path": "FoodMini-2B-Mobile-Q4_K_M.gguf",
+      "sha256": "31a60320ec1352b88733e7209fc0d1b14608a95771b94eeee60891b1ed5685d4"
+    },
+    {
+      "bytes": 668226624,
+      "path": "FoodMini-2B-Mobile-mmproj-F16.gguf",
+      "sha256": "cfb43987c1621bfeb184160d7f61f08eb63a362d9e9e691f1e27bdf4fae62e89"
+    },
+    {
+      "bytes": 2313,
+      "path": "LLAMACPP_RUNTIME.md",
+      "sha256": "9a044f36718f20257728ee86ef17ad8050d8040349e6ded6b747d1776fcc5805"
+    },
+    {
+      "bytes": 1184,
+      "path": "MODEL_LIMITATIONS.md",
+      "sha256": "10b8851ccd1b8db37069a2c24530d585c34ee73f34620f9ade3514e160e9d79e"
+    },
+    {
+      "bytes": 3343,
+      "path": "README.md",
+      "sha256": "6e6fd214079ecf043ab538f86383c1972edcfee66c3712f8a32e86340efd00b3"
+    },
+    {
+      "bytes": 840,
+      "path": "foodmini_mobile_v1.prompt.txt",
+      "sha256": "30514c78f791645d94f301dd618b8764642239fb4016ad358701bb5937303050"
+    },
+    {
+      "bytes": 734,
+      "path": "foodmini_mobile_v1.schema.json",
+      "sha256": "6125bf863581c48f3f0461acb85d866332454bc65b5f2ba1515e25e71df63440"
+    }
+  ],
+  "llama_cpp_commit": "272700b360944e40816a7ea13da8cd723119000a",
+  "release": "FoodMini-2B-Mobile-GGUF",
+  "repair_training_required": false,
+  "selected_checkpoint": "FoodMini v0.1 step 300"
+}

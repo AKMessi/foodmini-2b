@@ -1,0 +1,132 @@
+{
+  "attempts": [
+    {
+      "attempt": 1,
+      "error": null,
+      "http_status": 200,
+      "latency_seconds": 1.1284001869498752,
+      "raw_output": "{\"is_food\":true,\"foods\":[{\"name\":\"cherry tomatoes\",\"mass_g\":11},{\"name\":\"chicken thighs\",\"mass_g\":119},{\"name\":\"cherry tomatoes\",\"mass_g\":11},{\"name\":\"cherry tomatoes\",\"mass_g\":11},{\"name\":\"cherry tomatoes\",\"mass_g\":11},{\"name\":\"cherry tomatoes\",\"mass_g\":11},{\"name\":\"cherry tomatoes\",\"mass_g\":11},{\"name\":\"cherry tomatoes\",\"mass_g\":11}]}",
+      "raw_response": "{\"choices\":[{\"finish_reason\":\"stop\",\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"{\\\"is_food\\\":true,\\\"foods\\\":[{\\\"name\\\":\\\"cherry tomatoes\\\",\\\"mass_g\\\":11},{\\\"name\\\":\\\"chicken thighs\\\",\\\"mass_g\\\":119},{\\\"name\\\":\\\"cherry tomatoes\\\",\\\"mass_g\\\":11},{\\\"name\\\":\\\"cherry tomatoes\\\",\\\"mass_g\\\":11},{\\\"name\\\":\\\"cherry tomatoes\\\",\\\"mass_g\\\":11},{\\\"name\\\":\\\"cherry tomatoes\\\",\\\"mass_g\\\":11},{\\\"name\\\":\\\"cherry tomatoes\\\",\\\"mass_g\\\":11},{\\\"name\\\":\\\"cherry tomatoes\\\",\\\"mass_g\\\":11}]}\"}}],\"created\":1786254599,\"model\":\"/workspace/hf-cache/hub/models--AKMESSI--FoodMini-2B-GGUF/snapshots/498ad0719dda91a1874b456a4368c84e10a6330d/gguf/FoodMini-2B-BF16.gguf\",\"system_fingerprint\":\"b10226-272700b36\",\"object\":\"chat.completion\",\"usage\":{\"completion_tokens\":107,\"prompt_tokens\":491,\"total_tokens\":598,\"prompt_tokens_details\":{\"cached_tokens\":0}},\"id\":\"chatcmpl-xPHoKGYhzaewfpiJTmfFd3tlqLmI30cF\",\"timings\":{\"cache_n\":0,\"prompt_n\":491,\"prompt_ms\":127.658,\"prompt_per_token_ms\":0.2599959266802444,\"prompt_per_second\":3846.214103307274,\"predicted_n\":107,\"predicted_ms\":887.693,\"predicted_per_token_ms\":8.296196261682242,\"predicted_per_second\":120.53716769198361}}",
+      "response": {
+        "choices": [
+          {
+            "finish_reason": "stop",
+            "index": 0,
+            "message": {
+              "content": "{\"is_food\":true,\"foods\":[{\"name\":\"cherry tomatoes\",\"mass_g\":11},{\"name\":\"chicken thighs\",\"mass_g\":119},{\"name\":\"cherry tomatoes\",\"mass_g\":11},{\"name\":\"cherry tomatoes\",\"mass_g\":11},{\"name\":\"cherry tomatoes\",\"mass_g\":11},{\"name\":\"cherry tomatoes\",\"mass_g\":11},{\"name\":\"cherry tomatoes\",\"mass_g\":11},{\"name\":\"cherry tomatoes\",\"mass_g\":11}]}",
+              "role": "assistant"
+            }
+          }
+        ],
+        "created": 1786254599,
+        "id": "chatcmpl-xPHoKGYhzaewfpiJTmfFd3tlqLmI30cF",
+        "model": "/workspace/hf-cache/hub/models--AKMESSI--FoodMini-2B-GGUF/snapshots/498ad0719dda91a1874b456a4368c84e10a6330d/gguf/FoodMini-2B-BF16.gguf",
+        "object": "chat.completion",
+        "system_fingerprint": "b10226-272700b36",
+        "timings": {
+          "cache_n": 0,
+          "predicted_ms": 887.693,
+          "predicted_n": 107,
+          "predicted_per_second": 120.53716769198361,
+          "predicted_per_token_ms": 8.296196261682242,
+          "prompt_ms": 127.658,
+          "prompt_n": 491,
+          "prompt_per_second": 3846.214103307274,
+          "prompt_per_token_ms": 0.2599959266802444
+        },
+        "usage": {
+          "completion_tokens": 107,
+          "prompt_tokens": 491,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          },
+          "total_tokens": 598
+        }
+      },
+      "validation": {
+        "errors": [],
+        "json_valid": true,
+        "schema_valid": true,
+        "semantic_valid": true,
+        "value": {
+          "foods": [
+            {
+              "mass_g": 11,
+              "name": "cherry tomatoes"
+            },
+            {
+              "mass_g": 119,
+              "name": "chicken thighs"
+            },
+            {
+              "mass_g": 11,
+              "name": "cherry tomatoes"
+            },
+            {
+              "mass_g": 11,
+              "name": "cherry tomatoes"
+            },
+            {
+              "mass_g": 11,
+              "name": "cherry tomatoes"
+            },
+            {
+              "mass_g": 11,
+              "name": "cherry tomatoes"
+            },
+            {
+              "mass_g": 11,
+              "name": "cherry tomatoes"
+            },
+            {
+              "mass_g": 11,
+              "name": "cherry tomatoes"
+            }
+          ],
+          "is_food": true
+        }
+      }
+    }
+  ],
+  "failure": null,
+  "latency_seconds": 1.128412224992644,
+  "ok": true,
+  "output": {
+    "foods": [
+      {
+        "mass_g": 11,
+        "name": "cherry tomatoes"
+      },
+      {
+        "mass_g": 119,
+        "name": "chicken thighs"
+      },
+      {
+        "mass_g": 11,
+        "name": "cherry tomatoes"
+      },
+      {
+        "mass_g": 11,
+        "name": "cherry tomatoes"
+      },
+      {
+        "mass_g": 11,
+        "name": "cherry tomatoes"
+      },
+      {
+        "mass_g": 11,
+        "name": "cherry tomatoes"
+      },
+      {
+        "mass_g": 11,
+        "name": "cherry tomatoes"
+      },
+      {
+        "mass_g": 11,
+        "name": "cherry tomatoes"
+      }
+    ],
+    "is_food": true
+  },
+  "retry_count": 0
+}

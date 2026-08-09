@@ -1,0 +1,35 @@
+{
+  "example_id": "n5k-dish_1558375506",
+  "generation_parameters": {
+    "cache_prompt": false,
+    "chat_template_kwargs": {
+      "enable_thinking": false
+    },
+    "max_tokens": 12,
+    "seed": 42,
+    "temperature": 0,
+    "top_k": 1
+  },
+  "image_token_placement": "first user-content item before prompt text",
+  "messages_without_embedded_image_bytes": [
+    {
+      "content": [
+        {
+          "image_url": {
+            "url": "data:<mime>;base64,<redacted>"
+          },
+          "type": "image_url"
+        },
+        {
+          "text": "Look carefully at the image.\nIs the primary content edible food or drink?\nAnswer exactly:\nFOOD\nor\nNOT_FOOD",
+          "type": "text"
+        }
+      ],
+      "role": "user"
+    }
+  ],
+  "rendered_message": "embedded GGUF Jinja; image_url first; enable_thinking=false",
+  "system_prompt": null,
+  "user_prompt": "Look carefully at the image.\nIs the primary content edible food or drink?\nAnswer exactly:\nFOOD\nor\nNOT_FOOD",
+  "variant": "existing_bf16_server"
+}

@@ -1,0 +1,29 @@
+{
+  "adapter_vs_merged": {
+    "classification_agreement": 0.99,
+    "component_agreement_f1": 0.9138576779026217,
+    "component_agreement_precision": 0.8905109489051095,
+    "component_agreement_recall": 0.9384615384615385,
+    "decision_scored": 100,
+    "exact_component_set_agreement": 0.95,
+    "examples": 100
+  },
+  "bf16_vs_q4": {
+    "classification_agreement": 0.96,
+    "component_agreement_f1": 0.7761194029850746,
+    "component_agreement_precision": 0.8093385214007782,
+    "component_agreement_recall": 0.7455197132616488,
+    "decision_scored": 100,
+    "exact_component_set_agreement": 0.66,
+    "examples": 100
+  },
+  "merged_vs_bf16": {
+    "classification_agreement": 0.98,
+    "component_agreement_f1": 0.3557692307692308,
+    "component_agreement_precision": 0.26523297491039427,
+    "component_agreement_recall": 0.5401459854014599,
+    "decision_scored": 100,
+    "exact_component_set_agreement": 0.49,
+    "examples": 100
+  }
+}
