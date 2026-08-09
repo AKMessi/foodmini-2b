@@ -7,7 +7,7 @@ The source repository remained unchanged. Q8 and Q5 were intentionally not downl
 
 ## Source repository
 
-Private repository: `AKMESSI/FoodMini-2B-GGUF`  
+Private repository: `AKMESSI/FoodMini-2B-GGUF`
 Observed revision: `498ad0719dda91a1874b456a4368c84e10a6330d`
 
 | Artifact | Bytes | SHA-256 | Result |

@@ -1,0 +1,12 @@
+Inspect the actual image carefully. Identify only visible edible food or drink.
+
+Return one compact JSON object with exactly these fields:
+- "is_food": boolean
+- "foods": array of objects containing only "name" and "mass_g"
+
+Use short canonical names for visible foods. Separate clearly visible meal components. List each distinct component once, never repeat a name, and return no more than eight items. Estimate each visible component's mass in whole grams. Favor a complete short object over repetition. Do not invent hidden ingredients, preparation details, nutrition, or anything not visible. Do not return Markdown or prose.
+
+If the image is not primarily food or drink, return exactly:
+{"is_food":false,"foods":[]}
+
+For food or drink, set "is_food" to true and include at least one visible item. Output only the compact JSON object.
