@@ -121,3 +121,11 @@ Costs are wall-clock estimates from the RunPod hourly price; stopping a process 
 | 1786256014 | watchdog | 5539 | 0.415425 | 35794 | 2.684575 | normal |
 | 1786256074 | watchdog | 5599 | 0.419925 | 35734 | 2.680075 | normal |
 | 1786256098 | phase16_incremental_push | 5623 | 0.421725 | 35710 | 2.678275 | normal |
+| 1786256134 | watchdog | 5659 | 0.424425 | 35674 | 2.675575 | normal |
+| 1786256156 | phase17_hf_upload | 5681 | 0.426075 | 35652 | 2.673925 | normal |
+| 1786256194 | watchdog | 5719 | 0.428925 | 35614 | 2.671075 | normal |
+| 1786256254 | watchdog | 5779 | 0.433425 | 35554 | 2.666575 | normal |
+| 1786256315 | watchdog | 5840 | 0.438000 | 35493 | 2.662000 | normal |
+| 1786256375 | watchdog | 5900 | 0.442500 | 35433 | 2.657500 | normal |
+| 1786256435 | watchdog | 5960 | 0.447000 | 35373 | 2.653000 | normal |
+| 1786256438 | final_complete | 5963 | 0.447225 | 35370 | 2.652775 | normal |

@@ -1,0 +1,215 @@
+{
+  "adapter_sha256": "679a5b80d5c953eb1d145e13a37ac8e3c3f989e9126603ba1601617cc89c7560",
+  "bf16_metrics": {
+    "catastrophic_output_rate": 0.0,
+    "component_f1": 0.3989501312335958,
+    "component_false_negatives": 331,
+    "component_false_positives": 127,
+    "component_precision": 0.5448028673835126,
+    "component_recall": 0.3146997929606625,
+    "component_true_positives": 152,
+    "crash_count": 0,
+    "example_count": 100,
+    "food_acceptance": 1.0,
+    "food_nonfood_accuracy": 0.96,
+    "json_valid_rate": 1.0,
+    "manifest": "data/manifests/salvage_final_100.jsonl",
+    "manifest_sha256": "aeec7b07e60be37162fec168a30edcea9060993d122416cf0d421c741533411b",
+    "mass_scored_components": 152,
+    "mean_latency_seconds": 0.6072754381620326,
+    "nonfood_rejection": 0.8,
+    "p95_latency_seconds": 1.115581103018485,
+    "peak_host_ram_mb": 8182.59765625,
+    "peak_vram_mb": 4956.0,
+    "portion_mass_mae_g": 39.8421052631579,
+    "portion_mass_mape_percent": 447.36921419043074,
+    "retry_rate": 0.0,
+    "schema_valid_rate": 1.0,
+    "semantic_valid_rate": 1.0,
+    "variant": "bf16_gguf_final100"
+  },
+  "classification": "USABLE_USER_CORRECTED_PROTOTYPE",
+  "cost": {
+    "absolute_allowed_seconds": 41333,
+    "elapsed_seconds": 5964,
+    "end_epoch": 1786256439,
+    "estimated_compute_usd": 0.44730000000000003,
+    "estimated_remaining_compute_usd": 2.6527000000000003,
+    "final_watchdog_state": {
+      "absolute_allowed_seconds": 41333,
+      "allowed": true,
+      "current_epoch": 1786256438,
+      "elapsed_seconds": 5963,
+      "estimated_compute_usd": 0.44722500000000004,
+      "gpu_hourly_usd": 0.27,
+      "max_compute_usd": 3.1,
+      "policy_state": "normal",
+      "projected_seconds": 0,
+      "refusal_reasons": [],
+      "remaining_compute_usd": 2.652775,
+      "remaining_seconds": 35370,
+      "spend_fraction": 0.14426612903225808,
+      "spend_percent": 14.426612903225807,
+      "stage": "final_complete",
+      "stage_kind": "preservation",
+      "start_epoch": 1786250475,
+      "workspace_emergency_floor_bytes": 8589934592,
+      "workspace_free_bytes": 248874746707968
+    },
+    "gpu_hourly_usd": 0.27,
+    "maximum_compute_usd": 3.1,
+    "start_epoch": 1786250475
+  },
+  "github": {
+    "branch": "salvage/mobile-llamacpp-v0.1",
+    "preservation_base_commit": "bacabc5e2e5a702a7409cc89c83587322ceb70f1",
+    "remote": "https://github.com/AKMessi/foodmini-2b.git"
+  },
+  "hugging_face": {
+    "failures": [],
+    "private": true,
+    "repo_id": "AKMESSI/FoodMini-2B-Mobile-GGUF",
+    "repo_sha": "2c2ecf38208fda20d160c40794ab01d977218c94",
+    "required_paths": {
+      "CONVERSION_REPORT.md": {
+        "local_bytes": 1984,
+        "present": true,
+        "remote_bytes": 1984,
+        "size_matches": true
+      },
+      "EVALUATION_REPORT.md": {
+        "local_bytes": 3757,
+        "present": true,
+        "remote_bytes": 3757,
+        "size_matches": true
+      },
+      "FoodMini-2B-Mobile-Q4_K_M.gguf": {
+        "local_bytes": 1274396032,
+        "present": true,
+        "remote_bytes": 1274396032,
+        "size_matches": true
+      },
+      "FoodMini-2B-Mobile-mmproj-F16.gguf": {
+        "local_bytes": 668226624,
+        "present": true,
+        "remote_bytes": 668226624,
+        "size_matches": true
+      },
+      "LLAMACPP_RUNTIME.md": {
+        "local_bytes": 2313,
+        "present": true,
+        "remote_bytes": 2313,
+        "size_matches": true
+      },
+      "MODEL_LIMITATIONS.md": {
+        "local_bytes": 1184,
+        "present": true,
+        "remote_bytes": 1184,
+        "size_matches": true
+      },
+      "README.md": {
+        "local_bytes": 3343,
+        "present": true,
+        "remote_bytes": 3343,
+        "size_matches": true
+      },
+      "checksums.sha256": {
+        "local_bytes": 894,
+        "present": true,
+        "remote_bytes": 894,
+        "size_matches": true
+      },
+      "foodmini_mobile_v1.prompt.txt": {
+        "local_bytes": 840,
+        "present": true,
+        "remote_bytes": 840,
+        "size_matches": true
+      },
+      "foodmini_mobile_v1.schema.json": {
+        "local_bytes": 734,
+        "present": true,
+        "remote_bytes": 734,
+        "size_matches": true
+      },
+      "manifest.json": {
+        "local_bytes": 1802,
+        "present": true,
+        "remote_bytes": 1802,
+        "size_matches": true
+      }
+    },
+    "verified": true
+  },
+  "llama_cpp_commit": "272700b360944e40816a7ea13da8cd723119000a",
+  "mmproj": {
+    "bytes": 668226624,
+    "path": "/workspace/foodmini-mobile-release/FoodMini-2B-Mobile-mmproj-F16.gguf",
+    "sha256": "cfb43987c1621bfeb184160d7f61f08eb63a362d9e9e691f1e27bdf4fae62e89"
+  },
+  "q4": {
+    "bytes": 1274396032,
+    "path": "/workspace/foodmini-mobile-release/FoodMini-2B-Mobile-Q4_K_M.gguf",
+    "sha256": "31a60320ec1352b88733e7209fc0d1b14608a95771b94eeee60891b1ed5685d4"
+  },
+  "q4_metrics": {
+    "catastrophic_output_rate": 0.0,
+    "component_f1": 0.4162162162162162,
+    "component_false_negatives": 329,
+    "component_false_positives": 103,
+    "component_precision": 0.5992217898832685,
+    "component_recall": 0.3188405797101449,
+    "component_true_positives": 154,
+    "crash_count": 0,
+    "example_count": 100,
+    "food_acceptance": 1.0,
+    "food_nonfood_accuracy": 1.0,
+    "json_valid_rate": 1.0,
+    "manifest": "data/manifests/salvage_final_100.jsonl",
+    "manifest_sha256": "aeec7b07e60be37162fec168a30edcea9060993d122416cf0d421c741533411b",
+    "mass_scored_components": 154,
+    "mean_latency_seconds": 0.4693222626420902,
+    "nonfood_rejection": 1.0,
+    "p95_latency_seconds": 0.829804292996414,
+    "peak_host_ram_mb": 9506.1328125,
+    "peak_vram_mb": 2560.0,
+    "portion_mass_mae_g": 40.83766233766234,
+    "portion_mass_mape_percent": 552.052512009557,
+    "retry_rate": 0.0,
+    "schema_valid_rate": 1.0,
+    "semantic_valid_rate": 1.0,
+    "variant": "q4_gguf_final100"
+  },
+  "repair_training_required": false,
+  "root_cause": "legacy oversized unsupervised output contract and atypical CLI chat formatting; weights, merge, GGUF, and projector were intact",
+  "runtime_agreements": {
+    "adapter_vs_merged": {
+      "classification_agreement": 0.99,
+      "component_agreement_f1": 0.9138576779026217,
+      "component_agreement_precision": 0.8905109489051095,
+      "component_agreement_recall": 0.9384615384615385,
+      "decision_scored": 100,
+      "exact_component_set_agreement": 0.95,
+      "examples": 100
+    },
+    "bf16_vs_q4": {
+      "classification_agreement": 0.96,
+      "component_agreement_f1": 0.7761194029850746,
+      "component_agreement_precision": 0.8093385214007782,
+      "component_agreement_recall": 0.7455197132616488,
+      "decision_scored": 100,
+      "exact_component_set_agreement": 0.66,
+      "examples": 100
+    },
+    "merged_vs_bf16": {
+      "classification_agreement": 0.98,
+      "component_agreement_f1": 0.3557692307692308,
+      "component_agreement_precision": 0.26523297491039427,
+      "component_agreement_recall": 0.5401459854014599,
+      "decision_scored": 100,
+      "exact_component_set_agreement": 0.49,
+      "examples": 100
+    }
+  },
+  "selected_model": "FoodMini v0.1 step 300",
+  "status": "FOODMINI_MOBILE_SALVAGE_COMPLETE"
+}
