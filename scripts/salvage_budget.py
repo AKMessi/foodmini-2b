@@ -11,7 +11,7 @@ import shutil
 import sys
 import time
 from pathlib import Path
-
+from typing import cast
 
 DEFAULT_STATE = Path("artifacts/salvage/cost_live.json")
 DEFAULT_LOG = Path("reports/salvage/COST_LOG.md")
@@ -65,11 +65,11 @@ def _append_markdown(path: Path, payload: dict[str, object]) -> None:
             encoding="utf-8",
         )
     stage = str(payload["stage"]).replace("|", "/").replace("\n", " ")
-    current_epoch = int(payload["current_epoch"])
-    elapsed_seconds = int(payload["elapsed_seconds"])
-    estimated_compute_usd = float(payload["estimated_compute_usd"])
-    remaining_seconds = int(payload["remaining_seconds"])
-    remaining_compute_usd = float(payload["remaining_compute_usd"])
+    current_epoch = cast(int, payload["current_epoch"])
+    elapsed_seconds = cast(int, payload["elapsed_seconds"])
+    estimated_compute_usd = cast(float, payload["estimated_compute_usd"])
+    remaining_seconds = cast(int, payload["remaining_seconds"])
+    remaining_compute_usd = cast(float, payload["remaining_compute_usd"])
     row = (
         f"| {current_epoch} | {stage} | {elapsed_seconds} | "
         f"{estimated_compute_usd:.6f} | {remaining_seconds} | "
@@ -125,7 +125,10 @@ def main() -> int:
 
     start_epoch = args.start_epoch or _load_recorded_start(args.state)
     if start_epoch is None or start_epoch <= 0:
-        print("BUDGET GUARD REFUSAL: --start-epoch is required for the first snapshot", file=sys.stderr)
+        print(
+            "BUDGET GUARD REFUSAL: --start-epoch is required for the first snapshot",
+            file=sys.stderr,
+        )
         return 2
     current_epoch = int(time.time())
     if start_epoch > current_epoch + 5:
