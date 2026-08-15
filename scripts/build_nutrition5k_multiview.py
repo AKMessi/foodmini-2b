@@ -71,10 +71,8 @@ class RemoteObject:
         return Path(self.name).stem
 
     def media_url(self, bucket: str) -> str:
-        encoded = urllib.parse.quote(self.name, safe="")
-        return (
-            f"https://storage.googleapis.com/download/storage/v1/b/{bucket}/o/{encoded}?alt=media"
-        )
+        encoded = urllib.parse.quote(self.name, safe="/")
+        return f"https://storage.googleapis.com/{bucket}/{encoded}"
 
 
 @dataclass(frozen=True)
