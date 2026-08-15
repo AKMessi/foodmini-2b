@@ -1,83 +1,94 @@
 # FoodMini v0.2 Low-Disk Multiview Pilot
 
-Status: **PASS_SAFE_FOR_FULL_RUN**
+Status: **PAUSED_AFTER_EXTENDED_PILOT**
 
-## Measured pilot result
+Recommendation: **A) CONTINUE LOCALLY**, after operator review of this report.
 
-The pilot processed 25 deterministically and evenly spaced dish IDs from the frozen 1,600-dish
-Nutrition5k training split. It selected at most three evenly distributed camera objects per dish and
-one deterministic frame index per selected raw H.264 stream.
+## Safe pause
+
+The single locked worker was stopped immediately after the atomic state journal advanced from 68 to
+69 completed dishes. No materializer, curl, ffprobe, or ffmpeg child remains. The work directory is
+empty, and the 69-row resumable journal is preserved at
+`artifacts/v0.2/low_disk_multiview_state_v2.jsonl`.
+
+- State journal SHA-256: `e13540efdf9f21f40d1d0607f01bfd6167f9ad3bfa8329abc60149e6c5fbd326`.
+- Candidate audit SHA-256: `3fe142531b6e4790b12cd85b87f1109be38a090bb6b6eb07131319779a63fea7`.
+
+No GPU, CUDA, model inference, training, generated labels, or paid service was used.
+
+## Measured extended-pilot result
+
+The first 25 dishes were deterministically spread across the frozen 1,600-dish training split. The
+subsequent dishes followed the normal sorted resume order. All statistics below use only the 69
+durable completed-dish rows; an interrupted next-dish transfer is not counted.
 
 | Measurement | Result |
 |---|---:|
-| Processed dishes | 25 |
-| Dishes with usable side-angle video | 24 |
-| Source-missing dishes | 1 |
-| Source bytes downloaded | 489,669,526 |
-| Largest source object | 43,068,616 bytes |
-| Peak temporary footprint | 43,252,490 bytes |
-| Candidate frames | 69 |
-| Accepted frames | 69 |
+| Completed dishes | 69 |
+| Dishes with usable side-angle video | 67 |
+| Source-missing dishes | 2 |
+| Verified source bytes downloaded | 2,861,961,185 (2.665 GiB) |
+| Candidate frames | 198 |
+| Accepted frames | 198 |
 | Rejected frames | 0 |
 | Rejection rate | 0% |
-| Mean accepted views/dish | 2.76 |
+| Rejection reasons | none |
+| Mean accepted views/dish | 2.8696 |
 | Median accepted views/dish | 3 |
-| View distribution | 0: 1 dish; 2: 3 dishes; 3: 21 dishes |
-| Selected image bytes | 12,274,117 |
-| Mean selected image bytes | 177,885.75 |
-| Mean final bytes/processed dish | 490,964.68 |
-| Measured processing time | 388.41 seconds |
-| Mean time/dish | 15.54 seconds |
+| View distribution | 0: 2 dishes; 2: 3 dishes; 3: 64 dishes |
+| Selected image bytes | 39,468,866 (0.0368 GiB) |
+| Mean selected image bytes | 199,337.71 |
+| Peak temporary footprint | 575,917,596 bytes (0.5364 GiB) |
+| Active per-dish processing time | 1,650.11 seconds (27.50 minutes) |
+| Full observation span | 3,889.49 seconds (64.82 minutes) |
+| Active throughput | 2.5089 dishes/minute |
+| Span throughput, including engineering pauses | 1.0644 dishes/minute |
 
-All 69 materialized candidates passed the image-quality and within-dish duplicate gates. The lower
-two-view cases reflect source-camera availability. No mass, component, or nutrition value was
-created or inferred.
+The 575.9 MB peak came from one official high-bitrate outlier. It was processed and removed safely.
+The normal pipeline retains only one source object at a time and checks available space before every
+download.
 
-## Quality and integrity gates
+## Current disk state
 
-- Images must be at least 224 pixels in both dimensions.
-- Mean luma at or below 5 is near-black; at or above 250 is near-white.
-- Luma standard deviation must be at least 8.
-- Laplacian variance must be at least 18.
-- Exact SHA-256 duplicates are rejected.
-- Within-dish dHash or pHash distance at or below 5 is rejected as a near duplicate.
-- Raw source-object MD5 is checked against official GCS metadata.
-- Frame selection uses counted raw-H.264 frame indices because the streams have no seekable
-  timestamps. Timestamp metadata is derived from the selected index and measured frame rate.
-- Selected images and per-dish JSONL state are replaced atomically.
-- Only one source object is retained temporarily, then deleted immediately after its frame is
-  finalized.
+| Volume | Free bytes | Free GiB |
+|---|---:|---:|
+| `C:` | 13,892,980,736 | 12.9388 |
+| `D:` | 13,199,568,896 | 12.2931 |
 
-## Measured disk safety rule
-
-The pilot began with 12.344 GiB free on `D:` and ended with 12.325 GiB free after retaining selected
-images. `C:` remained at 14.813 GiB free and is not used for dataset materialization.
-
-The full-run rule reserves 6.0 GiB free on `D:` for operational recovery, 0.5 GiB for Git,
-manifests, and reports, and the measured 0.0403 GiB peak temporary object footprint. This permits a
-maximum final selected-data footprint of 5.804 GiB. The projected selected-image footprint is only
-0.732 GiB, leaving a projected 5.072 GiB margin beyond all stated reserves.
-
-The pipeline checks this reserve before every source-object download and stops rather than weakening
-image quality if the reserve cannot be maintained.
+The measured rule reserves 6.0 GiB on `D:` for operational recovery, 0.5 GiB for Git/manifests, and
+the measured 0.5364 GiB peak temporary footprint. This permits a 5.2934 GiB final selected-image
+footprint. The projection is 0.8524 GiB, leaving a 4.4411 GiB margin beyond every reserve.
 
 ## Full-run projection - engineering estimate
 
-Linear projection from the 25-dish pilot to 1,600 dishes gives:
+Linear scaling from the 69 durable dishes gives:
 
-| Projection | Estimate |
+| Projection for 1,600 dishes | Estimate |
 |---|---:|
-| Transient network transfer | 31,338,849,664 bytes (29.19 GiB) |
-| Final selected images | 785,543,488 bytes (0.732 GiB) |
-| Accepted measured food views | approximately 4,416 |
-| Dishes without video | approximately 64 |
-| Wall time | approximately 24,858 seconds (6.91 hours) |
+| Transient official-source transfer | 66,364,317,333 bytes (61.81 GiB) |
+| Final selected images | 915,220,081 bytes (0.852 GiB) |
+| Accepted measured food views | approximately 4,591 |
+| Source-missing dishes | approximately 46 |
+| Active uninterrupted processing | 38,263 seconds (10.63 hours) |
+| Span-scaled duration including current engineering pauses | 25.05 hours |
+| Projected `D:` free after retained-image growth | 12,323,817,681 bytes (11.477 GiB) |
 
-These are estimates, not achieved full-dataset counts. The pilot is spread across sorted dish IDs but
-is still a sample; final counts are determined only by the complete source traversal.
+The active projection is the relevant estimate for a resumed unattended run. The span projection is
+reported separately and includes code diagnosis, commits, process restarts, and manual observation;
+it should not be treated as steady-state throughput.
 
-## Pilot decision
+## Recommendation
 
-The selected output safely fits the measured disk envelope. The automatic gate therefore authorizes
-continuing the same sequential pipeline through all 1,600 frozen training dishes without downloading
-the full Nutrition5k archive or using GPU compute.
+**A) CONTINUE LOCALLY.**
+
+- Storage is safe by a wide measured margin: projected final free space is 11.477 GiB, more than the
+  6 GiB emergency reserve.
+- Approximately 10.63 active hours is reasonable as an unattended overnight CPU/network job.
+- Moving 61.81 GiB of source processing to a paid RunPod would consume the protected training budget
+  and would still require data transfer and final-image preservation.
+- The implemented direct-GCS, curl-resume, single-object, atomic-state pipeline already addresses
+  the obvious safe throughput improvements.
+- Range-only partial source reads or skipping official MD5 verification could reduce transfer, but
+  would weaken the requested integrity guarantees and are not recommended.
+
+The remaining dishes were not resumed after this analysis, in accordance with the operator request.
