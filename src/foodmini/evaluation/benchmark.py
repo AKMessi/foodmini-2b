@@ -57,11 +57,12 @@ def audit_cross_split_leakage(
     for split, records in split_records.items():
         for record in records:
             groups = record.get("groups", {})
-            image = record.get("image", {})
+            image_value = record.get("image", {})
+            image = image_value if isinstance(image_value, dict) else {}
             values = {
                 "example_id": record.get("example_id"),
-                "sha256": image.get("sha256") or record.get("sha256"),
-                "dish_id": groups.get("dish_id") or record.get("dish_id"),
+                "sha256": image.get("sha256") or record.get("sha256") or record.get("image_sha256"),
+                "dish_id": groups.get("dish_id") or record.get("dish_id") or record.get("group_id"),
                 "video_id": groups.get("video_id") or record.get("video_id"),
                 "source_image_id": groups.get("source_image_id") or record.get("source_image_id"),
             }

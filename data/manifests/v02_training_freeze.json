@@ -1,0 +1,15 @@
+{
+  "version": "foodmini-v0.2-alpha-2026-08-15",
+  "source_manifest": "data/manifests/frozen_v0_1/principal_train.jsonl",
+  "source_manifest_sha256": "a035796bed4e1fefdc42c267d080f1c235dbc8797c771745688cef7c4c4eca64",
+  "training_records": "data/training/v02_train.jsonl",
+  "training_records_sha256": "640ff4daa24ecbb35a97f79a338933391f1b9b89b68dc8d485a248346233fbef",
+  "record_count": 1708,
+  "task_counts": {
+    "recognition_and_mass": 1600,
+    "recognition_only": 0,
+    "non_food": 108
+  },
+  "generator": "scripts/build_v02_training_records.py",
+  "notes": "All records derive from frozen grounded v0.1 sources. No mass was added to recognition-only records."
+}

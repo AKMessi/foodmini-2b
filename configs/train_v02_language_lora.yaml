@@ -1,0 +1,47 @@
+phase: v0.2_language_lora_continuation
+experiment_id: foodmini_v02_language_lora
+model:
+  id: Qwen/Qwen3.5-2B
+  revision: 15852e8c16360a2fea060d615a32b45270f8a8fc
+  quantization: nf4_double_quant_bf16
+  starting_adapter_repo: AKMESSI/FoodMini-2B-GGUF
+  starting_adapter_revision: 498ad0719dda91a1874b456a4368c84e10a6330d
+  starting_adapter_subfolder: adapter
+  starting_adapter_sha256: 679a5b80d5c953eb1d145e13a37ac8e3c3f989e9126603ba1601617cc89c7560
+  freeze_vision_encoder: true
+  freeze_multimodal_projector: true
+  adaptation: language_lora_continuation
+data:
+  train_records: data/training/v02_train.jsonl
+  validation_benchmark: data/manifests/v02_validation.jsonl
+  production_test_benchmark: data/manifests/v02_production_test.jsonl
+  sampling_config: configs/v02_data.yaml
+training:
+  seed: 20260815
+  epochs: 1
+  micro_batch_size: 1
+  gradient_accumulation_steps: 4
+  learning_rate: 0.000025
+  warmup_ratio: 0.03
+  weight_decay: 0.01
+  max_grad_norm: 1.0
+  max_length: 2048
+  max_pixels: 262144
+  bf16: true
+  gradient_checkpointing: true
+  assistant_target_only_loss: true
+  save_steps: 100
+  evaluation_steps: 100
+  logging_steps: 5
+  save_total_limit: 3
+evaluation:
+  generation_based: true
+  checkpoint_selection: canonical_recall_first
+  early_stop_metric: canonical_component_recall
+  early_stop_patience: 2
+  legacy_regression_for_selection: false
+budget:
+  max_experiment_usd: 2.65
+  preservation_reserve_usd: 0.45
+  allow_retry_count: 1
+  retry_only_for_identified_bug: true

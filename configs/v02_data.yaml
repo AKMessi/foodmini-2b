@@ -1,0 +1,22 @@
+version: foodmini-v0.2-alpha
+frozen_source_manifest: data/manifests/frozen_v0_1/principal_train.jsonl
+training_records: data/training/v02_train.jsonl
+validation_benchmark: data/manifests/v02_validation.jsonl
+production_test_benchmark: data/manifests/v02_production_test.jsonl
+sampling:
+  measured_mass_weight: 1.0
+  recognition_weight: 1.0
+  non_food_weight: 1.0
+  mixed_plate_boost: 1.25
+  Indian_food_boost: 1.0
+  small_component_boost: 1.2
+  rationale: >-
+    Task families begin neutral; mixed plates and measured small components receive modest boosts
+    because omission is the measured weakness. Indian recognition remains neutral until a legally
+    approved Indian source exists. All weights are command/config overrides, not final claims.
+leakage:
+  exact_sha256: true
+  dhash_threshold: 5
+  phash_threshold: 5
+  group_fields: [example_id, dish_id, video_id, source_image_id]
+  refuse_on_failure: true
