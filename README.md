@@ -1,5 +1,15 @@
 # FoodMini-2B
 
+## v0.2-alpha CPU preparation
+
+The `v0.2-alpha` branch adds a compact perception-only training contract, 1,708 grounded starting
+records, a non-leaking 52-image checkpoint-selection set, conservative canonical component scoring,
+coverage-aware portion metrics, failure analysis, grouped multiview planning, a sealed production-test
+schema, deterministic checkpoint ranking, cross-runtime evaluation, nutrition-provider evaluation,
+and paid-run handoff automation. No v0.2 model has been trained and the production benchmark is not yet
+collected. See [the GPU handoff](reports/v0.2/GPU_HANDOFF.md) and
+[dataset audit](reports/v0.2/DATASET_AUDIT.md).
+
 FoodMini-2B is a research project to build a practical food vision-language model for 4-bit, on-device inference on iPhone 14 Pro and newer devices. The model should reject non-food images, identify every visible food component and visible ingredient, estimate component and total mass with honest ranges, infer cooking methods only from visible evidence, and emit strict JSON. Nutrition is primarily a deterministic database-lookup concern; model-generated calories and macros are secondary comparison fields.
 
 ## v0.1 controlled-run outcome

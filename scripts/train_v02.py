@@ -10,6 +10,8 @@ import os
 from pathlib import Path
 from typing import Any
 
+import yaml
+
 from foodmini.evaluation.benchmark import audit_cross_split_leakage, load_jsonl
 from foodmini.training.formatting import assistant_start_index
 from foodmini.training.v02_config import ADAPTER_SHA256, load_v02_config
@@ -18,6 +20,7 @@ from foodmini.training.v02_records import (
     assistant_loss_mask,
     read_v02_training_records,
     serialize_target,
+    weighted_task_order,
 )
 from foodmini.v02_model_selection import CandidateMetrics, rank_candidates
 
@@ -43,8 +46,26 @@ def sha256(path: Path) -> str:
     return digest.hexdigest()
 
 
-def cpu_dry_run(config: dict[str, Any]) -> dict[str, Any]:
+def load_weighted_records(config: dict[str, Any]) -> list[Any]:
     records = read_v02_training_records(Path(config["data"]["train_records"]))
+    data_config = yaml.safe_load(
+        Path(config["data"]["sampling_config"]).read_text(encoding="utf-8")
+    )
+    sampling = data_config["sampling"]
+    records = weighted_task_order(
+        records,
+        {
+            V02TaskType.RECOGNITION_AND_MASS: float(sampling["measured_mass_weight"]),
+            V02TaskType.RECOGNITION_ONLY: float(sampling["recognition_weight"]),
+            V02TaskType.NON_FOOD: float(sampling["non_food_weight"]),
+        },
+        int(config["training"]["seed"]),
+    )
+    return records
+
+
+def cpu_dry_run(config: dict[str, Any]) -> dict[str, Any]:
+    records = load_weighted_records(config)
     if not records:
         raise ValueError("training record manifest is empty")
     sample = records[: min(12, len(records))]
@@ -90,7 +111,7 @@ def execute(config: dict[str, Any], adapter_dir: Path, output_dir: Path) -> None
 
     if not torch.cuda.is_available():
         raise RuntimeError("CUDA is required only for --execute")
-    records = read_v02_training_records(Path(config["data"]["train_records"]))
+    records = load_weighted_records(config)
     processor = AutoProcessor.from_pretrained(
         config["model"]["id"], revision=config["model"]["revision"]
     )
