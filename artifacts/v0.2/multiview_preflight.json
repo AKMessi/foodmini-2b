@@ -1,0 +1,114 @@
+{
+  "status": "BLOCKED_NO_SAFE_STORAGE",
+  "audit_time_local": "2026-08-15 Asia/Calcutta",
+  "repository": "git@github.com:AKMessi/foodmini-2b.git",
+  "branch": "v0.2-alpha",
+  "starting_head": "e0499a9f2f2045b298a0d56776b270696493a9cf",
+  "starting_worktree_clean": true,
+  "environment": {
+    "python": "3.14.3",
+    "pip": "26.0.1",
+    "ffmpeg": "2025-03-27-git-114fccc4a5",
+    "ffprobe_available": true
+  },
+  "storage": {
+    "required_free_floor_bytes": 32212254720,
+    "volumes": [
+      {
+        "device": "C:",
+        "size_gib": 280.11,
+        "free_gib": 14.81,
+        "passes_floor": false
+      },
+      {
+        "device": "D:",
+        "size_gib": 195.31,
+        "free_gib": 12.34,
+        "passes_floor": false
+      }
+    ],
+    "repository_cache_bytes": 103802887,
+    "cache_cleanup_cannot_restore_floor": true
+  },
+  "local_source_state": {
+    "nutrition5k_video_files": 0,
+    "nutrition5k_video_index_records": 0,
+    "decoded_candidate_frames": 0,
+    "accepted_multiview_frames": 0
+  },
+  "official_source": {
+    "dataset_revision": "c1f80d7227568cd2e3e8dd6ea214f6b08d5cccf1",
+    "repository": "https://github.com/google-research-datasets/Nutrition5k",
+    "full_archive_size_gb_decimal": 181.4,
+    "sampled_training_dishes": [
+      {
+        "dish_id": "dish_1556572657",
+        "video_objects": 2,
+        "video_bytes": 75759226,
+        "cameras": ["camera_C.h264", "camera_D.h264"]
+      },
+      {
+        "dish_id": "dish_1556573514",
+        "video_objects": 4,
+        "video_bytes": 131090825,
+        "cameras": ["camera_A.h264", "camera_B.h264", "camera_C.h264", "camera_D.h264"]
+      },
+      {
+        "dish_id": "dish_1556575014",
+        "video_objects": 4,
+        "video_bytes": 96251133,
+        "cameras": ["camera_A.h264", "camera_B.h264", "camera_C.h264", "camera_D.h264"]
+      }
+    ],
+    "sample_video_bytes_total": 303101184,
+    "sample_video_bytes_mean": 101033728,
+    "sample_access_result": "3 of 3 sampled training dish prefixes were readable through the official Google Cloud Storage object API"
+  },
+  "split_audit": {
+    "training": {"records": 1600, "unique_dishes": 1600, "unique_sha256": 1600},
+    "validation": {"records": 111, "unique_dishes": 111, "unique_sha256": 111},
+    "calibration": {"records": 50, "unique_dishes": 50, "unique_sha256": 50},
+    "evaluation": {"records": 180, "unique_dishes": 180, "unique_sha256": 180},
+    "pairwise_dish_id_crossings": 0,
+    "pairwise_sha256_crossings": 0,
+    "ambiguous_dish_assignments": 0,
+    "passed_pre_extraction_grouping": true
+  },
+  "materialization": {
+    "started": false,
+    "network_payload_bytes_downloaded": 0,
+    "candidate_frames": 0,
+    "accepted_frames": 0,
+    "rejected_frames": 0,
+    "reason": "Neither local fixed volume meets the mandatory 30 GiB emergency free-space floor before source acquisition."
+  },
+  "preserved_manifests": {
+    "single_view_training": {
+      "path": "data/training/v02_train.jsonl",
+      "records": 1708,
+      "bytes": 2806737,
+      "sha256": "640ff4daa24ecbb35a97f79a338933391f1b9b89b68dc8d485a248346233fbef"
+    },
+    "primary_validation": {
+      "path": "data/manifests/v02_validation.jsonl",
+      "records": 52,
+      "bytes": 100562,
+      "sha256": "c672d7477376038c2cc1be99238e365fc83f6405974da70a9e1aadefbb14048d"
+    },
+    "sealed_production_test": {
+      "path": "data/manifests/v02_production_test.jsonl",
+      "records": 0,
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "cpu_verification": {
+    "pytest": "117 passed",
+    "ruff_check": "passed",
+    "mypy": "passed for src and scripts",
+    "compileall": "passed for src, scripts, and tests",
+    "benchmark_schema": "52 validation records and 0 production records valid",
+    "current_single_view_leakage_audit": "passed with no issues",
+    "current_single_view_training_dry_run": "passed with 1708 records and 12 sampled records"
+  }
+}
