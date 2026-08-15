@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import base64
 import hashlib
+import os
 import shutil
 from pathlib import Path
 
@@ -14,6 +15,8 @@ from scripts.build_nutrition5k_multiview import (
     DiskSafetyError,
     QualityThresholds,
     RemoteObject,
+    acquire_process_lock,
+    download_resumable,
     evenly_spaced_dishes,
     frame_fractions,
     image_quality,
@@ -136,3 +139,24 @@ def test_download_verification_checks_size_and_official_md5(tmp_path: Path) -> N
     bad = RemoteObject(source.name, source.size + 1, source.generation, source.md5_base64)
     with pytest.raises(OSError, match="expected"):
         verify_download(path, bad)
+
+
+def test_verified_completed_download_is_reused_without_network(tmp_path: Path) -> None:
+    payload = b"already complete"
+    destination = tmp_path / "source.h264"
+    destination.write_bytes(payload)
+    source = RemoteObject(
+        name="not-requested.h264",
+        size=len(payload),
+        generation="1",
+        md5_base64=base64.b64encode(hashlib.md5(payload, usedforsecurity=False).digest()).decode(),
+    )
+    assert download_resumable(source, destination, bucket="invalid") == len(payload)
+
+
+def test_process_lock_refuses_active_owner(tmp_path: Path) -> None:
+    state = tmp_path / "state.jsonl"
+    lock = state.with_suffix(".jsonl.lock")
+    lock.write_text(str(os.getpid()), encoding="utf-8")
+    with pytest.raises(RuntimeError, match="active PID"):
+        acquire_process_lock(state)

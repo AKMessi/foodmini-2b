@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import atexit
 import base64
 import hashlib
 import json
@@ -20,6 +21,7 @@ from pathlib import Path
 from statistics import median
 from typing import Any, TypeVar
 
+import psutil
 from PIL import Image, ImageStat
 
 from foodmini.data.manifest import read_jsonl_objects, write_jsonl_objects
@@ -201,6 +203,12 @@ def download_resumable(
 ) -> int:
     destination.parent.mkdir(parents=True, exist_ok=True)
     partial = destination.with_suffix(destination.suffix + ".part")
+    if destination.exists():
+        try:
+            verify_download(destination, source)
+            return source.size
+        except OSError:
+            destination.unlink()
     if partial.exists() and partial.stat().st_size > source.size:
         partial.unlink()
     curl = shutil.which("curl.exe") or shutil.which("curl")
@@ -274,7 +282,7 @@ def verify_download(path: Path, source: RemoteObject) -> None:
             raise OSError("downloaded object MD5 does not match GCS metadata")
 
 
-def probe_video(path: Path) -> tuple[float, int | None, float | None]:
+def probe_video(path: Path, timeout: float = 120) -> tuple[float, int | None, float | None]:
     command = [
         "ffprobe",
         "-v",
@@ -288,7 +296,9 @@ def probe_video(path: Path) -> tuple[float, int | None, float | None]:
         "json",
         str(path),
     ]
-    payload = json.loads(subprocess.run(command, check=True, capture_output=True, text=True).stdout)
+    payload = json.loads(
+        subprocess.run(command, check=True, capture_output=True, text=True, timeout=timeout).stdout
+    )
     stream = payload["streams"][0]
     frame_count_text = stream.get("nb_read_frames") or stream.get("nb_frames")
     frame_count = int(frame_count_text) if str(frame_count_text).isdigit() else None
@@ -435,6 +445,38 @@ def require_download_capacity(
         )
 
 
+def process_exists(process_id: int) -> bool:
+    return process_id > 0 and psutil.pid_exists(process_id)
+
+
+def acquire_process_lock(state_path: Path) -> Path:
+    lock_path = state_path.with_suffix(state_path.suffix + ".lock")
+    lock_path.parent.mkdir(parents=True, exist_ok=True)
+    if lock_path.exists():
+        try:
+            owner = int(lock_path.read_text(encoding="utf-8").strip())
+        except ValueError:
+            owner = -1
+        if process_exists(owner):
+            raise RuntimeError(f"materializer state is locked by active PID {owner}")
+        lock_path.unlink()
+    descriptor = os.open(lock_path, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+    with os.fdopen(descriptor, "w", encoding="utf-8") as handle:
+        handle.write(str(os.getpid()))
+        handle.flush()
+        os.fsync(handle.fileno())
+
+    def release() -> None:
+        try:
+            if lock_path.read_text(encoding="utf-8").strip() == str(os.getpid()):
+                lock_path.unlink()
+        except FileNotFoundError:
+            pass
+
+    atexit.register(release)
+    return lock_path
+
+
 def build_training_manifest(
     baseline: list[V02TrainingRecord], state_records: list[dict[str, Any]], output: Path
 ) -> list[V02TrainingRecord]:
@@ -510,6 +552,7 @@ def process_dish(
     timeout: float,
     retries: int,
     minimum_free_bytes: int,
+    probe_timeout: float,
 ) -> dict[str, Any]:
     started = time.perf_counter()
     common: dict[str, Any] = {
@@ -577,7 +620,7 @@ def process_dish(
             common["peak_temporary_bytes"] = max(
                 common["peak_temporary_bytes"], tree_bytes(dish_work)
             )
-            duration, frame_count, frame_rate = probe_video(source_path)
+            duration, frame_count, frame_rate = probe_video(source_path, probe_timeout)
             if frame_count is None or frame_count <= 0:
                 raise ValueError("ffprobe did not return a positive frame count")
             frame_index = min(frame_count - 1, max(0, round((frame_count - 1) * fraction)))
@@ -667,7 +710,13 @@ def process_dish(
                 }
             )
             common["candidates"].append(audit)
-        except (OSError, ValueError, RuntimeError, subprocess.CalledProcessError) as error:
+        except (
+            OSError,
+            ValueError,
+            RuntimeError,
+            subprocess.CalledProcessError,
+            subprocess.TimeoutExpired,
+        ) as error:
             if isinstance(error, DiskSafetyError):
                 raise
             audit.update({"status": "source_error", "error": str(error)[:500]})
@@ -724,12 +773,14 @@ def main() -> int:
     parser.add_argument("--timeout", type=float, default=120)
     parser.add_argument("--retries", type=int, default=4)
     parser.add_argument("--minimum-free-gib", type=float, default=6.0)
+    parser.add_argument("--probe-timeout", type=float, default=120.0)
     parser.add_argument("--execute", action="store_true")
     args = parser.parse_args()
     if not args.execute:
         raise ValueError("network materialization requires explicit --execute")
     if not 1 <= args.max_views <= 4:
         raise ValueError("--max-views must be from 1 to 4")
+    acquire_process_lock(args.state)
 
     baseline = read_v02_training_records(args.training_records)
     measured = {
@@ -764,6 +815,7 @@ def main() -> int:
             timeout=args.timeout,
             retries=args.retries,
             minimum_free_bytes=round(args.minimum_free_gib * 1024**3),
+            probe_timeout=args.probe_timeout,
         )
         ordered_state = [state[key] for key in sorted(state)]
         write_jsonl_objects(args.state, ordered_state)
