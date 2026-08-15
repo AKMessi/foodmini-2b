@@ -31,13 +31,16 @@ class V02TrainingRecord:
     group_id: str
     target: dict[str, Any]
     field_provenance: dict[str, str]
+    source_metadata: dict[str, Any] | None = None
 
     @classmethod
     def from_dict(cls, value: dict[str, Any]) -> V02TrainingRecord:
         known = set(cls.__dataclass_fields__)
-        if set(value) != known:
-            raise ValueError(f"training record fields differ: {sorted(set(value) ^ known)}")
+        required = known - {"source_metadata"}
+        if set(value) not in (required, known):
+            raise ValueError(f"training record fields differ: {sorted(set(value) ^ required)}")
         copied = dict(value)
+        copied.setdefault("source_metadata", None)
         copied["task_type"] = V02TaskType(copied["task_type"])
         record = cls(**copied)
         errors = record.validate()
@@ -48,6 +51,8 @@ class V02TrainingRecord:
     def to_dict(self) -> dict[str, Any]:
         value = asdict(self)
         value["task_type"] = self.task_type.value
+        if value["source_metadata"] is None:
+            del value["source_metadata"]
         return value
 
     def validate(self) -> list[str]:
@@ -99,6 +104,8 @@ class V02TrainingRecord:
             errors.append("field_provenance must exactly cover every serialized target leaf")
         if any(not value.strip() for value in self.field_provenance.values()):
             errors.append("field provenance references must be non-empty")
+        if self.source_metadata is not None and not isinstance(self.source_metadata, dict):
+            errors.append("source_metadata must be an object when present")
         return errors
 
 

@@ -22,6 +22,10 @@ artifacts/*
 artifacts/v0.2/*
 !artifacts/v0.2/dataset_audit.json
 !artifacts/v0.2/multiview_preflight.json
+!artifacts/v0.2/low_disk_multiview_pilot.json
+!artifacts/v0.2/multiview_candidates.jsonl
+!artifacts/v0.2/multiview_label_audit.json
+!artifacts/v0.2/multiview_image_inventory.jsonl
 data/raw/
 data/derived/
 data/teacher_outputs/
