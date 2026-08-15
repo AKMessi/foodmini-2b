@@ -21,6 +21,7 @@ from scripts.build_nutrition5k_multiview import (
     frame_fractions,
     image_quality,
     labels_match_source,
+    persist_frame_atomic,
     require_download_capacity,
     select_evenly,
     verify_download,
@@ -160,3 +161,13 @@ def test_process_lock_refuses_active_owner(tmp_path: Path) -> None:
     lock.write_text(str(os.getpid()), encoding="utf-8")
     with pytest.raises(RuntimeError, match="active PID"):
         acquire_process_lock(state)
+
+
+def test_persist_frame_is_atomic_and_removes_source(tmp_path: Path) -> None:
+    source = tmp_path / "work" / "frame.jpg"
+    destination = tmp_path / "selected" / "frame.jpg"
+    source.parent.mkdir()
+    source.write_bytes(b"verified-frame")
+    assert persist_frame_atomic(source, destination) == len(b"verified-frame")
+    assert destination.read_bytes() == b"verified-frame"
+    assert not source.exists()

@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import os
 import tempfile
+import time
 from collections.abc import Iterable
 from pathlib import Path
 from typing import Any
@@ -67,7 +68,17 @@ def _atomic_write_lines(path: Path, lines: Iterable[str]) -> None:
                 handle.write("\n")
             handle.flush()
             os.fsync(handle.fileno())
-        os.replace(temporary_name, path)
+        # On Windows, a concurrent read or antivirus scan can briefly deny the
+        # destination rename even though the temporary file is complete. Keep
+        # the write atomic and retry only that transient sharing failure.
+        for attempt in range(100):
+            try:
+                os.replace(temporary_name, path)
+                break
+            except PermissionError:
+                if attempt == 99:
+                    raise
+                time.sleep(0.05)
     except BaseException:
         try:
             os.unlink(temporary_name)

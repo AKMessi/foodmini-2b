@@ -11,6 +11,7 @@ import json
 import os
 import shutil
 import subprocess
+import tempfile
 import time
 import urllib.error
 import urllib.parse
@@ -349,6 +350,34 @@ def extract_frame_atomic(video_path: Path, destination: Path, frame_index: int) 
     return destination.stat().st_size
 
 
+def persist_frame_atomic(source: Path, destination: Path) -> int:
+    """Copy one verified frame atomically, including across filesystem volumes."""
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    descriptor, temporary_name = tempfile.mkstemp(
+        prefix=f".{destination.stem}.", suffix=destination.suffix, dir=destination.parent
+    )
+    try:
+        with source.open("rb") as input_handle, os.fdopen(descriptor, "wb") as output_handle:
+            shutil.copyfileobj(input_handle, output_handle)
+            output_handle.flush()
+            os.fsync(output_handle.fileno())
+        os.replace(temporary_name, destination)
+        persisted_bytes = destination.stat().st_size
+        if persisted_bytes != source.stat().st_size:
+            source_bytes = source.stat().st_size
+            raise OSError(
+                f"persisted frame size {persisted_bytes} does not match source {source_bytes}"
+            )
+        source.unlink()
+        return persisted_bytes
+    except BaseException:
+        try:
+            os.unlink(temporary_name)
+        except FileNotFoundError:
+            pass
+        raise
+
+
 def laplacian_variance(image: Image.Image) -> float:
     pixels = list(image.convert("L").resize((96, 96)).tobytes())
     width = 96
@@ -669,7 +698,7 @@ def process_dish(
             stem = f"{dish_id}--{source.video_id}--{timestamp_ms}"
             final_path = dish_output / f"{stem}.jpg"
             final_path.parent.mkdir(parents=True, exist_ok=True)
-            os.replace(frame_path, final_path)
+            output_bytes = persist_frame_atomic(frame_path, final_path)
             record = V02TrainingRecord(
                 example_id=f"n5k-mv-{stem}",
                 task_type=base.task_type,
@@ -774,6 +803,11 @@ def main() -> int:
     parser.add_argument("--retries", type=int, default=4)
     parser.add_argument("--minimum-free-gib", type=float, default=6.0)
     parser.add_argument("--probe-timeout", type=float, default=120.0)
+    parser.add_argument(
+        "--retry-source-errors",
+        action="store_true",
+        help="retry only zero-view dishes whose recorded candidates are all source_error",
+    )
     parser.add_argument("--execute", action="store_true")
     args = parser.parse_args()
     if not args.execute:
@@ -797,6 +831,30 @@ def main() -> int:
     selected_dishes = evenly_spaced_dishes(list(measured), args.limit)
     existing = read_jsonl_objects(args.state) if args.state.exists() else []
     state = {str(item["dish_id"]): item for item in existing}
+    if args.retry_source_errors:
+        retry_dishes = {
+            dish_id
+            for dish_id, item in state.items()
+            if item.get("status") == "complete"
+            and not item.get("accepted_records")
+            and item.get("candidates")
+            and all(
+                candidate.get("status") == "source_error"
+                for candidate in item["candidates"]
+            )
+        }
+        for dish_id in retry_dishes:
+            state.pop(dish_id)
+        print(
+            json.dumps(
+                {
+                    "retry_source_error_dishes": len(retry_dishes),
+                    "dish_ids": sorted(retry_dishes),
+                },
+                sort_keys=True,
+            ),
+            flush=True,
+        )
 
     for position, dish_id in enumerate(selected_dishes, 1):
         if state.get(dish_id, {}).get("status") in TERMINAL_STATES:
