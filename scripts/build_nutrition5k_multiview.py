@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import base64
+import hashlib
 import json
 import os
 import shutil
@@ -200,6 +201,39 @@ def download_resumable(
 ) -> int:
     destination.parent.mkdir(parents=True, exist_ok=True)
     partial = destination.with_suffix(destination.suffix + ".part")
+    if partial.exists() and partial.stat().st_size > source.size:
+        partial.unlink()
+    curl = shutil.which("curl.exe") or shutil.which("curl")
+    if curl:
+        if not partial.exists() or partial.stat().st_size < source.size:
+            command = [
+                curl,
+                "--fail",
+                "--location",
+                "--silent",
+                "--show-error",
+                "--retry",
+                str(retries),
+                "--retry-all-errors",
+                "--connect-timeout",
+                "30",
+                "--speed-limit",
+                "1024",
+                "--speed-time",
+                "60",
+                "--continue-at",
+                "-",
+                "--output",
+                str(partial),
+                source.media_url(bucket),
+            ]
+            try:
+                subprocess.run(command, check=True)
+            except subprocess.CalledProcessError as error:
+                raise RuntimeError(f"curl download failed: {source.name}") from error
+        verify_download(partial, source)
+        os.replace(partial, destination)
+        return source.size
     for attempt in range(retries + 1):
         offset = partial.stat().st_size if partial.exists() else 0
         if offset > source.size:
@@ -217,18 +251,7 @@ def download_resumable(
                     shutil.copyfileobj(response, handle, length=1024 * 1024)
                     handle.flush()
                     os.fsync(handle.fileno())
-            if partial.stat().st_size != source.size:
-                raise OSError(f"downloaded {partial.stat().st_size} bytes; expected {source.size}")
-            if source.md5_base64:
-                expected_md5 = base64.b64decode(source.md5_base64).hex()
-                import hashlib
-
-                digest = hashlib.md5(usedforsecurity=False)
-                with partial.open("rb") as handle:
-                    for chunk in iter(lambda: handle.read(1024 * 1024), b""):
-                        digest.update(chunk)
-                if digest.hexdigest() != expected_md5:
-                    raise OSError("downloaded object MD5 does not match GCS metadata")
+            verify_download(partial, source)
             os.replace(partial, destination)
             return source.size
         except (OSError, urllib.error.URLError) as error:
@@ -236,6 +259,19 @@ def download_resumable(
                 raise RuntimeError(f"download failed: {source.name}") from error
             time.sleep(2**attempt)
     raise AssertionError("unreachable")
+
+
+def verify_download(path: Path, source: RemoteObject) -> None:
+    if path.stat().st_size != source.size:
+        raise OSError(f"downloaded {path.stat().st_size} bytes; expected {source.size}")
+    if source.md5_base64:
+        expected_md5 = base64.b64decode(source.md5_base64).hex()
+        digest = hashlib.md5(usedforsecurity=False)
+        with path.open("rb") as handle:
+            for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+                digest.update(chunk)
+        if digest.hexdigest() != expected_md5:
+            raise OSError("downloaded object MD5 does not match GCS metadata")
 
 
 def probe_video(path: Path) -> tuple[float, int | None, float | None]:

@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import base64
+import hashlib
 import shutil
 from pathlib import Path
 
@@ -11,12 +13,14 @@ from foodmini.utils.hashing import hamming_distance, phash_image
 from scripts.build_nutrition5k_multiview import (
     DiskSafetyError,
     QualityThresholds,
+    RemoteObject,
     evenly_spaced_dishes,
     frame_fractions,
     image_quality,
     labels_match_source,
     require_download_capacity,
     select_evenly,
+    verify_download,
 )
 
 
@@ -116,3 +120,19 @@ def test_disk_guard_fails_before_download_when_reserve_cannot_fit(tmp_path: Path
     free = shutil.disk_usage(tmp_path).free
     with pytest.raises(DiskSafetyError):
         require_download_capacity(tmp_path, free, minimum_free_bytes=1)
+
+
+def test_download_verification_checks_size_and_official_md5(tmp_path: Path) -> None:
+    payload = b"verified source bytes"
+    path = tmp_path / "source.h264"
+    path.write_bytes(payload)
+    source = RemoteObject(
+        name="source.h264",
+        size=len(payload),
+        generation="1",
+        md5_base64=base64.b64encode(hashlib.md5(payload, usedforsecurity=False).digest()).decode(),
+    )
+    verify_download(path, source)
+    bad = RemoteObject(source.name, source.size + 1, source.generation, source.md5_base64)
+    with pytest.raises(OSError, match="expected"):
+        verify_download(path, bad)
