@@ -1,0 +1,65 @@
+{
+  "status": "PASS_SAFE_FOR_FULL_RUN",
+  "pilot_dishes": 25,
+  "selection": "deterministic evenly spaced dish IDs from the 1600-dish frozen training split",
+  "maximum_views_per_dish": 3,
+  "source_revision": "c1f80d7227568cd2e3e8dd6ea214f6b08d5cccf1",
+  "thresholds": {
+    "minimum_dimension": 224,
+    "minimum_luma_stddev": 8.0,
+    "near_black_mean_luma": 5.0,
+    "near_white_mean_luma": 250.0,
+    "minimum_laplacian_variance": 18.0,
+    "dhash_hamming_distance": 5,
+    "phash_hamming_distance": 5
+  },
+  "measured": {
+    "source_bytes_downloaded": 489669526,
+    "largest_source_object_bytes": 43068616,
+    "peak_temporary_bytes": 43252490,
+    "candidate_frames": 69,
+    "accepted_frames": 69,
+    "rejected_frames": 0,
+    "rejection_rate": 0.0,
+    "source_missing_dishes": 1,
+    "label_inconsistent_dishes": 0,
+    "average_accepted_views_per_dish": 2.76,
+    "median_accepted_views_per_dish": 3,
+    "view_count_distribution": {"0": 1, "2": 3, "3": 21},
+    "average_selected_image_bytes": 177885.75362318842,
+    "selected_image_bytes": 12274117,
+    "average_final_bytes_per_processed_dish": 490964.68,
+    "wall_seconds": 388.4111325000704,
+    "average_wall_seconds_per_dish": 15.536445300002816,
+    "d_volume_free_gib_before": 12.344,
+    "d_volume_free_gib_after": 12.325,
+    "c_volume_free_gib": 14.813
+  },
+  "projected_for_1600_dishes": {
+    "source_network_bytes": 31338849664,
+    "selected_image_bytes": 785543488,
+    "accepted_food_views": 4416,
+    "source_missing_dishes": 64,
+    "wall_seconds": 24858.312480004504,
+    "wall_hours": 6.905086800001251
+  },
+  "disk_safety": {
+    "processing_volume": "D:",
+    "emergency_free_reserve_gib": 6.0,
+    "git_and_manifest_reserve_gib": 0.5,
+    "measured_peak_temporary_gib": 0.04028108902275562,
+    "maximum_safe_final_data_footprint_gib": 5.803718910977244,
+    "projected_final_selected_images_gib": 0.7315943837165833,
+    "projected_margin_beyond_required_reserves_gib": 5.072124527260661,
+    "passed": true
+  },
+  "integrity": {
+    "atomic_per_dish_state": true,
+    "atomic_selected_image_writes": true,
+    "source_md5_verified": true,
+    "source_removed_after_each_object": true,
+    "full_archive_downloaded": false,
+    "gpu_used": false,
+    "labels_generated": false
+  }
+}
