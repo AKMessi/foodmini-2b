@@ -4,6 +4,7 @@ from foodmini.training.v02_records import (
     V02TaskType,
     V02TrainingRecord,
     assistant_loss_mask,
+    effective_loss_weights,
     serialize_target,
     weighted_task_order,
 )
@@ -82,6 +83,30 @@ def test_assistant_loss_mask_masks_prompt_only() -> None:
     assert assistant_loss_mask(5, 3) == [-100, -100, -100, 1, 1]
     with pytest.raises(ValueError):
         assistant_loss_mask(5, 5)
+
+
+def test_effective_loss_weights_balance_views_per_dish() -> None:
+    first = record(
+        V02TaskType.RECOGNITION_AND_MASS,
+        {"is_food": True, "foods": [{"name": "rice", "mass_g": 10}]},
+        {"is_food": "x", "foods[0].name": "x", "foods[0].mass_g": "x"},
+        "first",
+    )
+    second = V02TrainingRecord(**{**first.__dict__, "example_id": "second"})
+    negative = record(
+        V02TaskType.NON_FOOD,
+        {"is_food": False, "foods": []},
+        {"is_food": "x", "foods": "x"},
+        "negative",
+    )
+    weights = effective_loss_weights(
+        [first, second, negative],
+        {V02TaskType.RECOGNITION_AND_MASS: 1.0, V02TaskType.NON_FOOD: 4.0},
+        dish_balanced=True,
+        normalize_mean=False,
+    )
+    assert weights[first.example_id] + weights[second.example_id] == 1.0
+    assert weights[negative.example_id] == 4.0
 
 
 def test_multiview_plan_is_deterministic_and_grouped() -> None:

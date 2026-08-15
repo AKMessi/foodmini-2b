@@ -18,6 +18,7 @@ from foodmini.training.v02_config import ADAPTER_SHA256, load_v02_config
 from foodmini.training.v02_records import (
     V02TaskType,
     assistant_loss_mask,
+    effective_loss_weights,
     read_v02_training_records,
     serialize_target,
     weighted_task_order,
@@ -64,6 +65,26 @@ def load_weighted_records(config: dict[str, Any]) -> list[Any]:
     return records
 
 
+def load_loss_weights(
+    config: dict[str, Any], records: list[Any]
+) -> tuple[dict[str, float], dict[str, Any]]:
+    data_config = yaml.safe_load(
+        Path(config["data"]["sampling_config"]).read_text(encoding="utf-8")
+    )
+    sampling = data_config["sampling"]
+    task_weights = {
+        V02TaskType.RECOGNITION_AND_MASS: float(sampling["measured_mass_weight"]),
+        V02TaskType.RECOGNITION_ONLY: float(sampling["recognition_weight"]),
+        V02TaskType.NON_FOOD: float(sampling["non_food_weight"]),
+    }
+    weights = effective_loss_weights(
+        records,
+        task_weights,
+        dish_balanced=bool(sampling.get("dish_balanced", False)),
+    )
+    return weights, sampling
+
+
 def cpu_dry_run(config: dict[str, Any]) -> dict[str, Any]:
     records = load_weighted_records(config)
     if not records:
@@ -71,6 +92,7 @@ def cpu_dry_run(config: dict[str, Any]) -> dict[str, Any]:
     sample = records[: min(12, len(records))]
     serialized = [serialize_target(item) for item in sample]
     masks = [assistant_loss_mask(len(text) + 5, 5) for text in serialized]
+    loss_weights, sampling = load_loss_weights(config, records)
     baseline = CandidateMetrics("baseline", 0.60, 0.65, 0.72, 0.99, 0.99, 40, 60, 1.0, 0.5)
     candidate = CandidateMetrics(
         "fixture-checkpoint", 0.61, 0.66, 0.72, 0.99, 0.99, 39, 58, 1.0, 0.6
@@ -85,6 +107,13 @@ def cpu_dry_run(config: dict[str, Any]) -> dict[str, Any]:
         "serialized_targets": len(serialized),
         "loss_masks_valid": all(mask.count(1) > 0 and mask[:5] == [-100] * 5 for mask in masks),
         "checkpoint_ranking_winner": ranked[0].checkpoint,
+        "dish_balanced": bool(sampling.get("dish_balanced", False)),
+        "loss_weight_total_by_task": {
+            task.value: sum(
+                loss_weights[item.example_id] for item in records if item.task_type == task
+            )
+            for task in V02TaskType
+        },
     }
 
 
@@ -112,6 +141,7 @@ def execute(config: dict[str, Any], adapter_dir: Path, output_dir: Path) -> None
     if not torch.cuda.is_available():
         raise RuntimeError("CUDA is required only for --execute")
     records = load_weighted_records(config)
+    loss_weights, _ = load_loss_weights(config, records)
     processor = AutoProcessor.from_pretrained(
         config["model"]["id"], revision=config["model"]["revision"]
     )
@@ -136,7 +166,7 @@ def execute(config: dict[str, Any], adapter_dir: Path, output_dir: Path) -> None
                 parameter.requires_grad = True
     model.gradient_checkpointing_enable()
 
-    def prepare(record: Any) -> dict[str, Any]:
+    def prepare(record: Any, sample_weight: float) -> dict[str, Any]:
         system = TASK_PROMPTS[record.task_type]
         prompt_messages = [
             {"role": "system", "content": [{"type": "text", "text": system}]},
@@ -171,11 +201,27 @@ def execute(config: dict[str, Any], adapter_dir: Path, output_dir: Path) -> None
         output = {key: value.squeeze(0) for key, value in full.items()}
         output["labels"] = output["input_ids"].clone()
         output["labels"][:start] = -100
+        output["sample_weight"] = torch.tensor(sample_weight, dtype=torch.float32)
         return output
 
-    prepared = [prepare(record) for record in records]
+    prepared = [prepare(record, loss_weights[record.example_id]) for record in records]
     training = config["training"]
-    trainer = Trainer(
+
+    class LossWeightedTrainer(Trainer):
+        def compute_loss(
+            self,
+            model: Any,
+            inputs: dict[str, Any],
+            return_outputs: bool = False,
+            num_items_in_batch: Any = None,
+        ) -> Any:
+            del num_items_in_batch
+            sample_weight = inputs.pop("sample_weight")
+            outputs = model(**inputs)
+            loss = outputs["loss"] * sample_weight.float().mean()
+            return (loss, outputs) if return_outputs else loss
+
+    trainer = LossWeightedTrainer(
         model=model,
         args=TrainingArguments(
             output_dir=str(output_dir / "checkpoints"),

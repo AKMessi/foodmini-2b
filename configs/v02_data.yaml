@@ -6,14 +6,20 @@ production_test_benchmark: data/manifests/v02_production_test.jsonl
 sampling:
   measured_mass_weight: 1.0
   recognition_weight: 1.0
-  non_food_weight: 1.0
+  non_food_weight: 4.0
+  dish_balanced: true
+  maximum_views_per_dish: 3
+  loss_weight_normalization: mean_1
   mixed_plate_boost: 1.25
   Indian_food_boost: 1.0
   small_component_boost: 1.2
   rationale: >-
-    Task families begin neutral; mixed plates and measured small components receive modest boosts
-    because omission is the measured weakness. Indian recognition remains neutral until a legally
-    approved Indian source exists. All weights are command/config overrides, not final claims.
+    Measured views receive inverse-view loss weight, so every Nutrition5k dish contributes one
+    semantic unit regardless of whether two or three cameras exist. Each hard negative receives four
+    raw units: 108 x 4 versus approximately 1600 measured dish units keeps non-food near 20 percent
+    of semantic loss before mean-one normalization. Mixed plates and measured small components retain
+    modest declared boosts for a future sampler; Indian recognition remains neutral until a legally
+    approved Indian source exists. All values remain config overrides.
 leakage:
   exact_sha256: true
   dhash_threshold: 5

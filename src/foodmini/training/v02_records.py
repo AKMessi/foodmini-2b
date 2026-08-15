@@ -165,6 +165,32 @@ def weighted_task_order(
     )
 
 
+def effective_loss_weights(
+    records: list[V02TrainingRecord],
+    task_weights: dict[V02TaskType, float],
+    *,
+    dish_balanced: bool,
+    normalize_mean: bool = True,
+) -> dict[str, float]:
+    """Return task-aware weights with one total semantic unit per measured dish."""
+    if any(value <= 0 for value in task_weights.values()):
+        raise ValueError("task weights must be positive")
+    group_counts: dict[str, int] = {}
+    for record in records:
+        if record.task_type != V02TaskType.NON_FOOD:
+            group_counts[record.group_id] = group_counts.get(record.group_id, 0) + 1
+    weights: dict[str, float] = {}
+    for record in records:
+        weight = task_weights.get(record.task_type, 1.0)
+        if dish_balanced and record.task_type != V02TaskType.NON_FOOD:
+            weight /= group_counts[record.group_id]
+        weights[record.example_id] = weight
+    if normalize_mean and weights:
+        scale = len(weights) / sum(weights.values())
+        weights = {key: value * scale for key, value in weights.items()}
+    return weights
+
+
 def assistant_loss_mask(token_count: int, assistant_start: int) -> list[int]:
     if not 0 <= assistant_start < token_count:
         raise ValueError("assistant boundary must identify at least one target token")
