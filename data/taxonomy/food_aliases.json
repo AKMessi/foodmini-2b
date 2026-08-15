@@ -1,0 +1,23 @@
+{
+  "version": "2026-08-15",
+  "aliases": {
+    "basmati rice": ["grain.rice.basmati"],
+    "boiled white rice": ["grain.rice.white"],
+    "chai": ["beverage.chai"],
+    "chapati": ["bread.chapati"],
+    "chicken": ["protein.chicken"],
+    "chutney": ["sauce.chutney"],
+    "coffee": ["beverage.coffee"],
+    "cooked white rice": ["grain.rice.white"],
+    "dal": ["curry.dal"],
+    "naan": ["bread.naan"],
+    "paneer": ["dairy.paneer"],
+    "potato": ["vegetable.potato"],
+    "rice": ["grain.rice.white"],
+    "roti": ["bread.chapati"],
+    "steamed white rice": ["grain.rice.white"],
+    "white rice": ["grain.rice.white"],
+    "chips": ["vegetable.potato", "bread.chapati"]
+  },
+  "notes": "Mappings are explicit and conservative. Ambiguous aliases are never auto-resolved."
+}

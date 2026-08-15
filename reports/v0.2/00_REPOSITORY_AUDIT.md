@@ -1,6 +1,6 @@
 # FoodMini v0.2 Repository Audit
 
-Audit date: 2026-08-15 IST  
+Audit date: 2026-08-15 IST
 Branch point: `main` at `6eb9f41d5bfb838dc4addcab1bd707a907a5e063`
 
 ## Facts and measured repository state

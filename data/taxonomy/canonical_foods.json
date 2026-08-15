@@ -1,0 +1,16 @@
+{
+  "version": "2026-08-15",
+  "foods": [
+    {"id": "beverage.chai", "name": "chai"},
+    {"id": "beverage.coffee", "name": "coffee"},
+    {"id": "bread.chapati", "name": "chapati"},
+    {"id": "bread.naan", "name": "naan"},
+    {"id": "curry.dal", "name": "dal"},
+    {"id": "dairy.paneer", "name": "paneer"},
+    {"id": "grain.rice.basmati", "name": "basmati rice"},
+    {"id": "grain.rice.white", "name": "white rice"},
+    {"id": "protein.chicken", "name": "chicken"},
+    {"id": "sauce.chutney", "name": "chutney"},
+    {"id": "vegetable.potato", "name": "potato"}
+  ]
+}
