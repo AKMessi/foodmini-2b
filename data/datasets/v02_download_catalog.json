@@ -1,0 +1,11 @@
+{
+  "nutrition5k": {
+    "status": "APPROVED_WITH_ATTRIBUTION",
+    "url": "https://storage.googleapis.com/nutrition5k_dataset/nutrition5k_dataset.tar.gz",
+    "estimated_bytes": 181400000000,
+    "sample_urls": [],
+    "sha256": null,
+    "licence": "CC BY 4.0",
+    "source": "https://github.com/google-research-datasets/Nutrition5k"
+  }
+}

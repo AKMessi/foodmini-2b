@@ -18,6 +18,9 @@ build/
 *.mlmodel*
 artifacts/*
 !artifacts/README.md
+!artifacts/v0.2/
+artifacts/v0.2/*
+!artifacts/v0.2/dataset_audit.json
 data/raw/
 data/derived/
 data/teacher_outputs/
