@@ -4,8 +4,9 @@
 from __future__ import annotations
 
 import argparse
+import importlib
 import json
-import resource
+import os
 import subprocess
 import threading
 import time
@@ -16,6 +17,19 @@ from foodmini.data.manifest import read_manifest
 from foodmini.evaluation.safety import catastrophic_reasons
 from foodmini.training.formatting import PRODUCTION_SYSTEM_PROMPT
 from foodmini.validation import validate_prediction
+
+
+def child_peak_memory_mb() -> float | None:
+    """Return child-process peak RSS where the host exposes it.
+
+    Windows has no ``resource`` module. The validator is still importable and its
+    CPU-only contract tests remain runnable there; GPU execution is Linux-only.
+    """
+    if os.name != "posix":
+        return None
+    resource_module: Any = importlib.import_module("resource")
+    usage = resource_module.getrusage(resource_module.RUSAGE_CHILDREN)
+    return float(usage.ru_maxrss) / 1024
 
 
 def record_image_sha256(record: Any) -> str:
@@ -131,14 +145,14 @@ def main() -> int:
         stop = threading.Event()
         gpu_samples: list[float] = []
         sampler = threading.Thread(target=gpu_memory_sampler, args=(stop, gpu_samples), daemon=True)
-        before_host = resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss
+        before_host = child_peak_memory_mb()
         started = time.perf_counter()
         sampler.start()
         completed = subprocess.run(command, capture_output=True, text=True, check=False)
         stop.set()
         sampler.join()
         latency = time.perf_counter() - started
-        after_host = resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss
+        after_host = child_peak_memory_mb()
         raw = completed.stdout + completed.stderr
         prediction, parse_error = parse_last_object(raw)
         schema_errors = (
@@ -165,7 +179,11 @@ def main() -> int:
                 "catastrophic_reasons": sorted(set(catastrophic)),
                 "latency_seconds": latency,
                 "peak_gpu_memory_mb": max(gpu_samples) if gpu_samples else None,
-                "peak_child_host_memory_mb": max(before_host, after_host) / 1024,
+                "peak_child_host_memory_mb": (
+                    max(before_host, after_host)
+                    if before_host is not None and after_host is not None
+                    else None
+                ),
             }
         )
         args.output.write_text(
@@ -191,12 +209,8 @@ def main() -> int:
         "catastrophic_output_rate": catastrophic_count / len(results),
         "food_non_food_accuracy": correct_food_state / len(results),
         "mean_latency_seconds": sum(item["latency_seconds"] for item in results) / len(results),
-        "peak_gpu_memory_mb": max(
-            item["peak_gpu_memory_mb"] or 0.0 for item in results
-        ),
-        "peak_child_host_memory_mb": max(
-            item["peak_child_host_memory_mb"] for item in results
-        ),
+        "peak_gpu_memory_mb": max(item["peak_gpu_memory_mb"] or 0.0 for item in results),
+        "peak_child_host_memory_mb": max(item["peak_child_host_memory_mb"] for item in results),
     }
     summary_path = args.output.with_suffix(".summary.json")
     summary_path.write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n", encoding="utf-8")
