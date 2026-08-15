@@ -273,9 +273,7 @@ def probe_video(path: Path) -> tuple[float, int | None, float | None]:
     return duration, frame_count, frame_rate
 
 
-def extract_frame_atomic(
-    video_path: Path, destination: Path, timestamp_seconds: float
-) -> tuple[int | None, int]:
+def extract_frame_atomic(video_path: Path, destination: Path, frame_index: int) -> int:
     destination.parent.mkdir(parents=True, exist_ok=True)
     temporary = destination.with_name(f".{destination.stem}.tmp{destination.suffix}")
     command = [
@@ -283,14 +281,20 @@ def extract_frame_atomic(
         "-hide_banner",
         "-loglevel",
         "error",
-        "-ss",
-        f"{timestamp_seconds:.6f}",
         "-i",
         str(video_path),
+        "-vf",
+        f"select=eq(n\\,{frame_index})",
         "-frames:v",
         "1",
         "-q:v",
         "3",
+        "-pix_fmt",
+        "yuvj420p",
+        "-threads",
+        "1",
+        "-update",
+        "1",
         "-y",
         str(temporary),
     ]
@@ -298,7 +302,7 @@ def extract_frame_atomic(
     if not temporary.is_file() or temporary.stat().st_size == 0:
         raise ValueError("ffmpeg produced no frame")
     os.replace(temporary, destination)
-    return None, destination.stat().st_size
+    return destination.stat().st_size
 
 
 def laplacian_variance(image: Image.Image) -> float:
@@ -540,8 +544,11 @@ def process_dish(
                 common["peak_temporary_bytes"], tree_bytes(dish_work)
             )
             duration, frame_count, frame_rate = probe_video(source_path)
-            timestamp = duration * fraction
-            _, output_bytes = extract_frame_atomic(source_path, frame_path, timestamp)
+            if frame_count is None or frame_count <= 0:
+                raise ValueError("ffprobe did not return a positive frame count")
+            frame_index = min(frame_count - 1, max(0, round((frame_count - 1) * fraction)))
+            timestamp = frame_index / frame_rate if frame_rate else duration * fraction
+            output_bytes = extract_frame_atomic(source_path, frame_path, frame_index)
             common["peak_temporary_bytes"] = max(
                 common["peak_temporary_bytes"], tree_bytes(dish_work)
             )
@@ -552,7 +559,7 @@ def process_dish(
                     "frame_count": frame_count,
                     "frame_rate": frame_rate,
                     "timestamp_seconds": round(timestamp, 6),
-                    "frame_index": round(timestamp * frame_rate) if frame_rate else None,
+                    "frame_index": frame_index,
                     "quality": quality,
                 }
             )
