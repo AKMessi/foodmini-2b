@@ -4,13 +4,22 @@
 from __future__ import annotations
 
 import argparse
+import importlib
 import json
+import os
 import re
-import resource
 import subprocess
 import time
 from pathlib import Path
 from typing import Any
+
+
+def child_peak_host_ram_mb() -> float | None:
+    if os.name != "posix":
+        return None
+    resource_module: Any = importlib.import_module("resource")
+    return float(resource_module.getrusage(resource_module.RUSAGE_CHILDREN).ru_maxrss) / 1024
+
 
 PROMPT = """Look carefully at the image.
 Is the primary content edible food or drink?
@@ -136,7 +145,7 @@ def main() -> int:
             "latency_seconds": latency,
             "error": None if completed.returncode == 0 else f"return code {completed.returncode}",
             "correct": decision == expected,
-            "peak_child_host_ram_mb": resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss / 1024,
+            "peak_child_host_ram_mb": child_peak_host_ram_mb(),
         }
         results.append(result)
         write_jsonl(args.output, results)

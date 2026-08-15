@@ -133,7 +133,7 @@ def main() -> int:
         ).to(model.device)
         started = time.perf_counter()
         with torch.inference_mode():
-            generated = model.generate(
+            generated = model.generate(  # type: ignore[misc]
                 **inputs,
                 max_new_tokens=args.max_new_tokens,
                 do_sample=False,
@@ -162,11 +162,7 @@ def main() -> int:
                 "model_or_adapter_size_bytes": (
                     directory_size(args.adapter)
                     if args.adapter is not None
-                    else (
-                        directory_size(args.merged)
-                        if args.merged is not None
-                        else None
-                    )
+                    else (directory_size(args.merged) if args.merged is not None else None)
                 ),
             }
         )

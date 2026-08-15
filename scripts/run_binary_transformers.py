@@ -4,12 +4,22 @@
 from __future__ import annotations
 
 import argparse
+import importlib
 import json
 import os
-import resource
 import time
 from pathlib import Path
 from typing import Any
+
+
+def host_peak_ram_mb() -> float:
+    if os.name == "posix":
+        resource_module: Any = importlib.import_module("resource")
+        return float(resource_module.getrusage(resource_module.RUSAGE_SELF).ru_maxrss) / 1024
+    import psutil
+
+    return float(psutil.Process().memory_info().rss) / 1024**2
+
 
 PROMPT = """Look carefully at the image.
 Is the primary content edible food or drink?
@@ -135,7 +145,7 @@ def main() -> int:
             )
             started = time.perf_counter()
             with torch.inference_mode():
-                generated = model.generate(
+                generated = model.generate(  # type: ignore[misc]
                     **inputs,
                     max_new_tokens=args.max_new_tokens,
                     do_sample=False,
@@ -176,7 +186,7 @@ def main() -> int:
                 "error": error,
                 "correct": decision == expected,
                 "peak_vram_mb": torch.cuda.max_memory_allocated() / 1024**2,
-                "peak_host_ram_mb": resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024,
+                "peak_host_ram_mb": host_peak_ram_mb(),
             }
         )
         write_jsonl(args.output, results)

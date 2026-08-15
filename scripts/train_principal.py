@@ -98,7 +98,7 @@ def main() -> int:
     reserve = float(config["budget"]["finalization_reserve_usd"])
 
     class BudgetStopCallback(TrainerCallback):
-        def on_step_end(self, trainer_args: Any, state: Any, control: Any, **kwargs: Any) -> Any:
+        def on_step_end(self, args: Any, state: Any, control: Any, **kwargs: Any) -> Any:
             snapshot = budget.snapshot()
             append_cost_log(output_dir / "cost_log.jsonl", snapshot)
             if external_stop.exists() or snapshot.remaining_compute_usd <= reserve:

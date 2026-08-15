@@ -4,8 +4,9 @@
 from __future__ import annotations
 
 import argparse
+import importlib
 import json
-import resource
+import os
 import time
 from dataclasses import asdict
 from pathlib import Path
@@ -13,6 +14,16 @@ from typing import Any
 
 from benchmark_mobile_candidate import summarize, write_jsonl
 from validate_mobile_output import load_mobile_schema, validate_mobile_output
+
+
+def host_peak_ram_mb() -> float:
+    if os.name == "posix":
+        resource_module: Any = importlib.import_module("resource")
+        return float(resource_module.getrusage(resource_module.RUSAGE_SELF).ru_maxrss) / 1024
+    import psutil
+
+    return float(psutil.Process().memory_info().rss) / 1024**2
+
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_PROMPT = ROOT / "prompts/foodmini_mobile_v1.txt"
@@ -92,7 +103,7 @@ def main() -> int:
         raw_output = ""
         try:
             with torch.inference_mode():
-                generated = model.generate(
+                generated = model.generate(  # type: ignore[misc]
                     **inputs,
                     max_new_tokens=args.max_tokens,
                     do_sample=False,
@@ -131,7 +142,7 @@ def main() -> int:
                 "image_sha256": source["sha256"],
                 "expected": expected_output(source),
                 "result": result,
-                "peak_host_ram_mb": resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024,
+                "peak_host_ram_mb": host_peak_ram_mb(),
                 "peak_vram_mb": torch.cuda.max_memory_allocated() / 1024**2,
                 "runtime_contract": {
                     "temperature": 0,

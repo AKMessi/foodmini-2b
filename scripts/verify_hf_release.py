@@ -34,7 +34,7 @@ def main() -> int:
 
     api = HfApi()
     info = api.model_info(args.repo_id, files_metadata=True)
-    siblings = {sibling.rfilename: sibling for sibling in info.siblings}
+    siblings = {sibling.rfilename: sibling for sibling in (info.siblings or [])}
     local_paths = {path.name: path for path in args.release_dir.iterdir() if path.is_file()}
     paths: dict[str, Any] = {}
     failures: list[str] = []
