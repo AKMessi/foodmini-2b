@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["format_version", "runtime", "example_count", "structure", "classification", "components", "portion", "failures", "system"],
+  "properties": {
+    "format_version": {"const": "foodmini-evaluation-v0.2-alpha"},
+    "runtime": {"type": "string", "minLength": 1},
+    "example_count": {"type": "integer", "minimum": 0},
+    "structure": {"type": "object"},
+    "classification": {"type": "object"},
+    "components": {"type": "object"},
+    "portion": {"type": "object"},
+    "failures": {"type": "object"},
+    "system": {"type": "object"}
+  }
+}

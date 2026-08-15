@@ -18,3 +18,8 @@ grams. Non-food examples serialize only the compact non-food contract.
 The sealed production manifest is intentionally empty until real, legitimately annotated examples
 are collected. Its target is approximately 1,500–2,000 images across the coverage tags defined by the
 benchmark schema; zero is the measured prepared count today, not an implied benchmark achievement.
+
+The initial checkpoint-selection validation manifest contains 52 real, non-leaking records: 50
+measured Nutrition5k calibration dishes and two screened Commons non-food examples not present in
+training or either legacy regression manifest. This small seed validates the harness and enables an
+initial run, but it does not satisfy the future real-world benchmark coverage target.
