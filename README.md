@@ -90,5 +90,18 @@ multimodal QLoRA has passed.
 - [Smoke dataset audit](reports/SMOKE_DATASET_AUDIT.md)
 - [RunPod execution plan](reports/RUNPOD_EXECUTION_PLAN.md)
 
+## Post-training path to production (plan, not results)
+
+- [Post-training and benchmarking plan](reports/POST_TRAINING_PRODUCTION_PLAN.md) — root-cause audit of
+  v0.1, target definition, cost model, and the phased plan.
+- [Immediate action list](reports/POST_TRAINING_ACTION_LIST.md) — the free, CPU-only first tier.
+- [Literature review](reports/POST_TRAINING_LITERATURE_REVIEW.md) — method-by-method ROI assessment.
+
+The central finding is that v0.1's 89.71% catastrophic-output rate is dominated by a
+training/inference contract mismatch, not by model capacity: the released checkpoint was trained on a
+different JSON object than the one it is scored on. The salvage grammar-constrained run already
+reaches 100% schema validity and 0% catastrophes. Nothing in these documents is a claim of completed
+work.
+
 The permanent operating constraints are in [AGENTS.md](AGENTS.md). Phase 2B stops before any paid GPU
 action for operator review.
