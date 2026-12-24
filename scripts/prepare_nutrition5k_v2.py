@@ -68,6 +68,9 @@ def read_cleaned_dishes(paths: list[Path]) -> dict[str, CleanDish]:
                 quarantined: list[str] = []
                 for index in range(6, len(row), 7):
                     name = row[index + 1].strip()
+                    if not name:
+                        quarantined.append("<empty>")
+                        continue
                     mass = float(row[index + 2])
                     if classify_visibility(name, mass_g=mass) == VisibilityClass.QUARANTINE:
                         quarantined.append(name)
@@ -348,18 +351,27 @@ def main() -> int:
     }
     manifests: dict[str, list[ExampleRecord]] = {}
     visibility_sidecar: dict[str, dict[str, str]] = {}
+    quarantined_invalid: dict[str, list[str]] = {}
     for split_name, (ids, role, src_split) in splits.items():
-        recs = [
-            make_record(dishes[dish_id], image_dir / f"{dish_id}.png", role, src_split)
-            for dish_id in ids
-        ]
-        manifests[split_name] = recs
-        write_manifest(args.output_dir / f"nutrition5k_v2_{split_name}.jsonl", recs)
+        recs: list[ExampleRecord] = []
         for dish_id in ids:
+            rec = make_record(dishes[dish_id], image_dir / f"{dish_id}.png", role, src_split)
+            val_errors = rec.validate()
+            if val_errors:
+                quarantined_invalid[rec.example_id] = val_errors
+                continue
+            recs.append(rec)
             visibility_sidecar[f"n5k-{dish_id}"] = {
                 name: classify_visibility(name, mass_g=mass).value
                 for name, mass in dishes[dish_id].ingredients
             }
+        manifests[split_name] = recs
+        write_manifest(args.output_dir / f"nutrition5k_v2_{split_name}.jsonl", recs)
+
+    if quarantined_invalid:
+        (args.output_dir / "quarantined_invalid_dishes.json").write_text(
+            json.dumps(quarantined_invalid, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+        )
 
     geometry_sidecar = {**vol_train, **vol_test}
     (args.output_dir / "visibility_annotations.json").write_text(
