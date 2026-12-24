@@ -79,6 +79,11 @@ def main() -> int:
         processor = AutoProcessor.from_pretrained(args.sft_adapter.parent / "processor")
     else:
         processor = AutoProcessor.from_pretrained(model_id, revision=revision)
+    max_pixels = int(cfg["grpo"].get("max_pixels", 393216))
+    processor.image_processor.size["longest_edge"] = max_pixels
+    processor.image_processor.size["shortest_edge"] = min(
+        int(processor.image_processor.size.get("shortest_edge", max_pixels)), max_pixels
+    )
     base_model = AutoModelForImageTextToText.from_pretrained(
         model_id,
         revision=revision,
@@ -88,15 +93,28 @@ def main() -> int:
     base_model.gradient_checkpointing_enable()
     if hasattr(base_model, "enable_input_require_grads"):
         base_model.enable_input_require_grads()
-    policy = PeftModel.from_pretrained(base_model, args.sft_adapter, is_trainable=True)
-    policy.train()
 
-    # Keep frozen reference copy of SFT adapter weights for exact KL anchor (LoRA-only, tiny RAM)
+    # Load SFT adapter first to snapshot KL reference weights, then auto-resume if GRPO checkpoints exist.
+    policy = PeftModel.from_pretrained(base_model, args.sft_adapter, is_trainable=True)
     ref_state = {
         k: v.detach().clone().cpu()
         for k, v in policy.named_parameters()
         if v.requires_grad
     }
+
+    start_step = 1
+    existing_ckpts = sorted(
+        (p for p in output_dir.glob("checkpoint-*") if p.is_dir()),
+        key=lambda p: int(p.name.split("-")[-1]) if p.name.split("-")[-1].isdigit() else -1,
+    )
+    if existing_ckpts:
+        latest = existing_ckpts[-1]
+        resume_step = int(latest.name.split("-")[-1])
+        print(f"Auto-resuming GRPO from {latest} (next step={resume_step + 1})", flush=True)
+        policy.load_adapter(str(latest), adapter_name="default", is_trainable=True)
+        start_step = resume_step + 1
+
+    policy.train()
 
     grpo = cfg["grpo"]
     group_size = int(grpo["num_generations"])
@@ -123,8 +141,10 @@ def main() -> int:
     step_metrics: list[dict[str, Any]] = []
     audit_samples: list[dict[str, Any]] = []
 
-    for step in range(1, max_steps + 1):
+    for step in range(start_step, max_steps + 1):
         row = pool[(step - 1) % len(pool)]
+        if not Path(row["image"]).is_file():
+            continue
         ctx_raw = row.get("context")
         ctx = OptionalContext(**ctx_raw) if isinstance(ctx_raw, dict) else None
         prompt_msgs = adapter.v2_messages(
@@ -157,28 +177,54 @@ def main() -> int:
         rewards: list[float] = []
         breakdowns: list[dict[str, Any]] = []
 
+        eos_id = processor.tokenizer.eos_token_id
         with torch.no_grad():
-            for g in range(group_size):
-                gen = policy.generate(
+            batched_ok = False
+            try:
+                gen_batch = policy.generate(
                     **prompt_inputs,
                     max_new_tokens=max_new_tokens,
                     do_sample=True,
                     temperature=temperature,
                     top_p=0.95,
+                    num_return_sequences=group_size,
                     use_cache=True,
-                    pad_token_id=processor.tokenizer.eos_token_id,
+                    pad_token_id=eos_id,
                 )
-                comp_ids = gen[0, prompt_len:]
-                text = processor.decode(comp_ids, skip_special_tokens=True)
-                expected = {
-                    "is_food": row["target"]["is_food"],
-                    "foods": row["target"]["foods"],
-                    "measured_total_mass_g": row.get("measured_total_mass_g")
-                    or sum(f["estimated_mass_g"] for f in row["target"]["foods"]),
-                    "direct_nutrition_estimate": row.get("measured_nutrition"),
-                }
+                raw_seqs = [gen_batch[g, prompt_len:] for g in range(group_size)]
+                batched_ok = True
+            except RuntimeError:
+                torch.cuda.empty_cache()
+                raw_seqs = []
+            if not batched_ok:
+                for _ in range(group_size):
+                    gen = policy.generate(
+                        **prompt_inputs,
+                        max_new_tokens=max_new_tokens,
+                        do_sample=True,
+                        temperature=temperature,
+                        top_p=0.95,
+                        use_cache=True,
+                        pad_token_id=eos_id,
+                    )
+                    raw_seqs.append(gen[0, prompt_len:])
+
+            expected = {
+                "is_food": row["target"]["is_food"],
+                "foods": row["target"]["foods"],
+                "measured_total_mass_g": row.get("measured_total_mass_g")
+                or sum(f["estimated_mass_g"] for f in row["target"]["foods"]),
+                "direct_nutrition_estimate": row.get("measured_nutrition"),
+            }
+            for g, raw_seq in enumerate(raw_seqs):
+                # Trim trailing pad/eos duplicates cleanly
+                if eos_id is not None:
+                    eos_pos = (raw_seq == eos_id).nonzero(as_tuple=False)
+                    if eos_pos.numel() > 0:
+                        raw_seq = raw_seq[: int(eos_pos[0].item()) + 1]
+                text = processor.decode(raw_seq, skip_special_tokens=True)
                 rb = compute_v2_reward(text, expected, linker=linker)
-                completions_ids.append(comp_ids)
+                completions_ids.append(raw_seq)
                 rewards.append(rb.total)
                 breakdowns.append(rb.to_dict())
                 rollout_rec = {
