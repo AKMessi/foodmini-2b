@@ -119,46 +119,40 @@ go break it on your messiest dinner photos and reply with the worst fails — gl
 
 ---
 
-## Option C: Viralmaxxed Humanized LinkedIn Post *(attach `FoodMini-2B-v2-Launch.mp4`)*
+## Option C: Viralmaxxed Humanized LinkedIn Post *(attach `FoodMini-2B-v2-Launch.mp4` — under 3,000 chars, plain text ready to paste!)*
 
-Every "snap a photo to count calories" app has the same two failure modes: it either ships your meal photos to a huge cloud API, or it confidently logs an empty table as a 450 kcal lunch.
+Every "snap a photo to count calories" app either sends your meal photos to a huge cloud API, or confidently logs an empty table as a 450 kcal lunch.
 
-I tried building a small 2B model to run completely offline on a phone.
+I tried building a tiny 2B model to run completely offline on a phone.
 
 My v0.1 prototype was brutally bad — 10.8% valid JSON, 188 kcal average error, and it collapsed onto guessing "109g" literally 108 times in a row.
 
-Instead of scaling up to a bigger model, I spent ~$10 on Google Colab rebuilding the architecture, post-training, database grounding, and quantization from scratch on Qwen3.5-2B.
+Instead of scaling up, I spent ~$10 on Google Colab rebuilding the whole stack from scratch on Qwen3.5-2B. Today I'm open-sourcing FoodMini-2B v2 (1.3 GB 4-bit GGUF, Apache-2.0, paper + DOI).
 
-Today I'm open-sourcing **FoodMini-2B v2** (1.3 GB 4-bit GGUF, Apache-2.0, full technical report + DOI).
+The core fix: stop asking a 2B model to memorize nutrition tables.
+- The 2B VLM only rejects non-food images, lists visible foods, picks a log-spaced size bucket ("61-120g"), and refines integer grams.
+- Deterministic code links each item to 13,545 official public-domain USDA records (exact fdc_id provenance) and adds 90% split conformal mass intervals.
 
-**The architectural fix: stop asking a 2B model to memorize nutrition tables.**
-When you force a 2B VLM to output calories directly, you're just asking it to hallucinate. So I split the contract:
-- The 2B VLM only looks at the photo, rejects non-food images, lists visible foods, picks a log-spaced size bucket ("61–120g"), and refines integer grams.
-- Deterministic code links each item to 13,545 official public-domain USDA FoodData Central records (with exact `fdc_id` provenance) and attaches split conformal 90% mass intervals.
+Favorite debugging bug along the way:
+Half of every plate was still returning 0 kcal (chicken, eggs, strawberries, rice) because naive substring checks tagged "Strawberries, canned" as "raw" ("raw" inside "stRAWberries") and "Rice, uncooked" as "cooked". Fixing 4 bugs like that jumped USDA coverage from 27% to 99.5% and cut error 3x for $0 in compute.
 
-**My favorite real-world debugging bug from the build:**
-Even after wiring up all 13,545 USDA foods, half of every plate was still returning 0 kcal — chicken, eggs, strawberries, rice. Why? Naive substring matching tagged *"Strawberries, canned"* as `"raw"` (`"raw"` is inside `"stRAWberries"`) and *"Rice, uncooked"* as `"cooked"`, triggering ambiguity abstention on everyday staples. Fixing 4 bugs like that jumped USDA link coverage from **27.0% → 99.5%** and cut error 3× for $0 in compute.
+What fixed portion accuracy & quantization:
+- Full BF16 LoRA (no NF4) on language layers + vision projector (visual.merger) + top-4 ViT blocks
+- 2.5x loss weighting on mass buckets and integer grams
+- 400-step GRPO/DAPO RL with a live USDA calorie reward
+- Domain imatrix quantization to fix Qwen3.5 Gated-DeltaNet drift
 
-**What actually fixed portion accuracy & quantization:**
-- Adapted the language layers + multimodal projector (`visual.merger`) + top-4 ViT blocks in full BF16 LoRA (no NF4)
-- Applied 2.5× loss weighting specifically on mass buckets and numeric gram tokens so JSON syntax didn't drown out portion supervision
-- Ran 400 steps of GRPO/DAPO RL where the verifiable reward calls the live USDA database on every rollout
-- Calibrated 4-bit/5-bit GGUFs with a domain `imatrix` to fix Qwen3.5's hybrid Gated-DeltaNet quantization drift
+Results on 768 untouched test images (468 Nutrition5k dishes + 300 real-world hard negatives):
+- 61.9 kcal DB calorie MAE on BF16 / 63.0 on Q5_K_M / 64.2 on 1.3 GB Q4_K_M (beats Nutrition5k CVPR'21 RGB ~70.6 kcal without the VLM predicting a single calorie)
+- 16.5g visible mass MAE (44% lower than per-food median baselines; mode collapse cured)
+- 99.0% balanced acc on 300 hard negatives (0% FPs on menus & receipts)
+- 90.4% empirical 90% conformal coverage
+- 0 crashes across 768 images on llama-server (0.35s mean / 0.68s p95 A100; 99.6% BF16-Q4 parity)
 
-**Results on 768 completely untouched evaluation images (468 official Nutrition5k test dishes + 300 real-world Wikimedia hard non-food negatives):**
-- **61.9 kcal** DB calorie MAE on BF16 / **63.0 kcal** on 1.5 GB Q5_K_M / **64.2 kcal** on 1.3 GB Q4_K_M — below Google's original Nutrition5k CVPR 2021 single-RGB baseline (~70.6 kcal), without the model directly predicting a single calorie
-- **16.5g** visible mass MAE (44% lower error than per-food constant median baselines; 126 unique gram values, mode collapse gone)
-- **99.0% balanced accuracy** across 300 hard non-food traps (0% false positives on restaurant menus, receipts, laptops, and counters)
-- **90.4% (BF16) / 89.7% (Q4)** empirical 90% split conformal coverage from a disjoint 200-dish calibration split
-- **0 crashes across 768 consecutive images** on `llama-server` at **0.35s mean / 0.68s p95** (A100; 0.61s / 1.32s on L4), with **99.6% binary parity** between BF16 and Q4_K_M
+Honest negative result in the paper: passing a scalar LiDAR plate volume in text did basically nothing (34.65g vs 34.67g plate MAE) — real 3D lift needs per-component depth fusion.
 
-**One honest negative result we left right in the paper:**
-I expected adding a scalar RealSense/LiDAR plate-volume cue in the prompt to drop portion error significantly. It barely moved the needle (34.65g vs 34.67g plate MAE). A single plate-level number can't tell the vision encoder which pile is chicken versus flat spinach — real 3D gains need per-component depth fusion.
+100% commercial-clean data, ~$10 total compute, not a medical device. Next up: Indian & global food benchmarks.
 
-100% commercial-clean data (Qwen3.5-2B Apache-2.0, Nutrition5k CC BY 4.0, USDA Public Domain, Wikimedia CC/PD), ~$10 total compute, and obviously not a medical device. Currently benchmarked on Nutrition5k cafeteria plates — building a commercial-clean global & Indian multi-dish benchmark is next.
-
-Paper on alphaXiv (DOI `10.83249/pydw-1j71`): https://www.alphaxiv.org/abs/2612.foodmini
-Open GGUF Weights (Q4_K_M, Q5_K_M, Q8_0, BF16 + mmproj): https://huggingface.co/AKMESSI/FoodMini-2B-v2-GGUF
-Code & Reproducible Colab Notebooks: https://github.com/AKMessi/foodmini-2b
-
-If you test it on messy real-world phone photos, let me know where it breaks.
+Paper (alphaXiv, DOI 10.83249/pydw-1j71): https://www.alphaxiv.org/abs/2612.foodmini
+Weights (GGUF): https://huggingface.co/AKMESSI/FoodMini-2B-v2-GGUF
+Code & Colab notebooks: https://github.com/AKMessi/foodmini-2b
