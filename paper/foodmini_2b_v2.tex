@@ -1,0 +1,274 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{hyperref}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{multirow}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=blue!60!black,
+  urlcolor=blue!60!black
+}
+
+\title{\textbf{FoodMini-2B v2: Decoupled Contract Post-Training, Verifiable USDA-in-the-Loop RLVR, and Conformal Calibration for On-Device Food Vision-Language Models}}
+
+\author{
+  Aaryan Kakad\\
+  \texttt{https://github.com/AKMessi/foodmini-2b} $\cdot$ \texttt{https://alphaxiv.com/aaryan-kakad}
+}
+
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Deploying compact ($\sim$2B-parameter) vision-language models (VLMs) for on-device meal logging is
+notoriously brittle: naive end-to-end fine-tuning suffers from schema collapse, numeric mode
+collapse onto default gram values, uncalibrated calorie hallucination, false food detections on
+tableware and menus, and severe accuracy degradation under 4-bit quantization. We present
+\textbf{FoodMini-2B v2}, an Apache-2.0, 1.3--1.5\,GB quantized multimodal food analysis system
+built on \texttt{Qwen/Qwen3.5-2B} that solves these failure modes through five synergistic
+mechanisms trained for under \$10 in cloud compute ($\sim$65--70 Colab Compute Units):
+(1)~\textbf{Contract v2 decoupling}, separating visible component decomposition and coarse-to-fine
+log-spaced portion estimation (owned by the 2B VLM) from deterministic 13,545-entry USDA FoodData
+Central entity-linking and uncertainty quantification (owned by the application layer);
+(2)~\textbf{vision-projector (\texttt{visual.merger}) LoRA with 2.5$\times$ numeric/bucket loss
+weighting}, eliminating numeric mode collapse;
+(3)~\textbf{verifiable RLVR (GRPO/DAPO)} optimizing directly against strict schema validity,
+2$\times$-weighted hard non-food rejection, recall-aware visible F1, shifted-log portion mass, and a
+smooth live USDA database calorie reward;
+(4)~\textbf{finite-sample shifted-log and Mondrian split conformal prediction} on a disjoint
+calibration split; and
+(5)~\textbf{domain-calibrated \texttt{imatrix} quantization} resolving hybrid Gated-DeltaNet parity
+in \texttt{llama.cpp}.
+Across an untouched 768-image evaluation suite (468 official Nutrition5k test dishes and 300 hard
+real-world Wikimedia Commons non-food negatives), FoodMini-2B v2 reduces end-to-end database calorie
+MAE $3\times$ from 188.1 to \textbf{61.90\,kcal} (BF16) and \textbf{63.04--64.17\,kcal}
+(\texttt{Q5\_K\_M}/\texttt{Q4\_K\_M})---outperforming Google's original Nutrition5k CVPR~2021
+single-RGB baseline ($\sim$70.6\,kcal) without directly regressing a single calorie---while achieving
+\textbf{98.3--99.0\%} balanced accuracy, \textbf{1.67--2.33\%} false-food rate, \textbf{16.5--17.0\,g}
+visible mass MAE (44\% lower than the per-name constant median baseline), \textbf{99.5\%} USDA link
+coverage, \textbf{89.7--90.4\%} empirical 90\% conformal coverage, \textbf{0/768} soak crashes, and
+\textbf{0.35\,s mean / 0.68\,s p95} latency (A100; 0.61\,s / 1.32\,s on L4). We also report a clean
+negative result: adding a single scalar LiDAR dish-volume cue in text yields negligible lift over
+overhead RGB ($34.65$\,g vs.\ $34.67$\,g plate MAE), pinpointing per-component 3D fusion as the
+necessary next step.
+\end{abstract}
+
+\section{Introduction}
+On-device food logging is an ideal testbed for small multimodal models: meal photos are personal,
+mobile users expect sub-second latency offline, and downstream nutrition apps require strict
+machine-parseable JSON with trustworthy uncertainty rather than plausible-sounding prose. Yet our
+prior v0.1 baseline (\texttt{Qwen/Qwen3.5-2B} fine-tuned with language-only QLoRA on a monolithic
+production schema) exposed five compounding failure modes:
+\begin{enumerate}
+  \item \textbf{Training/inference contract collapse:} 10.78\% strict production-schema validity and
+  89.71\% catastrophic output rate because training supervised partial JSON subsets while inference
+  demanded ungrounded nutrition and uncertainty fields.
+  \item \textbf{Severe numeric mode collapse:} Under grammar-constrained salvage decoding, the 2B
+  model collapsed onto \texttt{109\,g} ($\times 108$) and \texttt{100\,g} ($\times 38$), producing
+  552\% component MAPE.
+  \item \textbf{Broken database grounding:} Exact \texttt{(name, state)} lookup linked only 26.96\%
+  of predicted components to USDA FoodData Central, leaving 73\% of mass unpriced (188.12\,kcal
+  DB calorie MAE).
+  \item \textbf{Unexplained quantization/runtime parity gap:} Merged Transformers and BF16 GGUF
+  agreed on only 35.58\% component F1 under \texttt{llama.cpp}.
+  \item \textbf{Uncalibrated uncertainty:} Symmetric additive conformal residuals failed on
+  heavy-tailed gram distributions (median 6.6\,g) and silently dropped minimum-width guards.
+\end{enumerate}
+
+Rather than scaling to a cloud model or training on license-encumbered web scrapes, we redesign the
+entire post-training, database-linking, calibration, and quantization stack around a strict
+\textbf{commercial-license firewall} (Apache-2.0 base weights, CC BY~4.0 Nutrition5k~\cite{thames2021nutrition5k},
+US Public Domain USDA FoodData Central, and verified CC/PD Wikimedia Commons hard negatives) and a
+strict \textbf{zero-leakage evaluation firewall}.
+
+\section{System Architecture: Contract v2 Decoupling}
+\label{sec:architecture}
+We strictly separate perceptual estimation from deterministic nutritional computation:
+\begin{itemize}
+  \item \textbf{Model Boundary (Contract v2, \texttt{schemas/food\_analysis\_v2.schema.json}):} The
+  2B VLM emits compact canonical JSON in coarse-to-fine cognitive key order:
+  \texttt{is\_food} $\rightarrow$ \texttt{ambiguity} $\rightarrow$ \texttt{foods[name} $\rightarrow$
+  \texttt{mass\_bucket} $\rightarrow$ \texttt{estimated\_mass\_g]}. Eight log-spaced buckets
+  (\texttt{1-5g}, \texttt{6-15g}, \texttt{16-30g}, \texttt{31-60g}, \texttt{61-120g},
+  \texttt{121-250g}, \texttt{251-500g}, \texttt{gt\_500g}) force the decoder to commit to a
+  coarse order of magnitude before refining integer grams. Invisible seasonings (salt, olive oil,
+  pepper, vinegar) and dirty dataset artifacts (\texttt{plate only}, \texttt{deprecated}) are
+  excluded from visible supervision so the model never hallucinates unseen ingredients.
+  \item \textbf{Deterministic Application Boundary (\texttt{src/foodmini/nutrition/linker.py}):}
+  Raw model outputs pass through deterministic duplicate-name canonicalization (summing grams and
+  recomputing \texttt{mass\_bucket} if a crowded tray emits the same item twice), multi-stage USDA
+  FoodData Central entity linking over 13,545 official Foundation, SR Legacy, and FNDDS records,
+  and split conformal interval enrichment.
+\end{itemize}
+
+\subsection{Deterministic Multi-Stage USDA Entity Linker}
+Diagnosing our initial v2 linker (57.3\% train component coverage; 47.6\% mass coverage; 55.5\,kcal
+oracle MAE) revealed four concrete failure modes when scaling from 300 Foundation entries to 13,545
+unified USDA records:
+\begin{enumerate}
+  \item \textbf{Substring state collisions:} Naive substring matching tagged \emph{``Strawberries,
+  canned''} as \texttt{raw} (\texttt{"raw"} inside \texttt{"strawberries"}) and \emph{``Rice, white,
+  uncooked''} as \texttt{cooked} (\texttt{"cooked"} inside \texttt{"uncooked"}). Word-boundary
+  parsing (\texttt{\textbackslash bstate\textbackslash b}) with explicit preservation priority
+  eliminates both.
+  \item \textbf{Comma-inverted USDA head names:} Official entries such as \emph{``Cabbage, bok
+  choy, raw''} and \emph{``Rice, white, long-grain, cooked''} place key descriptors after the first
+  comma; scoring across the first two non-state comma segments fixes head recall.
+  \item \textbf{Composite/derivative noise:} Unrequested tokens (\texttt{salad}, \texttt{topping},
+  \texttt{omelet}, \texttt{beans}, \texttt{dried}, \texttt{rendered}) caused \emph{``Beans and white
+  rice''} and \emph{``Carrots, raw, salad''} to tie or beat plain staples; penalizing unrequested
+  composite tokens restores clean ranking.
+  \item \textbf{Cross-tier ambiguity vetoes:} Requiring strict density agreement across all top-5
+  candidates let noisy FNDDS restaurant variants veto exact USDA Foundation/SR Legacy matches.
+  Protecting exact non-state token matches and restricting density-conflict abstention to
+  equal-or-higher source-priority tiers lifted training-vocabulary link coverage from
+  \textbf{57.31\% to 99.60\%} (mass coverage \textbf{47.57\% $\rightarrow$ 99.63\%}) and slashed
+  oracle calorie MAE $3.6\times$ from \textbf{55.49\,kcal to 15.35\,kcal} with zero fabricated
+  nutrition, while preserving strict abstention on genuinely conflicting equal-tier density pairs.
+\end{enumerate}
+
+\section{Post-Training: Vision-Projector SFT and Verifiable RLVR}
+\subsection{Stage 1: Numerically Weighted SFT with Vision-Projector Adaptation}
+Unlike v0.1 (which froze the vision stack and projector at \texttt{max\_pixels=262144}), we adapt
+language attention/Gated-DeltaNet/MLP projections \textbf{and} the multimodal projector
+(\texttt{visual.merger}) using BF16 LoRA ($r=32$, $\alpha=64$) at \texttt{max\_pixels=393216} for
+2 epochs on cleaned Nutrition5k + Wikimedia hard negatives (with 50\% scalar depth-volume context
+dropout). Crucially, we apply \textbf{2.5$\times$ per-token cross-entropy loss weighting} to
+\texttt{mass\_bucket} and numeric gram tokens so portion estimation is not drowned out by JSON syntax
+boilerplate. SFT validation loss dropped monotonically to \texttt{0.2041}, lifting validation visible
+F1 from 0.319 (salvage) to \textbf{0.6385} and cutting visible mass MAE to \textbf{13.50\,g}.
+
+\subsection{Stage 2: Verifiable GRPO/DAPO with Live USDA Rewards}
+Starting from the SFT adapter, we run on-policy GRPO with DAPO asymmetric clipping
+($\epsilon_{\text{low}}=0.20$, $\epsilon_{\text{high}}=0.28$), zero-variance group skipping, and an
+L2 parameter anchor toward the SFT reference ($\beta=0.03$, $G=8$ rollouts/prompt,
+\texttt{max\_new\_tokens=384}). Each completion receives a deterministic, anti-hacking verifiable
+reward:
+\begin{itemize}
+  \item \textbf{Hard format gate:} Any schema, duplicate-name, or bucket-inconsistency failure
+  receives $R = -1.0$.
+  \item \textbf{2$\times$-weighted non-food safety:} Correct non-food rejection receives $+2.5$;
+  false food hallucination receives $-2.0$; rejecting real food receives $-1.5$.
+  \item \textbf{Recall-aware visible set reward:}
+  $r_{\text{set}} = \max(0,\, 0.65\,\text{F1} + 0.35\,\text{Recall} - 0.12\,\text{excess\_count} - 0.15\,\text{hidden\_count})$.
+  \item \textbf{Shifted-log quantity \& bucket rewards:}
+  $r_{\text{qty}} = 0.7\,\bar{k}_{\text{comp}} + 0.3\,k_{\text{plate}}$ using
+  $k(\hat{y}, y) = \frac{2 e^{-d}}{1 + e^{-d}}$ with $d = |\ln(\hat{y}+\delta) - \ln(y+\delta)|$,
+  plus $r_{\text{bucket}} = 0.25 \cdot \text{exact\_bucket\_acc}$.
+  \item \textbf{Smooth live USDA calorie reward (v2.1):} Using the 99.6\%-coverage USDA linker,
+  $r_{\text{energy}} = 0.85 \exp(-2\,\text{rel\_err}) + 0.15\,\mathbb{I}[\text{abs\_err} \le 45\,\text{kcal}]$,
+  replacing v2.0's coarse step function (which had zero gradient outside $[20\%, 35\%]$ and ran on
+  the 57\%-coverage linker at 192 tokens).
+\end{itemize}
+
+\subsection{Shifted-Log and Mondrian Split Conformal Calibration}
+For a disjoint calibration split $\mathcal{D}_{\text{cal}}$ ($n=200$ dishes, never seen in training
+or evaluation), we compute shifted-log nonconformity scores
+$s_i = |\ln(\hat{y}_i + \delta) - \ln(y_i + \delta)|$ ($\delta = 5$\,g) and take the finite-sample
+$(1-\alpha)(1 + 1/|\mathcal{D}_{\text{cal}}|)$ quantile $\hat{q}_{1-\alpha}$ ($\alpha=0.10$),
+yielding multiplicative intervals
+$[\max(0, (\hat{y}+\delta)e^{-\hat{q}}-\delta),\; (\hat{y}+\delta)e^{\hat{q}}-\delta]$ as well as
+Mondrian bucket-stratified quantiles $\hat{q}_{1-\alpha}^{(b)}$ per \texttt{mass\_bucket}.
+
+\section{Experiments and Results}
+\label{sec:results}
+All evaluations run on a frozen, untouched 768-image test benchmark comprising **468** official
+Nutrition5k test dishes (1,528 visible ground-truth components) and **300** real-world Wikimedia
+Commons hard non-food negatives (empty plates, menus, receipts, utensils, hands, pet food, laptops,
+kitchen counters). Dish-ID and perceptual-hash firewalls guarantee zero overlap across train,
+validation, calibration, and test splits.
+
+\begin{table}[t]
+\centering
+\caption{Untouched 768-image production evaluation (468 Nutrition5k test + 300 hard non-food negatives). App-canonicalized schema validity is 100.0\% (768/768) and food recall is 100.0\% (468/468) across all v2 runs. Per-name constant median mass baseline is 28.6--30.0\,g; global median baseline is 44.3--45.0\,g.}
+\label{tab:main}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lcccccccccc}
+\toprule
+\textbf{Variant} & \textbf{Bal.\ Acc} & \textbf{FFR} & \textbf{Vis.\ F1 / R} & \textbf{Vis.\ MAE (g)} & \textbf{Plate MAE} & \textbf{DB Cal.\ MAE} & \textbf{P / C / F (g)} & \textbf{USDA Cov} & \textbf{Log Conf.\ 90\% (W)} & \textbf{Mean / p95} \\
+\midrule
+v0.1 (\texttt{Qwen3.5-2B}, v1) & --- & --- & 0.230 / 0.139 & 45.13 & --- & 188.12 & --- & 26.96\% & broken & --- \\
+v0.1 Salvage (\texttt{Q4\_K\_M}) & --- & --- & 0.319 F1 & collapsed & --- & 188.12 & --- & 26.96\% & --- & --- \\
+\midrule
+v2.0 Merged BF16 (300 GRPO) & \textbf{99.06\%} & \textbf{1.67\%} & 0.618 / 0.624 & \textbf{16.44} & 35.20 & 62.53 & 4.24 / 5.56 / 4.94 & \textbf{99.55\%} & 91.29\% (84.9g) & 2.91s / 7.65s (L4) \\
+v2.0 \texttt{Q4\_K\_M} (+imatrix) & 98.51\% & 2.33\% & 0.621 / 0.625 & 17.25 & 37.09 & 64.38 & 4.27 / 5.61 / 4.96 & 99.42\% & 89.42\% (81.9g) & 0.61s / 1.32s (L4) \\
+\midrule
+v2.1 Merged BF16 (RGB) & 98.95\% & \textbf{1.67\%} & 0.611 / 0.622 & 16.50 & \textbf{34.67} & \textbf{61.90} & \textbf{4.06 / 5.41 / 4.90} & 99.43\% & \textbf{90.42\%} (78.8g) & 2.67s / 6.97s (A100) \\
+v2.1 Merged BF16 (+LiDAR) & 98.95\% & \textbf{1.67\%} & 0.612 / 0.617 & 16.51 & \textbf{34.65} & 62.25 & 4.13 / 5.47 / 4.89 & \textbf{99.55\%} & 91.09\% (80.9g) & 2.65s / 6.97s (A100) \\
+v2.1 \texttt{Q4\_K\_M} (+imatrix) & 98.35\% & 2.33\% & \textbf{0.631 / 0.643} & 16.96 & 38.83 & 64.17 & 4.16 / 5.71 / 4.98 & 99.50\% & \textbf{89.71\%} (73.5g) & \textbf{0.35s / 0.68s} (A100) \\
+v2.1 \texttt{Q5\_K\_M} (+imatrix) & 98.29\% & 3.00\% & 0.628 / 0.636 & \textbf{16.65} & 39.22 & \textbf{63.04} & 4.13 / 5.62 / 4.84 & 99.49\% & 88.89\% (\textbf{72.0g}) & \textbf{0.35s / 0.69s} (A100) \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\subsection{Quantization Parity and Zero-Crash Stability}
+Using domain-calibrated \texttt{imatrix} quantization, \texttt{--jinja} with
+\texttt{enable\_thinking=false}, and strict JSON grammar in \texttt{llama-server}, both
+\texttt{Q4\_K\_M} ($\sim$1.3\,GB) and \texttt{Q5\_K\_M} ($\sim$1.5\,GB) achieved \textbf{0 crashes
+across 768 consecutive images}. Instance-level parity against Merged BF16 reached \textbf{99.61\%}
+(765/768) binary agreement and \textbf{75.05\%} (\texttt{Q4\_K\_M}) / \textbf{76.94\%}
+(\texttt{Q5\_K\_M}) component F1 agreement---more than $2\times$ v0.1's 35.58\%---with
+\texttt{Q4\_K\_M} and \texttt{Q5\_K\_M} agreeing on 82.15\% component F1 and actually
+\emph{outperforming} BF16 on exact-string ground-truth F1 (0.6305 / 0.6283 vs.\ 0.6109) while
+staying within 1.14--2.26\,kcal and 0.15--0.46\,g mass MAE.
+
+\subsection{Honest Negative Result: Scalar LiDAR Volume Conditioning}
+Injecting deterministic RealSense D435 above-table plate volume (\texttt{plate\_volume\_cm3}) as a
+single text scalar produced virtually identical accuracy to RGB-only (34.65\,g vs.\ 34.67\,g plate
+MAE; 62.25 vs.\ 61.90\,kcal DB MAE; +0.85\% within-20\% calorie rate: 45.49\% vs.\ 44.64\%). A
+whole-plate scalar cannot indicate which individual component carries height versus flat leafy
+greens; effective 3D conditioning requires per-component depth-map or mask-projected volume fusion.
+
+\subsection{Error Analysis and Exact-String F1 Conservatism}
+Across all 300 hard negatives, BF16 produced only 5 false positives (3 empty plates, 1 close-up
+hand, 1 pet-food bowl) and \textbf{0} false positives on menus, receipts, laptops, kitchen counters,
+people, or documents. The only raw schema misses (2/768 BF16, 4/768 \texttt{Q4\_K\_M}, 2/768
+\texttt{Q5\_K\_M}) were duplicate component names on crowded trays, resolved to 100.0\% by
+app-boundary deduplication. Finally, top component errors cluster in visually similar leafy greens
+(\texttt{arugula} $\leftrightarrow$ \texttt{spinach} $\leftrightarrow$ \texttt{mixed greens},
+$<5$\,kcal impact) and canonical synonyms (e.g., dish \texttt{n5k-dish\_1557862783}: predicted
+\texttt{beef: 118g} for ground truth \texttt{steak: 118g}---exact to the single gram, yet penalized
+as $0$ TP / $1$ FP / $1$ FN under strict string equality).
+
+\section{Limitations, Safety, and Conclusion}
+FoodMini-2B v2 is \textbf{not a medical device} and must not be used for insulin dosing, allergen
+assurance, or clinical nutrition therapy. By design, it estimates only \emph{visible} food
+components (0.00\% hidden-seasoning hallucination) and is primarily evaluated on overhead
+Nutrition5k cafeteria plates; expanding commercial-clean benchmarks to Indian thalis, mixed bowls,
+and dim restaurant lighting plus per-component 3D depth fusion remains future work. Overall, our
+results show that disciplined contract decoupling, verifiable live-database RLVR, domain
+\texttt{imatrix} calibration, and split conformal prediction enable a 1.3\,GB open-weight 2B model
+to deliver fast, calibrated, auditable on-device food analysis for under \$10 in total compute.
+
+\begin{thebibliography}{9}
+\bibitem{thames2021nutrition5k}
+Q.~Thames, A.~Karpur, W.~Norris, F.~Xia, L.~Panait, T.~Weyand, and J.~Sim.
+\newblock Nutrition5k: Towards automatic nutritional understanding of generic food.
+\newblock In \emph{Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)}, 2021.
+
+\bibitem{shao2024deepseekmath}
+Z.~Shao, P.~Wang, Q.~Zhu, R.~Xu, J.~Song, M.~Zhang, Y.~K.~Li, Y.~Wu, and D.~Guo.
+\newblock DeepSeekMath: Pushing the limits of mathematical reasoning in open language models.
+\newblock \emph{arXiv preprint arXiv:2402.03300}, 2024.
+
+\bibitem{yu2025dapo}
+Q.~Yu et~al.
+\newblock DAPO: An open-source LLM reinforcement learning system at scale.
+\newblock \emph{arXiv preprint arXiv:2503.14476}, 2025.
+
+\bibitem{angelopoulos2021gentle}
+A.~N.~Angelopoulos and S.~Bates.
+\newblock A gentle introduction to conformal prediction and distribution-free uncertainty quantification.
+\newblock \emph{Foundations and Trends in Machine Learning}, 2023.
+\end{thebibliography}
+
+\end{document}

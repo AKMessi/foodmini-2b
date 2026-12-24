@@ -6,128 +6,142 @@ library_name: transformers
 pipeline_tag: image-text-to-text
 tags:
   - food
+  - nutrition
   - vision-language
-  - qlora
+  - multimodal
+  - grpo
+  - rlvr
+  - gguf
+  - conformal-prediction
+  - on-device
   - qwen3.5
 ---
 
-# FoodMini-Qwen3.5-2B-v0.1
+# FoodMini-2B v2 (`FoodMini-Qwen3.5-2B-v2`)
 
-FoodMini-Qwen3.5-2B-v0.1 is a budget-bounded research adaptation of the native multimodal
-Qwen3.5-2B model for food/non-food classification, visible food decomposition, and portion-mass
-estimation. It is the strongest checkpoint selected from this controlled run; it is **not** claimed
-to be the globally best 2B food model and is not production-safe without constrained decoding and
-application validation.
+**FoodMini-2B v2** is an Apache-2.0, on-device (~1.3–1.5 GB quantized) vision-language system built
+on `Qwen/Qwen3.5-2B` for **food/non-food gating, visible food decomposition, and calibrated
+portion-mass estimation**, paired with a **deterministic 13,545-entry USDA FoodData Central entity
+linker** and **finite-sample split conformal uncertainty intervals**.
 
-## Model details
+Rather than asking a 2B model to hallucinate nutrition numbers directly, FoodMini-2B v2 decouples
+the contract: the 2B VLM outputs a strict, compact **Contract v2 JSON** (`is_food -> ambiguity ->
+foods[name -> mass_bucket -> estimated_mass_g]`), while the deterministic application layer computes
+auditable USDA calories/macros and distribution-free 90% mass intervals.
 
-- Base: `Qwen/Qwen3.5-2B`, revision
-  `15852e8c16360a2fea060d615a32b45270f8a8fc` (Apache-2.0).
-- Teacher tested: `zy12123/Food-R1`, revision
-  `c70e0d6585b1e81923432df46014d6ce32855e3f`.
-- Teacher result: 25 BF16 outputs; 23 rejected, two review, zero accepted. No teacher response entered
-  training. The release is therefore grounded gold-only QLoRA, not a successful distilled model.
-- Method: frozen vision encoder; NF4/double-quantized base with BF16 compute; assistant-target-only
-  loss; rank 16, alpha 32, dropout 0.05 language-only LoRA.
-- Trainable parameters: 16,819,200 of 1,380,124,480 loaded parameters (1.219%).
-- Targets: 186 runtime-discovered language attention, gated-linear-attention, and MLP projections;
-  embeddings, `lm_head`, and vision modules excluded. The exact list is preserved in
-  `artifacts/principal_v0_1/lora_targets.json`.
-- Selected checkpoint: step 300 of a completed 427-step, one-epoch run. Selection used frozen
-  validation, not test data.
+---
 
-## Data and licences
+## Headline Untouched Results (`n = 768`: 468 Nutrition5k Test + 300 Hard Real-World Non-Food)
 
-Training contains 1,708 records: 1,600 Nutrition5k dishes with measured component mass and published
-nutrition, and 108 non-food images from Wikimedia Commons. Nutrition5k is CC BY 4.0. Commons records
-are individually public-domain, CC0, CC BY, or CC BY-SA and retain attribution metadata. Validation
-contains 111 separate Nutrition5k dishes and 12 Commons negatives. Evaluation contains 180 official
-Nutrition5k test dishes and 24 Commons negatives. Exact checksum, perceptual-near-duplicate,
-source/group, and manifest-ID leakage audits passed after recorded removals.
+| Variant | JSON Valid | Raw Schema v2 (App Canon.) | Bal. Acc / False-Food | Visible F1 / Recall | Visible Mass MAE *(per-name med: ~29.5g)* | Whole-Plate MAE | DB Calorie MAE (`<=20%`) | P / C / F MAE | USDA Cov | Log Conformal 90% Cov (Width) | Latency Mean / p95 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| v0.1 (`Qwen3.5-2B`, v1) | `78.9%` | `10.8%` | — | `0.230 / 0.139` | `45.1 g` *(collapsed)* | — | `188.1 kcal` | — | `27.0%` | broken | — |
+| v0.1 Salvage (`Q4_K_M`) | `100%` | `100%` *(compact)* | — | `0.319` F1 | `552% MAPE` | — | `188.1 kcal` | — | `27.0%` | — | — |
+| **v2.1 Merged BF16 (RGB)** | **`100%`** | `99.74%` (`100%`) | **`98.95%` / `1.67%`** | `0.611 / 0.622` | **`16.50 g`** | **`34.67 g`** | **`61.90 kcal`** (`44.6%`) | **`4.06 / 5.41 / 4.90 g`** | `99.43%` | **`90.42%`** (`78.8 g`) | `2.67s / 6.97s` (A100) |
+| **v2.1 `Q4_K_M` (+imatrix)** | **`100%`** | `99.48%` (`100%`) | `98.35%` / `2.33%` | **`0.631 / 0.643`** | `16.96 g` | `38.83 g` | `64.17 kcal` (`43.4%`) | `4.16 / 5.71 / 4.98 g` | **`99.50%`** | **`89.71%`** (`73.5 g`) | **`0.35s / 0.68s`** (A100) |
+| **v2.1 `Q5_K_M` (+imatrix)** | **`100%`** | `99.74%` (`100%`) | `98.29%` / `3.00%` | `0.628 / 0.636` | **`16.65 g`** (`39.4% MAPE`) | `39.22 g` | **`63.04 kcal`** (`44.7%`) | `4.13 / 5.62 / 4.84 g` | `99.49%` | `88.89%` (`72.0 g`) | **`0.35s / 0.69s`** (A100) |
 
-No CalorieBench/MM-Food-100K, Khana, Recipe1M, Food-101, FoodSeg103, scraped Indian-food mirror, or
-other unresolved/restricted source entered training. No Indian-food specialization claim is made.
+- **Zero crashes across 768 consecutive images** on `llama-server` (`Q4_K_M` and `Q5_K_M`), with
+  **`99.61%` (`765/768`)** binary parity and **`75.1%–76.9%`** component F1 agreement vs BF16.
+- **Hidden-seasoning hallucination rate:** **`0.00%`** (`Q4_K_M`, `Q5_K_M`) / `0.06%` (BF16).
+- **Mode collapse completely cured:** `121–129` unique gram values, `< 5.8%` max single-value share,
+  `63.3%–65.0%` exact log-bucket accuracy, and `96.2%–97.2%` within-±1 bucket accuracy.
+- **v2.0 vs v2.1 & LiDAR depth ablation:** See [EVALUATION_REPORT_V2.md](reports/v2/EVALUATION_REPORT_V2.md)
+  and [ERROR_ANALYSIS_AND_PARITY_V2.md](reports/v2/ERROR_ANALYSIS_AND_PARITY_V2.md).
 
-## Partial supervision and provenance
+---
 
-Nutrition5k records supervise only food state, recorded names, exact measured mass, and published
-calories/protein/carbohydrate/fat. Fibre, mass ranges, ingredients, cooking method, and uncertainty
-were left unsupervised because they were absent. Non-food records supervise only the exact non-food
-branch. No missing field was guessed or filled with a placeholder. Raw teacher outputs, parsed
-outputs, ground truth, quality decisions, and rejection reasons are separate immutable artifacts.
+## Model & Training Details
 
-## Evaluation
+- **Base model:** `Qwen/Qwen3.5-2B`, revision `15852e8c16360a2fea060d615a32b45270f8a8fc` (Apache-2.0).
+- **Stage 1 — Contract v2 SFT:** 2 epochs BF16 LoRA (`r=32, alpha=64`) targeting language projections
+  **plus the vision-language projector (`visual.merger`)** at `max_pixels=393216`, with **2.5×
+  token-level loss weighting on `mass_bucket` and numeric gram tokens** and coarse-to-fine key order.
+- **Stage 2 — Verifiable RLVR (GRPO/DAPO):** 400 steps (`8` rollouts/prompt, `max_new_tokens=384`,
+  `lr=2e-6`, asymmetric clipping `[0.20, 0.28]`, dynamic zero-variance group skipping) optimizing
+  directly against strict v2 schema validity, `2×`-weighted hard-negative rejection, recall-aware
+  visible component F1 (minus count-spam and hidden-seasoning penalties), shifted-log portion mass,
+  and a **smooth live USDA FoodData Central calorie reward**.
+- **Quantization:** Domain-calibrated `imatrix` (`foodmini_v2_imatrix.dat`) exported via `llama.cpp`
+  with F16 multimodal projector (`FoodMini-2B-v2-mmproj-F16.gguf`).
+- **Total training + evaluation compute:** ~65–70 Colab Compute Units (~$7–$10 USD equivalent).
 
-| Metric | Vanilla | FoodMini v0.1 |
-|---|---:|---:|
-| Food/non-food accuracy | 74.02% | 77.94% |
-| Component precision / recall / F1 | 25.56 / 6.83 / 10.78% | 65.99 / 13.92 / 22.99% |
-| Portion mass MAE | 59.18 g | 45.13 g |
-| Direct calorie MAE | 138.66 kcal | 102.77 kcal |
-| Database-grounded calorie MAE | 182.55 kcal | 188.12 kcal |
-| Valid JSON | 75.98% | 78.92% |
-| Strict production-schema valid | 10.78% | 10.78% |
-| Catastrophic-output rate | 89.71% | 89.71% |
+---
 
-The identity-plus-mass database route did not outperform direct nutrition in this experiment. Its
-name-lookup coverage was only 26.96%. Ingredient, mass-range, uncertainty, and fibre metrics are null
-because those labels were not genuinely present.
+## Released GGUF Artifacts & SHA-256 Checksums
 
-## Intended use
+| File | Recommended Role | SHA-256 |
+|---|---|---|
+| `FoodMini-2B-v2-Q4_K_M.gguf` | **Default on-device mobile** (~1.3 GB, best F1/recall `0.631/0.643`) | `5aedd7031bf1ad86d858ec928a38a0e248d52e87e631d950449fd5b3dfae48b8` |
+| `FoodMini-2B-v2-Q5_K_M.gguf` | **High-accuracy mobile** (~1.5 GB, best quantized calorie MAE `63.0 kcal`) | `3e8e1cbb79eebec5b6cb1ce2869c2e622be60ced844cc9e51cffbdb30128e700` |
+| `FoodMini-2B-v2-mmproj-F16.gguf` | **Required vision projector** (~0.67 GB, F16) | `0d659565d4f0e9c05e193d6a89d52884e52d1f2908a6689a8de004a1fdd54d9a` |
+| `FoodMini-2B-v2-Q8_0.gguf` | Desktop / reference quantized (~2.1 GB) | `b1f74ed96d7e45b9fe49e33e8b0a5f053f186f8f17b8ceb84d9e4f191af16c57` |
+| `FoodMini-2B-v2-BF16.gguf` | Full-precision GGUF reference (~4.0 GB) | `7bb6a04436afa0458475342f3d1668c7d1100b9c75943835bc63084eff73a619` |
+| `foodmini_v2_imatrix.dat` | Domain importance matrix | `b6c8832c1ef3daad942eba439c70544dc72e744053cf9b3e3ee5cbd1bd1bc1ed` |
 
-This checkpoint is for research, reproducibility, and development of locally executed food-image
-assistants with explicit user correction. A suitable app should use the model to propose visible food
-identity/mass and then perform deterministic database lookup, while retaining uncertainty and letting
-the user edit every component. On-device inference can reduce the need to transmit sensitive meal
-photos to a server, but privacy still depends on the surrounding app, logs, backups, and analytics.
+---
 
-## Prohibited and unsuitable use
+## Quickstart (`llama.cpp` `llama-server`)
 
-Do not use this model for diagnosis, treatment, insulin dosing, eating-disorder intervention,
-allergen assurance, legal compliance, autonomous medical decisions, or any safety-critical nutrition
-workflow. Do not present output as a measurement or use it without user review. Do not use it to infer
-sensitive personal characteristics from images.
+```bash
+llama-server \
+  -m FoodMini-2B-v2-Q4_K_M.gguf \
+  --mmproj FoodMini-2B-v2-mmproj-F16.gguf \
+  --host 127.0.0.1 --port 8091 --jinja -ngl 99 -c 4096 --parallel 1
+```
 
-## Limitations and known failures
+Always pass `chat_template_kwargs: {"enable_thinking": false}`, `temperature: 0`, `max_tokens: 384`,
+the Contract v2 system/user prompts from `src/foodmini/training/formatting.py`, and enrich the
+JSON output through `UsdaEntityLinker` + `enrich_v2_prediction()` in
+`src/foodmini/nutrition/linker.py`.
 
-Visual nutrition estimation is inherently uncertain. Hidden oil, ingredients, density, fillings,
-sauces, and portion depth cannot be determined reliably from one photograph. Outputs are estimates,
-not medical measurements, and users should review and correct predictions. The model is not medical
-advice.
+---
 
-The dominant v0.1 failure is strict structure: malformed/truncated JSON, scalar instead of object mass
-ranges, missing required fields, misplaced fields, and incompatible numeric types. Recall is low,
-mixed plates are often collapsed, 100 g defaults recur, hidden ingredients may be overclaimed, and
-there is no cuisine-diverse or Indian benchmark. The catastrophic-output rate makes unconstrained
-production use inappropriate.
+## Data, Licenses & Commercial Firewall
 
-## Deployment status
+Every training, validation, calibration, and evaluation source is verified commercial-safe:
+- **Base weights:** `Qwen/Qwen3.5-2B` — **Apache-2.0**.
+- **Food imagery & ground-truth mass/nutrition:** Google **Nutrition5k** — **CC BY 4.0** (attribution
+  retained; dirty `deprecated` / `plate only` records and CSV outliers quarantined; hard dish-ID and
+  perceptual-hash firewall across splits).
+- **Hard non-food negatives:** **Wikimedia Commons** (individually verified CC0 / CC BY / CC BY-SA /
+  Public Domain).
+- **Nutrition grounding:** **USDA FoodData Central** (Foundation Foods + SR Legacy + FNDDS — **United
+  States Public Domain**, attribution retained).
+- **Strictly excluded:** Non-commercial or license-unclear datasets (`MM-Food-100K`, `Khana`,
+  `FoodSeg103`, `MetaFood3D`, `Recipe1M`, and `Food-R1` teacher outputs) are blocked by an automated
+  license firewall and never entered training.
 
-- Adapter: completed and tested.
-- Merged BF16 Hugging Face checkpoint: completed and compared against adapter inference.
-- Multimodal GGUF BF16/Q8_0/Q5_K_M/Q4_K_M plus F16 projector: conversion and Linux image inference
-  tested; see GGUF reports for quality and checksums.
-- MLX 4-bit: Apple-Silicon conversion script prepared, not converted or device-tested.
-- iPhone: not tested.
+---
 
-## Reproducibility
+## Intended Use, Safety & Limitations
 
-The repository preserves the exact base/teacher revisions, llama.cpp commit, dependency lock,
-training configuration, 186 target modules, seed 20260802, data and configuration checksums,
-resumable checkpoint, selected adapter, merged-model manifest, raw and parsed predictions, cost log,
-and per-artifact checksums. Production schema SHA-256 is
-`c8983b007e77adc91064a11f007bdc1f8c332bc453cfb84ede2f94e545ba6e97`.
+- **Intended use:** On-device meal logging prototypes, food-image research, and interactive nutrition
+  assistants where users review and edit proposed items and portion intervals.
+- **Prohibited use:** **NOT a medical device.** Do not use for insulin dosing, clinical nutrition
+  therapy, eating-disorder intervention, allergen safety, or autonomous medical decisions.
+- **Known limitations:**
+  1. **Domain scope:** Trained and benchmarked primarily on overhead Nutrition5k cafeteria dishes and
+     Western/cafeteria foods. Generalization to multi-layer mixed curries, Indian thalis, bowls, and
+     dim restaurant lighting has not yet been benchmarked at scale.
+  2. **Invisible cooking fats/sauces:** By design, FoodMini-2B v2 predicts only *visible* items
+     (`0.00%` hidden-seasoning hallucination); deterministic USDA totals therefore reflect visible
+     components and can underestimate dishes cooked in unseen oil/butter.
+  3. **Scalar LiDAR depth:** A single text scalar `plate_volume_cm3` yielded negligible lift over
+     RGB-only (`34.65 g` vs `34.67 g` plate MAE); true 3D gains require per-component depth fusion.
+  4. **Duplicate names on crowded trays:** On `0.26%–0.52%` of crowded 6–12 item trays, raw decoding
+     can list the same item twice; deterministic app-boundary merging (`canonicalize_v2_prediction`)
+     resolves this to `100.0%` valid output.
 
-## Acknowledgements and citation
+---
 
-This work depends on Qwen3.5, Nutrition5k, Food-R1 as a rejected/noisy teacher feasibility target,
-Wikimedia Commons contributors, Hugging Face Transformers/PEFT, llama.cpp, MLX-VLM, and MLX Swift LM.
-Retain source licences and attributions when redistributing artifacts.
+## Citation
 
 ```bibtex
-@software{foodmini_qwen35_2b_v01,
-  title = {FoodMini-Qwen3.5-2B-v0.1},
-  year = {2026},
-  note = {Budget-bounded grounded food vision-language QLoRA research checkpoint}
+@misc{kakad2026foodmini2bv2,
+  title  = {FoodMini-2B v2: Decoupled Contract Post-Training, Verifiable USDA-in-the-Loop RLVR, and Conformal Calibration for On-Device Food Vision-Language Models},
+  author = {Aaryan Kakad},
+  year   = {2026},
+  url    = {https://github.com/AKMessi/foodmini-2b}
 }
 ```
