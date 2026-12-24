@@ -40,22 +40,29 @@ DATASET_SPECS = {
 }
 
 
+import re
+
+
 def preparation_state(description: str) -> str:
     lowered = description.lower()
+    if re.search(r"\b(uncooked|unprepared)\b", lowered):
+        return "raw"
+    # Match whole words only (prevents "raw" matching inside "strawberries") and
+    # check explicit preservation/cooking states before "raw".
     for state in (
-        "raw",
-        "cooked",
+        "canned",
+        "frozen",
+        "dried",
+        "fried",
+        "baked",
         "roasted",
         "grilled",
-        "fried",
         "boiled",
-        "baked",
         "steamed",
-        "canned",
-        "dried",
-        "frozen",
+        "cooked",
+        "raw",
     ):
-        if state in lowered:
+        if re.search(rf"\b{state}\b", lowered):
             return state
     return "as_published"
 

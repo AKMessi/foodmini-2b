@@ -20,7 +20,10 @@ def resolve_base_source() -> tuple[str | Path, str | None, bool]:
         root / "hub" / "models--Qwen--Qwen3.5-2B" / "snapshots" / STUDENT_REVISION,
         root / "models--Qwen--Qwen3.5-2B" / "snapshots" / STUDENT_REVISION,
     ):
-        if (candidate / "config.json").is_file():
+        if (candidate / "config.json").is_file() and (
+            (candidate / "preprocessor_config.json").is_file()
+            or (candidate / "processor_config.json").is_file()
+        ):
             return candidate, None, True
     return STUDENT_ID, STUDENT_REVISION, False
 
@@ -54,9 +57,14 @@ def main() -> int:
     merged = PeftModel.from_pretrained(base, adapter_path, is_trainable=False).merge_and_unload()
     output_path.mkdir(parents=True, exist_ok=True)
     merged.save_pretrained(output_path, safe_serialization=True, max_shard_size="4GB")
-    processor = AutoProcessor.from_pretrained(
-        source, revision=revision, local_files_only=local_only
-    )
+    if (adapter_path / "preprocessor_config.json").is_file() or (
+        adapter_path / "processor_config.json"
+    ).is_file():
+        processor = AutoProcessor.from_pretrained(adapter_path)
+    else:
+        processor = AutoProcessor.from_pretrained(
+            source, revision=revision, local_files_only=local_only
+        )
     processor.save_pretrained(output_path)
     files = []
     for path in sorted(output_path.rglob("*")):

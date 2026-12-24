@@ -29,7 +29,10 @@ def resolve_model_source(merged: Path | None) -> tuple[str | Path, str | None, b
         root / "hub" / "models--Qwen--Qwen3.5-2B" / "snapshots" / STUDENT_REVISION,
         root / "models--Qwen--Qwen3.5-2B" / "snapshots" / STUDENT_REVISION,
     ):
-        if (candidate / "config.json").is_file():
+        if (candidate / "config.json").is_file() and (
+            (candidate / "preprocessor_config.json").is_file()
+            or (candidate / "processor_config.json").is_file()
+        ):
             return candidate, None, True
     return STUDENT_ID, STUDENT_REVISION, False
 
@@ -105,9 +108,15 @@ def main() -> int:
     if args.adapter is not None and args.merged is not None:
         raise ValueError("--adapter and --merged are mutually exclusive")
     model_source, model_revision, local_only = resolve_model_source(args.merged)
-    processor = AutoProcessor.from_pretrained(
-        model_source, revision=model_revision, local_files_only=local_only
-    )
+    if args.adapter is not None and (
+        (args.adapter / "preprocessor_config.json").is_file()
+        or (args.adapter / "processor_config.json").is_file()
+    ):
+        processor = AutoProcessor.from_pretrained(args.adapter)
+    else:
+        processor = AutoProcessor.from_pretrained(
+            model_source, revision=model_revision, local_files_only=local_only
+        )
     size = processor.image_processor.size
     size["longest_edge"] = args.max_pixels
     size["shortest_edge"] = min(int(size.get("shortest_edge", args.max_pixels)), args.max_pixels)
