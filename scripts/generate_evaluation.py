@@ -171,28 +171,35 @@ def main() -> int:
         if output.contains(record.example_id):
             continue
         image_ref = record.local_image_path or record.image_path_or_url
+        if not Path(image_ref).is_file():
+            print(f"WARNING: skipping missing image {image_ref} ({record.example_id})", flush=True)
+            continue
         messages = (
             adapter.v2_messages(image=image_ref, mode=format_mode)
             if args.contract == "v2"
             else adapter.production_messages(image=image_ref)
         )
         try:
-            inputs = processor.apply_chat_template(
-                messages,
-                tokenize=True,
-                add_generation_prompt=True,
-                enable_thinking=False,
-                return_dict=True,
-                return_tensors="pt",
-            ).to(model.device)
-        except TypeError:
-            inputs = processor.apply_chat_template(
-                messages,
-                tokenize=True,
-                add_generation_prompt=True,
-                return_dict=True,
-                return_tensors="pt",
-            ).to(model.device)
+            try:
+                inputs = processor.apply_chat_template(
+                    messages,
+                    tokenize=True,
+                    add_generation_prompt=True,
+                    enable_thinking=False,
+                    return_dict=True,
+                    return_tensors="pt",
+                ).to(model.device)
+            except TypeError:
+                inputs = processor.apply_chat_template(
+                    messages,
+                    tokenize=True,
+                    add_generation_prompt=True,
+                    return_dict=True,
+                    return_tensors="pt",
+                ).to(model.device)
+        except Exception as img_err:
+            print(f"WARNING: skipping unreadable image {image_ref} ({img_err})", flush=True)
+            continue
         started = time.perf_counter()
         with torch.inference_mode():
             gen_kwargs: dict[str, Any] = {
