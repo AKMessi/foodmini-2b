@@ -82,7 +82,7 @@ Two honest findings I'm putting front-and-center in the paper:
 
 ### Tweet 5 (Links)
 Everything is reproducible, SHA-256 locked, and Apache-2.0:
-- Hugging Face GGUFs (`Q4_K_M`, `Q5_K_M`, `Q8_0`, `BF16`, `mmproj-F16`, `imatrix`): `<PASTE_HF_LINK>`
+- Hugging Face GGUFs (`Q4_K_M`, `Q5_K_M`, `Q8_0`, `BF16`, `mmproj-F16`, `imatrix`): `https://huggingface.co/AKMESSI/FoodMini-2B-v2-GGUF`
 - Code, eval manifests & Colab notebooks: `https://github.com/AKMessi/foodmini-2b`
 - Paper on alphaXiv: `<PASTE_ALPHAXIV_LINK>`
 
