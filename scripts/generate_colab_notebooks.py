@@ -49,7 +49,7 @@ REPO_BRANCH = "v2/production-pipeline"
 
 SETUP_REPO_CELL = """\
 from google.colab import drive
-import os, subprocess
+import base64, getpass, os, subprocess
 from pathlib import Path
 
 drive.mount('/content/drive')
@@ -58,15 +58,45 @@ DRIVE_ROOT.mkdir(parents=True, exist_ok=True)
 
 REPO_DIR = Path('/content/foodmini-2b')
 BRANCH = 'v2/production-pipeline'
+REPO_URL = 'https://github.com/AKMessi/foodmini-2b.git'
+
+def _get_github_token() -> str:
+    try:
+        from google.colab import userdata
+        tok = userdata.get('GITHUB_TOKEN')
+        if tok:
+            return tok.strip()
+    except Exception:
+        pass
+    if os.environ.get('GITHUB_TOKEN'):
+        return os.environ['GITHUB_TOKEN'].strip()
+    return getpass.getpass('Private GitHub repo detected — paste GitHub PAT (or add GITHUB_TOKEN in Colab Secrets): ').strip()
+
+def _git(args: list[str], *, token: str = '') -> subprocess.CompletedProcess:
+    cmd = ['git']
+    if token:
+        auth = base64.b64encode(f'x-access-token:{token}'.encode()).decode()
+        cmd += ['-c', f'http.extraheader=AUTHORIZATION: basic {auth}']
+    cmd += args
+    env = {**os.environ, 'GIT_TERMINAL_PROMPT': '0'}
+    return subprocess.run(cmd, env=env, text=True, capture_output=True)
+
 if not REPO_DIR.exists():
-    subprocess.run(
-        ['git', 'clone', '--branch', BRANCH, 'https://github.com/AKMessi/foodmini-2b.git', str(REPO_DIR)],
-        check=True,
-    )
+    res = _git(['clone', '--branch', BRANCH, REPO_URL, str(REPO_DIR)])
+    if res.returncode != 0:
+        tok = _get_github_token()
+        res = _git(['clone', '--branch', BRANCH, REPO_URL, str(REPO_DIR)], token=tok)
+    if res.returncode != 0:
+        raise RuntimeError(f'git clone failed:\\n{res.stderr}')
 else:
-    subprocess.run(['git', '-C', str(REPO_DIR), 'fetch', 'origin', BRANCH], check=False)
-    subprocess.run(['git', '-C', str(REPO_DIR), 'checkout', BRANCH], check=False)
-    subprocess.run(['git', '-C', str(REPO_DIR), 'pull', '--ff-only', 'origin', BRANCH], check=False)
+    res = _git(['-C', str(REPO_DIR), 'fetch', 'origin', BRANCH])
+    if res.returncode != 0:
+        tok = _get_github_token()
+        res = _git(['-C', str(REPO_DIR), 'fetch', 'origin', BRANCH], token=tok)
+    if res.returncode != 0:
+        raise RuntimeError(f'git fetch failed:\\n{res.stderr}')
+    subprocess.run(['git', '-C', str(REPO_DIR), 'checkout', BRANCH], check=True)
+    subprocess.run(['git', '-C', str(REPO_DIR), 'reset', '--hard', f'origin/{BRANCH}'], check=True)
 
 os.chdir(REPO_DIR)
 os.environ['PYTHONPATH'] = f"{REPO_DIR / 'src'}:{REPO_DIR}"
