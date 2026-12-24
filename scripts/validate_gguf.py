@@ -4,13 +4,16 @@
 from __future__ import annotations
 
 import argparse
+import importlib
 import json
-import resource
+import os
 import subprocess
 import threading
 import time
 from pathlib import Path
 from typing import Any
+
+resource: Any = importlib.import_module("resource") if os.name == "posix" else None
 
 from foodmini.data.manifest import read_manifest
 from foodmini.evaluation.safety import catastrophic_reasons

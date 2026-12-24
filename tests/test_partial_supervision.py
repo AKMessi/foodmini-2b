@@ -46,6 +46,7 @@ def test_all_smoke_supervision_records_validate_and_match_builder() -> None:
         SupervisionTaskType.FOOD_RECOGNITION: 9,
         SupervisionTaskType.NON_FOOD: 8,
         SupervisionTaskType.FULL_FOOD_SCHEMA: 0,
+        SupervisionTaskType.FULL_FOOD_V2: 0,
     }
 
 

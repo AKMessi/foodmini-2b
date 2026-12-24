@@ -1,0 +1,122 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://foodmini.local/schemas/food_analysis_app_v2.schema.json",
+  "title": "FoodMini v2 deterministic app-enriched response",
+  "description": "Complete user-facing response produced by combining the v2 VLM output with deterministic USDA entity-linking and split-conformal calibration.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "is_food",
+    "ambiguity",
+    "foods",
+    "total_mass_g",
+    "total_mass_range_g",
+    "nutrition_summary",
+    "unresolved_foods",
+    "conformal_metadata"
+  ],
+  "properties": {
+    "is_food": { "type": "boolean" },
+    "ambiguity": {
+      "type": "string",
+      "enum": ["clear", "partial_occlusion", "low_quality_or_ambiguous"]
+    },
+    "foods": {
+      "type": "array",
+      "maxItems": 12,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "mass_bucket",
+          "estimated_mass_g",
+          "mass_range_g",
+          "confidence",
+          "nutrition_link"
+        ],
+        "properties": {
+          "name": { "type": "string", "minLength": 1, "maxLength": 100 },
+          "mass_bucket": { "type": "string" },
+          "estimated_mass_g": { "type": "integer", "minimum": 1, "maximum": 3000 },
+          "mass_range_g": { "$ref": "#/$defs/range_g" },
+          "cooking_method": { "type": "string" },
+          "confidence": { "type": "string", "enum": ["low", "medium", "high"] },
+          "nutrition_link": {
+            "oneOf": [
+              { "type": "null" },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["fdc_id", "matched_name", "match_stage", "match_score", "nutrition"],
+                "properties": {
+                  "fdc_id": { "type": "integer" },
+                  "matched_name": { "type": "string" },
+                  "match_stage": { "type": "string" },
+                  "match_score": { "type": "number", "minimum": 0, "maximum": 1 },
+                  "nutrition": { "$ref": "#/$defs/nutrients" }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "total_mass_g": { "type": "integer", "minimum": 0, "maximum": 6000 },
+    "total_mass_range_g": {
+      "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/range_g" }]
+    },
+    "nutrition_summary": {
+      "oneOf": [
+        { "type": "null" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["totals", "resolved_component_count", "resolved_mass_fraction"],
+          "properties": {
+            "totals": { "$ref": "#/$defs/nutrients" },
+            "resolved_component_count": { "type": "integer", "minimum": 0 },
+            "resolved_mass_fraction": { "type": "number", "minimum": 0, "maximum": 1 }
+          }
+        }
+      ]
+    },
+    "unresolved_foods": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "conformal_metadata": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["method", "nominal_coverage", "calibration_size"],
+      "properties": {
+        "method": { "type": "string" },
+        "nominal_coverage": { "type": "number", "minimum": 0, "maximum": 1 },
+        "calibration_size": { "type": "integer", "minimum": 0 }
+      }
+    }
+  },
+  "$defs": {
+    "range_g": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["minimum", "maximum"],
+      "properties": {
+        "minimum": { "type": "integer", "minimum": 0, "maximum": 6000 },
+        "maximum": { "type": "integer", "minimum": 0, "maximum": 6000 }
+      }
+    },
+    "nutrients": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["calories_kcal", "protein_g", "carbohydrates_g", "fat_g"],
+      "properties": {
+        "calories_kcal": { "type": "number", "minimum": 0 },
+        "protein_g": { "type": "number", "minimum": 0 },
+        "carbohydrates_g": { "type": "number", "minimum": 0 },
+        "fat_g": { "type": "number", "minimum": 0 },
+        "fibre_g": { "type": ["number", "null"], "minimum": 0 }
+      }
+    }
+  }
+}

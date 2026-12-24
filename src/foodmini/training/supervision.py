@@ -35,15 +35,29 @@ NON_FOOD_BRANCH_FIELDS = {
     "uncertainties",
     "direct_nutrition_estimate",
 }
-MEASURED_TOTAL_FIELD = "measured_total_mass_g"
-ALL_SUPERVISION_FIELDS = PRODUCTION_FIELD_PATHS | NON_FOOD_BRANCH_FIELDS | {
-    MEASURED_TOTAL_FIELD
+V2_PRODUCTION_FIELD_PATHS = {
+    "is_food",
+    "ambiguity",
+    "foods",
+    "foods[].name",
+    "foods[].mass_bucket",
+    "foods[].estimated_mass_g",
+    "foods[].cooking_method",
 }
+MEASURED_TOTAL_FIELD = "measured_total_mass_g"
+ALL_SUPERVISION_FIELDS = (
+    PRODUCTION_FIELD_PATHS
+    | NON_FOOD_BRANCH_FIELDS
+    | V2_PRODUCTION_FIELD_PATHS
+    | {MEASURED_TOTAL_FIELD}
+)
 ALLOWED_GROUNDED_SOURCE_KINDS = {
     "human_verified_food_state",
     "verified_source_label",
     "measured_dataset_record",
     "deterministic_measured_sum",
+    "deterministic_mass_bucket",
+    "grounded_ambiguity_policy",
     "human_verified_non_food",
     "documented_full_schema_policy",
 }
@@ -54,6 +68,7 @@ class SupervisionTaskType(str, Enum):
     PORTION_NUTRITION = "portion_nutrition"
     NON_FOOD = "non_food"
     FULL_FOOD_SCHEMA = "full_food_schema"
+    FULL_FOOD_V2 = "full_food_v2"
 
 
 class GroundedConfidence(str, Enum):
@@ -259,6 +274,12 @@ def _task_policy_errors(record: TrainingSupervisionRecord) -> list[str]:
             errors.append("non_food target must be the exact complete non-food response")
         if supervised != NON_FOOD_BRANCH_FIELDS:
             errors.append("non_food must supervise exactly the complete non-food branch")
+    elif record.task_type == SupervisionTaskType.FULL_FOOD_V2:
+        forbidden = supervised - V2_PRODUCTION_FIELD_PATHS
+        if forbidden:
+            errors.append(f"full_food_v2 cannot supervise non-v2 fields: {sorted(forbidden)}")
+        if target.get("is_food") is False and target.get("foods"):
+            errors.append("full_food_v2 non-food target must have empty foods")
     return errors
 
 
@@ -268,6 +289,14 @@ def exact_non_food_target() -> dict[str, Any]:
         "foods": [],
         "uncertainties": [],
         "direct_nutrition_estimate": None,
+    }
+
+
+def exact_non_food_v2_target(ambiguity: str = "clear") -> dict[str, Any]:
+    return {
+        "is_food": False,
+        "ambiguity": ambiguity,
+        "foods": [],
     }
 
 

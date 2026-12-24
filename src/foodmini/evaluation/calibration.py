@@ -52,7 +52,7 @@ class MassBucket:
     @property
     def label(self) -> str:
         if self.maximum_g is None:
-            return f"gt_{self.minimum_g}g"
+            return f"gt_{self.minimum_g - 1}g"
         if self.minimum_g == self.maximum_g:
             return f"{self.minimum_g}g"
         return f"{self.minimum_g}-{self.maximum_g}g"
@@ -89,7 +89,7 @@ def build_mass_buckets(
             index=len(upper_bounds),
             minimum_g=previous_maximum + 1,
             maximum_g=None,
-            representative_g=previous_maximum,
+            representative_g=max(previous_maximum + 1, round(previous_maximum * 1.25)),
         )
     )
     return tuple(buckets)
@@ -97,18 +97,51 @@ def build_mass_buckets(
 
 MASS_BUCKETS: tuple[MassBucket, ...] = build_mass_buckets()
 
+#: Contract v2 mass ladder: starts at 1 g (matching schema minimum=1, no 0 g conflict).
+V2_MASS_BUCKETS: tuple[MassBucket, ...] = (
+    MassBucket(index=0, minimum_g=1, maximum_g=5, representative_g=3),
+    MassBucket(index=1, minimum_g=6, maximum_g=15, representative_g=10),
+    MassBucket(index=2, minimum_g=16, maximum_g=30, representative_g=23),
+    MassBucket(index=3, minimum_g=31, maximum_g=60, representative_g=45),
+    MassBucket(index=4, minimum_g=61, maximum_g=120, representative_g=90),
+    MassBucket(index=5, minimum_g=121, maximum_g=250, representative_g=185),
+    MassBucket(index=6, minimum_g=251, maximum_g=500, representative_g=375),
+    MassBucket(index=7, minimum_g=501, maximum_g=None, representative_g=650),
+)
+
 
 def mass_to_bucket_index(value: float | int, *, buckets: tuple[MassBucket, ...] = MASS_BUCKETS) -> int:
     """Map a gram value to its bucket index.
 
     Negative values raise, because a negative mass is never a valid annotation and
-    silently clamping it would hide a data error.
+    silently clamping it would hide a data error. Fractional values strictly between
+    0 and the first positive bucket minimum map to bucket 0 when the ladder starts at 1 g.
     """
     if value < 0:
         raise ValueError(f"mass must be non-negative, got {value!r}")
+    if buckets[0].minimum_g >= 1 and value <= buckets[0].maximum_g:  # type: ignore[operator]
+        return 0
     upper_bounds = [bucket.maximum_g for bucket in buckets[:-1]]
     assert all(bound is not None for bound in upper_bounds)
     return bisect.bisect_left(upper_bounds, value)  # type: ignore[arg-type]
+
+
+def v2_mass_to_bucket(value: float | int) -> MassBucket:
+    """Map a positive/measured gram mass to its Contract v2 MassBucket."""
+    if value < 0:
+        raise ValueError(f"mass must be non-negative, got {value!r}")
+    return V2_MASS_BUCKETS[mass_to_bucket_index(value, buckets=V2_MASS_BUCKETS)]
+
+
+def v2_estimate_within_bucket(estimate_g: int, bucket_label: str) -> bool:
+    """Check whether an integer gram estimate lies inside its declared v2 mass_bucket."""
+    index = label_to_bucket_index(bucket_label, buckets=V2_MASS_BUCKETS)
+    bucket = V2_MASS_BUCKETS[index]
+    if estimate_g < bucket.minimum_g:
+        return False
+    if bucket.maximum_g is not None and estimate_g > bucket.maximum_g:
+        return False
+    return estimate_g <= MASS_BUCKET_HARD_MAX_G
 
 
 def bucket_index_to_representative_g(

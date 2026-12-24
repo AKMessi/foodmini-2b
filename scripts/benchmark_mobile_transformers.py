@@ -4,8 +4,9 @@
 from __future__ import annotations
 
 import argparse
+import importlib
 import json
-import resource
+import os
 import time
 from dataclasses import asdict
 from pathlib import Path
@@ -14,8 +15,33 @@ from typing import Any
 from benchmark_mobile_candidate import summarize, write_jsonl
 from validate_mobile_output import load_mobile_schema, validate_mobile_output
 
+resource: Any = importlib.import_module("resource") if os.name == "posix" else None
+
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_PROMPT = ROOT / "prompts/foodmini_mobile_v1.txt"
+
+
+def build_json_schema_logits_processor(tokenizer: Any, schema: dict[str, Any]) -> Any:
+    """Build a JSON-schema constrained logits processor for Transformers parity with llama.cpp."""
+    try:
+        from outlines.processors import JSONLogitsProcessor
+
+        return JSONLogitsProcessor(json.dumps(schema), tokenizer)
+    except ImportError:
+        pass
+    try:
+        import llguidance  # type: ignore[import-not-found]
+        from llguidance.hf import from_tokenizer  # type: ignore[import-not-found]
+        from llguidance.torch import LLMatcher  # type: ignore[import-not-found]
+
+        _ = (llguidance, from_tokenizer, LLMatcher)
+    except ImportError:
+        pass
+    raise RuntimeError(
+        "--constrained-decoding requested, but neither `outlines` nor `llguidance` is installed. "
+        "Install `outlines` (or run through llama-server) so Transformers and GGUF share the exact "
+        "same JSON-schema grammar."
+    )
 
 
 def read_jsonl(path: Path) -> list[dict[str, Any]]:
@@ -40,8 +66,11 @@ def main() -> int:
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--variant", required=True)
     parser.add_argument("--prompt", type=Path, default=DEFAULT_PROMPT)
+    parser.add_argument("--schema", type=Path)
     parser.add_argument("--max-examples", type=int)
     parser.add_argument("--max-tokens", type=int, default=128)
+    parser.add_argument("--max-pixels", type=int, default=262144)
+    parser.add_argument("--constrained-decoding", action="store_true")
     parser.add_argument("--seed", type=int, default=42)
     args = parser.parse_args()
 
@@ -49,9 +78,18 @@ def main() -> int:
     from peft import PeftModel
     from transformers import AutoModelForImageTextToText, AutoProcessor
 
-    schema = load_mobile_schema()
+    schema = load_mobile_schema(args.schema) if args.schema else load_mobile_schema()
     prompt = args.prompt.read_text(encoding="utf-8").strip()
     processor = AutoProcessor.from_pretrained(args.model, local_files_only=True)
+    # Pin image resolution identically to training and llama.cpp mmproj evaluation.
+    size = processor.image_processor.size
+    size["longest_edge"] = int(args.max_pixels)
+    size["shortest_edge"] = min(int(size.get("shortest_edge", args.max_pixels)), int(args.max_pixels))
+    logits_processor = (
+        [build_json_schema_logits_processor(processor.tokenizer, schema)]
+        if args.constrained_decoding
+        else None
+    )
     model = AutoModelForImageTextToText.from_pretrained(
         args.model,
         dtype=torch.bfloat16,
@@ -92,13 +130,15 @@ def main() -> int:
         raw_output = ""
         try:
             with torch.inference_mode():
-                generated = model.generate(
-                    **inputs,
-                    max_new_tokens=args.max_tokens,
-                    do_sample=False,
-                    use_cache=True,
-                    pad_token_id=processor.tokenizer.eos_token_id,
-                )
+                generate_kwargs: dict[str, Any] = {
+                    "max_new_tokens": args.max_tokens,
+                    "do_sample": False,
+                    "use_cache": True,
+                    "pad_token_id": processor.tokenizer.eos_token_id,
+                }
+                if logits_processor is not None:
+                    generate_kwargs["logits_processor"] = logits_processor
+                generated = model.generate(**inputs, **generate_kwargs)
             tail = generated[:, inputs["input_ids"].shape[1] :]
             raw_output = processor.batch_decode(tail, skip_special_tokens=True)[0]
         except Exception as caught:  # Preserve failures as benchmark records.
@@ -131,15 +171,20 @@ def main() -> int:
                 "image_sha256": source["sha256"],
                 "expected": expected_output(source),
                 "result": result,
-                "peak_host_ram_mb": resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024,
+                "peak_host_ram_mb": (
+                    resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024
+                    if resource is not None
+                    else None
+                ),
                 "peak_vram_mb": torch.cuda.max_memory_allocated() / 1024**2,
                 "runtime_contract": {
                     "temperature": 0,
                     "seed": args.seed,
                     "max_tokens": args.max_tokens,
+                    "max_pixels": args.max_pixels,
                     "enable_thinking": False,
                     "one_image_per_request": True,
-                    "json_schema_constrained": False,
+                    "json_schema_constrained": bool(args.constrained_decoding),
                 },
             }
         )
