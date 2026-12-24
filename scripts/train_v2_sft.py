@@ -300,7 +300,19 @@ def main() -> int:
         data_collator=make_multimodal_collator(processor, torch),
     )
 
-    train_result = trainer.train(resume_from_checkpoint=args.resume_from_checkpoint)
+    resume_ckpt = args.resume_from_checkpoint
+    if not resume_ckpt and not args.smoke_20:
+        ckpt_root = output_dir / "checkpoints"
+        if ckpt_root.is_dir():
+            existing = sorted(
+                (p for p in ckpt_root.glob("checkpoint-*") if p.is_dir()),
+                key=lambda p: int(p.name.split("-")[-1]) if p.name.split("-")[-1].isdigit() else -1,
+            )
+            if existing:
+                resume_ckpt = str(existing[-1])
+                print(f"Auto-resuming from latest checkpoint: {resume_ckpt}", flush=True)
+
+    train_result = trainer.train(resume_from_checkpoint=resume_ckpt)
     adapter_dir = output_dir / "adapter"
     model.save_pretrained(adapter_dir)
     processor.save_pretrained(adapter_dir)
