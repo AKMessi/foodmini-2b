@@ -77,7 +77,7 @@ llama-server \
 
 ## Key Documentation
 
-- **Paper (alphaXiv):** [`alphaxiv.org/abs/2612.foodmini`](https://www.alphaxiv.org/abs/2612.foodmini) ([PDF](paper/FoodMini-2B-v2.pdf) | [LaTeX](paper/foodmini_2b_v2.tex))
+- **Paper (alphaXiv, DOI [`10.83249/pydw-1j71`](https://doi.org/10.83249/pydw-1j71)):** [`alphaxiv.org/abs/2612.foodmini`](https://www.alphaxiv.org/abs/2612.foodmini) ([PDF](paper/FoodMini-2B-v2.pdf) | [LaTeX](paper/foodmini_2b_v2.tex))
 - **Open Weights (Hugging Face GGUFs):** [`AKMESSI/FoodMini-2B-v2-GGUF`](https://huggingface.co/AKMESSI/FoodMini-2B-v2-GGUF)
 - **Model Card & Checksums:** [MODEL_CARD.md](MODEL_CARD.md)
 - **Final v2 Evaluation Report:** [reports/v2/EVALUATION_REPORT_V2.md](reports/v2/EVALUATION_REPORT_V2.md)
