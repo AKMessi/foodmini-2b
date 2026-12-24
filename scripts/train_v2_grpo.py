@@ -71,13 +71,23 @@ def main() -> int:
 
     model_id = cfg["model"]["id"]
     revision = cfg["model"].get("revision")
-    processor = AutoProcessor.from_pretrained(args.sft_adapter)
+    if (args.sft_adapter / "preprocessor_config.json").is_file() or (
+        args.sft_adapter / "processor_config.json"
+    ).is_file():
+        processor = AutoProcessor.from_pretrained(args.sft_adapter)
+    elif (args.sft_adapter.parent / "processor").is_dir():
+        processor = AutoProcessor.from_pretrained(args.sft_adapter.parent / "processor")
+    else:
+        processor = AutoProcessor.from_pretrained(model_id, revision=revision)
     base_model = AutoModelForImageTextToText.from_pretrained(
         model_id,
         revision=revision,
         torch_dtype=torch.bfloat16,
         device_map="auto",
     )
+    base_model.gradient_checkpointing_enable()
+    if hasattr(base_model, "enable_input_require_grads"):
+        base_model.enable_input_require_grads()
     policy = PeftModel.from_pretrained(base_model, args.sft_adapter, is_trainable=True)
     policy.train()
 
@@ -123,14 +133,23 @@ def main() -> int:
             mode=mode,
             context=ctx,
         )
-        prompt_inputs = processor.apply_chat_template(
-            prompt_msgs,
-            tokenize=True,
-            add_generation_prompt=True,
-            enable_thinking=False,
-            return_dict=True,
-            return_tensors="pt",
-        ).to(policy.device)
+        try:
+            prompt_inputs = processor.apply_chat_template(
+                prompt_msgs,
+                tokenize=True,
+                add_generation_prompt=True,
+                enable_thinking=False,
+                return_dict=True,
+                return_tensors="pt",
+            ).to(policy.device)
+        except TypeError:
+            prompt_inputs = processor.apply_chat_template(
+                prompt_msgs,
+                tokenize=True,
+                add_generation_prompt=True,
+                return_dict=True,
+                return_tensors="pt",
+            ).to(policy.device)
         prompt_len = int(prompt_inputs["input_ids"].shape[1])
 
         policy.eval()
@@ -154,9 +173,9 @@ def main() -> int:
                 expected = {
                     "is_food": row["target"]["is_food"],
                     "foods": row["target"]["foods"],
-                    "measured_total_mass_g": sum(
-                        f["estimated_mass_g"] for f in row["target"]["foods"]
-                    ),
+                    "measured_total_mass_g": row.get("measured_total_mass_g")
+                    or sum(f["estimated_mass_g"] for f in row["target"]["foods"]),
+                    "direct_nutrition_estimate": row.get("measured_nutrition"),
                 }
                 rb = compute_v2_reward(text, expected, linker=linker)
                 completions_ids.append(comp_ids)

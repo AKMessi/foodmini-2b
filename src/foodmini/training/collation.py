@@ -23,7 +23,7 @@ def make_multimodal_collator(processor: Any, torch_module: Any) -> Callable:
             raise RuntimeError("processor fields differ across examples")
         for key in features[0]:
             tensors = [feature[key] for feature in features]
-            if key in {"input_ids", "attention_mask", "labels", "token_type_ids"}:
+            if key in {"input_ids", "attention_mask", "labels", "token_type_ids", "mm_token_type_ids"}:
                 padding_value = -100 if key == "labels" else (pad_id if key == "input_ids" else 0)
                 batch[key] = torch_module.nn.utils.rnn.pad_sequence(
                     tensors, batch_first=True, padding_value=padding_value
@@ -31,7 +31,10 @@ def make_multimodal_collator(processor: Any, torch_module: Any) -> Callable:
             elif key == "pixel_values":
                 batch[key] = torch_module.cat(tensors, dim=0)
             elif key in {"image_grid_thw", "video_grid_thw"}:
-                batch[key] = torch_module.stack(tensors, dim=0)
+                if tensors[0].ndim == 2:
+                    batch[key] = torch_module.cat(tensors, dim=0)
+                else:
+                    batch[key] = torch_module.stack(tensors, dim=0)
             elif all(tensor.shape == tensors[0].shape for tensor in tensors):
                 batch[key] = torch_module.stack(tensors)
             else:

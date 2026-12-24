@@ -243,23 +243,26 @@ def main() -> int:
         )
 
     args.output_dir.mkdir(parents=True, exist_ok=True)
-    write_manifest(
-        args.output_dir / "hard_negatives_train.jsonl",
-        [build_rec(r, p, SplitRole.TRAIN, "hard_neg_train") for r, p in train_pairs],
-    )
-    write_manifest(
-        args.output_dir / "hard_negatives_validation.jsonl",
-        [build_rec(r, p, SplitRole.VALIDATION, "hard_neg_val") for r, p in val_pairs],
-    )
-    write_manifest(
-        args.output_dir / "hard_negatives_evaluation.jsonl",
-        [build_rec(r, p, SplitRole.TEST, "hard_neg_eval") for r, p in eval_pairs],
-    )
+
+    def _valid_recs(pairs: list[tuple[dict[str, str], Path]], role: SplitRole, split_name: str) -> list[ExampleRecord]:
+        valid: list[ExampleRecord] = []
+        for r, p in pairs:
+            rec = build_rec(r, p, role, split_name)
+            if not rec.validate():
+                valid.append(rec)
+        return valid
+
+    train_recs = _valid_recs(train_pairs, SplitRole.TRAIN, "hard_neg_train")
+    val_recs = _valid_recs(val_pairs, SplitRole.VALIDATION, "hard_neg_val")
+    eval_recs = _valid_recs(eval_pairs, SplitRole.TEST, "hard_neg_eval")
+    write_manifest(args.output_dir / "hard_negatives_train.jsonl", train_recs)
+    write_manifest(args.output_dir / "hard_negatives_validation.jsonl", val_recs)
+    write_manifest(args.output_dir / "hard_negatives_evaluation.jsonl", eval_recs)
     report = {
         "total_downloaded": len(selected),
-        "train": len(train_pairs),
-        "validation": len(val_pairs),
-        "evaluation": len(eval_pairs),
+        "train": len(train_recs),
+        "validation": len(val_recs),
+        "evaluation": len(eval_recs),
         "slices": {
             s: sum(r["slice"] == s for r, _ in selected) for s in sorted({r["slice"] for r, _ in selected})
         },
