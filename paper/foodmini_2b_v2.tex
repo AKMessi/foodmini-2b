@@ -40,7 +40,7 @@ mechanisms trained for under \$10 in cloud compute ($\sim$65--70 Colab Compute U
 (1)~\textbf{Contract v2 decoupling}, separating visible component decomposition and coarse-to-fine
 log-spaced portion estimation (owned by the 2B VLM) from deterministic 13,545-entry USDA FoodData
 Central entity-linking and uncertainty quantification (owned by the application layer);
-(2)~\textbf{vision-projector (\texttt{visual.merger}) LoRA with 2.5$\times$ numeric/bucket loss
+(2)~\textbf{full-BF16 LoRA adapting the multimodal projector (\texttt{visual.merger}) and top-4 ViT blocks with 2.5$\times$ numeric/bucket loss
 weighting}, eliminating numeric mode collapse;
 (3)~\textbf{verifiable RLVR (GRPO/DAPO)} optimizing directly against strict schema validity,
 2$\times$-weighted hard non-food rejection, recall-aware visible F1, shifted-log portion mass, and a
@@ -137,23 +137,20 @@ unified USDA records:
   nutrition, while preserving strict abstention on genuinely conflicting equal-tier density pairs.
 \end{enumerate}
 
-\section{Post-Training: Vision-Projector SFT and Verifiable RLVR}
-\subsection{Stage 1: Numerically Weighted SFT with Vision-Projector Adaptation}
-Unlike v0.1 (which froze the vision stack and projector at \texttt{max\_pixels=262144}), we adapt
-language attention/Gated-DeltaNet/MLP projections \textbf{and} the multimodal projector
-(\texttt{visual.merger}) using BF16 LoRA ($r=32$, $\alpha=64$) at \texttt{max\_pixels=393216} for
-2 epochs on cleaned Nutrition5k + Wikimedia hard negatives (with 50\% scalar depth-volume context
-dropout). Crucially, we apply \textbf{2.5$\times$ per-token cross-entropy loss weighting} to
-\texttt{mass\_bucket} and numeric gram tokens so portion estimation is not drowned out by JSON syntax
-boilerplate. SFT validation loss dropped monotonically to \texttt{0.2041}, lifting validation visible
-F1 from 0.319 (salvage) to \textbf{0.6385} and cutting visible mass MAE to \textbf{13.50\,g}.
+\section{End-to-End Training Pipeline, Post-Training, and Calibration}
+Our entire pipeline from raw data hydration to mobile GGUF verification executes in seven deterministic, SHA-256-locked stages:
+\begin{enumerate}
+  \item \textbf{Stage 0 (Data Hydration \& Firewalls, CPU, 0 CUs):} Download official Nutrition5k overhead RGB + 16-bit RealSense D435 \texttt{depth\_raw.png} (rev.\ \texttt{c1f80d7227568cd2e3e8dd6ea214f6b08d5cccf1}, CC BY~4.0) with CSV outlier quarantine (calories $>10{,}000$, protein/carbs $>750$\,g, fat $>500$\,g, item mass $>3{,}000$\,g, empty names, \texttt{plate only}, \texttt{deprecated}); Wikimedia Commons hard non-food negatives (verified CC0/CC-BY/CC-BY-SA/PD); and 13,545 public-domain USDA FoodData Central records (Foundation 2026-04-30 + SR Legacy 2018-04 + FNDDS 2024-10-31). Hard dish-ID and perceptual dHash firewalls separate \texttt{train}, \texttt{validation}, disjoint \texttt{calibration} (=200$), and untouched \texttt{evaluation} (468 food + 300 hard non-food).
+  \item \textbf{Stage 1 (Visibility-Filtered, Recall-Balanced Mixture):} Invisible seasonings are excluded via a 4-class visibility taxonomy; visible components are ordered by descending mass ($\le 12$ items/plate). Dense plates ($\ge 4$ visible items) are oversampled once without depth context (\texttt{dense\_recall\_boost\_v2}), hard non-food negatives target $\sim\% of training rows, deterministic D435 \texttt{plate\_volume\_cm3} uses 50\% context dropout, and 100\% of targets pass strict Contract v2 validation before GPU training.
+  \item \textbf{Stage 2 (Zero-Shot Baseline \& Mandatory 20-Example Smoke Gate, L4):} Zero-shot \texttt{Qwen/Qwen3.5-2B} (\texttt{direct\_json}) yields 118.72\,kcal DB MAE on 80 val dishes. A mandatory 20-example L4 smoke gate (\texttt{max\_pixels=262144}, 8 steps) verifies monotonic loss drop (train .667\to 0.419$, val .3888\to 0.3672$), 0 NaNs, and 9.45\,GB peak VRAM in 189\,s.
+  \item \textbf{Stage 3 (Full-BF16 SFT with Projector \& Top-4 ViT LoRA, A100 40GB):} Unlike v0.1 (frozen vision + NF4 QLoRA at \texttt{max\_pixels=262144}), we load \texttt{Qwen/Qwen3.5-2B} (\texttt{15852e8c16360a2fea060d615a32b45270f8a8fc}) in full BF16 (\texttt{load\_in\_4bit=false}) and attach LoRA (=32$, $\alpha=64$, dropout .05$) to LM attention/Gated-DeltaNet/MLP projections, the multimodal projector (\texttt{visual.merger}), and the top 4 vision encoder blocks (\texttt{vision\_top\_k\_blocks=4}). Training runs for 2.0 epochs (922 steps, effective batch size 8 via micro-batch 2 $\times$ grad-accum 4, AdamW $\text{lr}=1.2\times 10^{-4}$, cosine decay, 4\% warmup, weight decay 0.01, grad clip 1.0, \texttt{max\_pixels=393216}, \texttt{max\_length=2048}, \texttt{enable\_thinking=False}, seed \texttt{20261224}) with \textbf{2.5$\times$ token-level loss weighting} on assistant numeric/bucket tokens. SFT converges to \texttt{eval\_loss=0.2041} (step 600), lifting validation visible F1 from 0.319 to \textbf{0.6385} and cutting visible mass MAE to \textbf{13.50\,g}.
+  \item \textbf{Stage 4 (Verifiable RLVR via GRPO/DAPO, A100 40GB):} Starting from the SFT adapter, we run on-policy GRPO~\cite{shao2024deepseekmath} with DAPO asymmetric clipping~\cite{yu2025dapo} ($\epsilon_{\text{low}}=0.20$, $\epsilon_{\text{high}}=0.28$), zero-variance group skipping, batched =8$ rollouts/prompt (=0.7$, top-=0.95$) with KV-cache enabled during generation and gradient checkpointing + \texttt{mm\_token\_type\_ids} tail padding during backward passes, and an L2 parameter anchor toward SFT weights. We compare \textbf{v2.0} (300 steps, $\text{lr}=10^{-6}$, $\beta=0.04$, \texttt{max\_new\_tokens=192}, 57\% linker) against \textbf{v2.1} (400 steps, $\text{lr}=2\times 10^{-6}$, $\beta=0.03$, \texttt{max\_new\_tokens=384}, 99.6\% linker, smooth live USDA calorie reward, recall-aware F1, seed \texttt{20261225}).
+  \item \textbf{Stage 5 (Merge, Domain \texttt{imatrix} Quantization \& Conformal Fit):} Merge LoRA into BF16 safetensors; compile \texttt{llama.cpp} CUDA; export BF16 GGUF + F16 \texttt{mmproj}; compute \texttt{llama-imatrix --chunks 96} on held-out validation v2 JSON; quantize \texttt{Q8\_0}, \texttt{Q5\_K\_M}, and \texttt{Q4\_K\_M}; and fit disjoint Layer~3 shifted-log ($\delta=5$\,g) and Mondrian conformal quantiles ($\alpha=0.10$).
+  \item \textbf{Stage 6 (Untouched 768-Image Multi-Runtime \& Soak Evaluation):} Score Merged BF16 (RGB \& LiDAR) and \texttt{llama-server} (\texttt{--jinja -ngl 99 -c 4096 --parallel 1}, greedy =0$, \texttt{top\_k=1}, seed 42, \texttt{max\_tokens=384}, strict JSON grammar, RGB $\le 1024$\,px) across all 768 untouched images for both \texttt{Q4\_K\_M} and \texttt{Q5\_K\_M}.
+\end{enumerate}
 
-\subsection{Stage 2: Verifiable GRPO/DAPO with Live USDA Rewards}
-Starting from the SFT adapter, we run on-policy GRPO with DAPO asymmetric clipping
-($\epsilon_{\text{low}}=0.20$, $\epsilon_{\text{high}}=0.28$), zero-variance group skipping, and an
-L2 parameter anchor toward the SFT reference ($\beta=0.03$, $G=8$ rollouts/prompt,
-\texttt{max\_new\_tokens=384}). Each completion receives a deterministic, anti-hacking verifiable
-reward:
+\subsection{Verifiable RLVR Reward \& Conformal Formulations}
+Each completion receives a deterministic, anti-hacking verifiable reward:
 \begin{itemize}
   \item \textbf{Hard format gate:} Any schema, duplicate-name, or bucket-inconsistency failure
   receives $R = -1.0$.
