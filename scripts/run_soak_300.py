@@ -17,6 +17,7 @@ from typing import Any
 from foodmini.data.manifest import read_manifest
 from foodmini.training.formatting import FormatTaxMode, Qwen35ConversationAdapter
 from foodmini.validation import load_schema_v2, validate_prediction_v2
+from scripts.generate_evaluation import expected_output
 
 
 def _data_url(path: Path) -> str:
@@ -29,13 +30,14 @@ def main() -> int:
     parser.add_argument("--manifest", type=Path, required=True)
     parser.add_argument("--url", default="http://127.0.0.1:8091/v1/chat/completions")
     parser.add_argument("--count", type=int, default=300)
-    parser.add_argument("--max-tokens", type=int, default=192)
+    parser.add_argument("--max-tokens", type=int, default=384)
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
 
     records = read_manifest(args.manifest)
     if not records:
         raise ValueError("manifest is empty")
+    total_count = len(records) if args.count <= 0 else args.count
     schema = load_schema_v2()
     adapter = Qwen35ConversationAdapter()
     sys_prompt = adapter.v2_system_prompt(FormatTaxMode.DIRECT_JSON)
@@ -46,7 +48,7 @@ def main() -> int:
     latencies: list[float] = []
     outputs: list[dict[str, Any]] = []
 
-    for idx in range(args.count):
+    for idx in range(total_count):
         rec = records[idx % len(records)]
         img_path = Path(rec.local_image_path or rec.image_path_or_url)
         body = {
@@ -97,21 +99,22 @@ def main() -> int:
                 "error": error,
                 "validation_errors": val_errors,
                 "raw_text": raw_text,
+                "expected": expected_output(rec),
                 "latency_seconds": round(latency, 4),
             }
         )
         if (idx + 1) % 25 == 0:
-            print(f"SOAK {idx + 1}/{args.count}: valid={valid_v2}, crashes={crashes}", flush=True)
+            print(f"SOAK {idx + 1}/{total_count}: valid={valid_v2}, crashes={crashes}", flush=True)
 
     latencies.sort()
     summary = {
-        "total_requests": args.count,
+        "total_requests": total_count,
         "crashes": crashes,
-        "schema_v2_valid_rate": round(valid_v2 / args.count, 4),
+        "schema_v2_valid_rate": round(valid_v2 / total_count, 4),
         "mean_latency_seconds": round(sum(latencies) / len(latencies), 4),
         "p95_latency_seconds": round(latencies[math.ceil(0.95 * len(latencies)) - 1], 4),
         "max_latency_seconds": round(latencies[-1], 4),
-        "passed": crashes == 0 and valid_v2 == args.count,
+        "passed": crashes == 0 and valid_v2 == total_count,
     }
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(

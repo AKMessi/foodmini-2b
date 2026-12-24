@@ -45,6 +45,95 @@ KNOWN_STATES = (
     "frozen",
 )
 
+STATE_PARSE_ORDER = (
+    "canned",
+    "frozen",
+    "dried",
+    "fried",
+    "baked",
+    "roasted",
+    "grilled",
+    "boiled",
+    "steamed",
+    "cooked",
+    "raw",
+)
+
+COMPOSITE_NOISE_TOKENS = frozenset(
+    {
+        "topping",
+        "salad",
+        "soup",
+        "pie",
+        "cake",
+        "breaded",
+        "battered",
+        "coated",
+        "roll",
+        "stuffed",
+        "baby",
+        "fast",
+        "restaurant",
+        "bean",
+        "omelet",
+        "margarine",
+        "oil",
+        "butter",
+        "cheese",
+        "meat",
+        "vegetable",
+        "gravy",
+        "sauce",
+        "syrup",
+        "sweetened",
+        "imitation",
+        "cracker",
+        "chip",
+        "dip",
+        "dressing",
+        "sandwich",
+        "burrito",
+        "taco",
+        "casserole",
+        "stew",
+        "curry",
+        "koyadofu",
+        "fermented",
+        "candied",
+        "juice",
+        "nectar",
+        "jam",
+        "jelly",
+        "puree",
+        "powder",
+        "flour",
+        "bran",
+        "germ",
+        "fat",
+        "free",
+        "skin",
+        "muscadine",
+        "uncooked",
+        "unprepared",
+        "dried",
+        "dehydrated",
+        "rendered",
+        "souffle",
+        "glutinous",
+    }
+)
+
+
+def _detect_entry_state(description: str, fallback: str = "as_published") -> str:
+    lowered = description.lower()
+    if re.search(r"\b(uncooked|unprepared)\b", lowered):
+        return "raw"
+    for state in STATE_PARSE_ORDER:
+        if re.search(rf"\b{state}\b", lowered):
+            return state
+    norm_fb = normalize_name(fallback)
+    return norm_fb if norm_fb in KNOWN_STATES else "as_published"
+
 STOP_TOKENS = frozenset(
     {
         "with",
@@ -111,59 +200,85 @@ CULINARY_ALIASES: dict[str, tuple[str, str | None]] = {
     "avocado": ("avocados", "raw"),
     "olives": ("olives", "canned"),
     "corn on the cob": ("corn sweet yellow", "boiled"),
-    "corn": ("corn sweet yellow", "cooked"),
-    "potatoes": ("potatoes", "baked"),
-    "roasted potatoes": ("potatoes", "roasted"),
+    "corn": ("corn sweet yellow", "boiled"),
+    "potatoes": ("potatoes flesh skin", "baked"),
+    "roasted potatoes": ("potatoes roasted", "roasted"),
+    "hash browns": ("potatoes hash brown home prepared", "as_published"),
     "sweet potato": ("sweet potato", "baked"),
     "yam": ("sweet potato", "baked"),
     "white rice": ("rice white", "cooked"),
     "brown rice": ("rice brown", "cooked"),
+    "country rice": ("rice brown", "cooked"),
+    "wild rice": ("wild rice", "cooked"),
+    "fried rice": ("fried rice", "as_published"),
     "rice": ("rice white", "cooked"),
     "quinoa": ("quinoa", "cooked"),
-    "oatmeal": ("oats", "cooked"),
+    "wheat berry": ("wheat bulgur", "cooked"),
+    "millet": ("millet", "cooked"),
+    "couscous": ("couscous", "cooked"),
+    "oatmeal": ("cereals oats regular", "cooked"),
     "pasta": ("pasta", "cooked"),
-    "bread": ("bread whole wheat", "baked"),
-    "white bread": ("bread white", "baked"),
-    "wheat bread": ("bread whole wheat", "baked"),
+    "rice noodles": ("noodles rice", "cooked"),
+    "bread": ("bread whole wheat", "as_published"),
+    "white bread": ("bread white", "as_published"),
+    "wheat bread": ("bread whole wheat", "as_published"),
+    "toast": ("bread white toasted", "as_published"),
     "almonds": ("nuts almonds", "raw"),
     "walnuts": ("nuts walnuts", "raw"),
     "peanuts": ("peanuts", "roasted"),
-    "egg whites": ("egg white", "cooked"),
+    "egg whites": ("egg white fresh", "raw"),
     "egg yolks": ("egg yolk", "cooked"),
     "scrambled eggs": ("egg whole scrambled", "cooked"),
     "eggs": ("egg whole", "cooked"),
     "egg": ("egg whole", "cooked"),
-    "chicken": ("chicken breast", "roasted"),
-    "chicken breast": ("chicken breast", "roasted"),
-    "turkey": ("turkey", "roasted"),
-    "steak": ("beef", "grilled"),
+    "chicken": ("chicken broilers fryers breast meat only", "roasted"),
+    "chicken breast": ("chicken broilers fryers breast meat only", "roasted"),
+    "chicken thighs": ("chicken broilers fryers thigh meat only", "roasted"),
+    "turkey": ("turkey meat only", "roasted"),
+    "turkey bacon": ("turkey bacon", "cooked"),
+    "steak": ("beef steak", "as_published"),
     "beef": ("beef", "cooked"),
-    "pork": ("pork", "roasted"),
-    "bacon": ("pork bacon", "fried"),
-    "sausage": ("sausage", "cooked"),
-    "salmon": ("fish salmon", "baked"),
-    "fish": ("fish", "cooked"),
+    "pork": ("pork loin", "roasted"),
+    "bacon": ("pork bacon smoked cured", "cooked"),
+    "sausage": ("pork sausage", "cooked"),
+    "salmon": ("fish salmon atlantic", "cooked"),
+    "tuna": ("fish tuna light", "canned"),
+    "fish": ("fish cod", "cooked"),
     "shrimp": ("crustaceans shrimp", "cooked"),
-    "tofu": ("tofu", "raw"),
+    "tofu": ("tofu firm", "raw"),
     "black beans": ("beans black", "cooked"),
     "chickpeas": ("chickpeas", "cooked"),
     "lentils": ("lentils", "cooked"),
     "cheese": ("cheese cheddar", "as_published"),
-    "yogurt": ("yogurt greek", "as_published"),
+    "yogurt": ("yogurt plain lowfat", "as_published"),
+    "greek yogurt": ("yogurt greek plain lowfat", "as_published"),
+    "caesar salad": ("caesar salad romaine", "as_published"),
+    "garden salad": ("lettuce", "raw"),
     "olive oil": ("oil olive", "as_published"),
     "butter": ("butter", "as_published"),
     "hummus": ("hummus", "as_published"),
-    "pizza": ("pizza cheese", "baked"),
+    "pizza": ("pizza cheese regular crust", "baked"),
+    "cheese pizza": ("pizza cheese regular crust", "baked"),
+    "pepperoni pizza": ("pizza pepperoni regular crust", "baked"),
     "brussels sprouts": ("brussels sprouts", "cooked"),
     "zucchini": ("squash summer zucchini", "cooked"),
-    "squash": ("squash", "cooked"),
+    "squash": ("squash winter", "baked"),
+    "chayote squash": ("chayote fruit", "cooked"),
     "green beans": ("beans snap green", "cooked"),
     "asparagus": ("asparagus", "cooked"),
-    "mushrooms": ("mushrooms", "raw"),
+    "mushrooms": ("mushrooms white", "raw"),
+    "mushroom": ("mushrooms white", "raw"),
     "cabbage": ("cabbage", "raw"),
+    "bok choy": ("cabbage bok choy", "raw"),
+    "mustard greens": ("mustard greens", "cooked"),
+    "tatsoi": ("cabbage chinese pak choi", "raw"),
+    "eggplant": ("eggplant", "cooked"),
+    "artichokes": ("artichokes", "cooked"),
+    "pears": ("pears", "raw"),
+    "pear": ("pears", "raw"),
     "beets": ("beets", "cooked"),
     "edamame": ("edamame", "cooked"),
-    "cottage cheese": ("cheese cottage", "as_published"),
+    "cottage cheese": ("cheese cottage lowfat", "as_published"),
 }
 
 RAW_DEFAULT_HEADS = frozenset(
@@ -301,8 +416,8 @@ class UsdaEntityLinker:
         source: str = "USDA FoodData Central",
         min_score: float = 0.62,
         ambiguity_margin: float = 0.05,
-        max_density_rel_diff: float = 0.18,
-        max_density_abs_diff_kcal: float = 20.0,
+        max_density_rel_diff: float = 0.22,
+        max_density_abs_diff_kcal: float = 25.0,
     ) -> None:
         self.source = source
         self.min_score = min_score
@@ -311,15 +426,19 @@ class UsdaEntityLinker:
         self.max_density_abs_diff_kcal = max_density_abs_diff_kcal
         self._indexed: list[_IndexedEntry] = []
         self._exact: dict[tuple[str, str], _IndexedEntry] = {}
+        self._cache: dict[tuple[str, str | None], LinkMatch | None] = {}
         df: Counter[str] = Counter()
 
         for entry in entries:
             name = str(entry["name"])
             norm_name = normalize_name(name)
-            head_part = name.split(",", 1)[0]
-            head_tokens = _content_tokens(head_part)
+            parts = [p.strip() for p in name.split(",") if p.strip()]
+            head_part = " ".join(parts[:2]) if len(parts) >= 2 else (parts[0] if parts else name)
+            head_tokens = tuple(
+                t for t in _content_tokens(head_part) if t not in KNOWN_STATES
+            ) or _content_tokens(head_part)
             all_tokens = frozenset(_content_tokens(name))
-            state = normalize_name(str(entry.get("state", "as_published")))
+            state = _detect_entry_state(name, str(entry.get("state", "as_published")))
             kcal = float(entry.get("per_100g", {}).get("calories_kcal", 0.0))
             priority = SOURCE_PRIORITY.get(str(entry.get("source", self.source)), 0)
             indexed = _IndexedEntry(
@@ -403,10 +522,15 @@ class UsdaEntityLinker:
         if preferred_state:
             if candidate.state == preferred_state:
                 score += 0.06
-            elif preferred_state == "raw" and candidate.state in {"fried", "baked", "canned"}:
-                score -= 0.06
+            elif preferred_state == "raw" and candidate.state in {"fried", "baked", "canned", "dried"}:
+                score -= 0.08
             elif preferred_state in {"cooked", "roasted", "grilled", "baked"} and candidate.state == "raw":
-                score -= 0.04
+                score -= 0.05
+        # Penalize unrequested derivative/composite ingredients (e.g. "Carrots, raw, salad",
+        # "Beans and white rice", "Egg white omelet with meat", "Topping from cheese pizza")
+        unwanted_noise = (candidate.all_tokens - q_set) & COMPOSITE_NOISE_TOKENS
+        if unwanted_noise:
+            score -= min(0.27, 0.09 * len(unwanted_noise))
         if extra_head >= 2 and head_cov < 1.0:
             score -= 0.08
         return score
@@ -421,6 +545,14 @@ class UsdaEntityLinker:
         return (diff / denom) <= self.max_density_rel_diff
 
     def link(self, raw_name: str, *, cooking_method: str | None = None) -> LinkMatch | None:
+        cache_key = (raw_name, cooking_method)
+        if cache_key in self._cache:
+            return self._cache[cache_key]
+        result = self._link_uncached(raw_name, cooking_method=cooking_method)
+        self._cache[cache_key] = result
+        return result
+
+    def _link_uncached(self, raw_name: str, *, cooking_method: str | None = None) -> LinkMatch | None:
         base_query, detected_state = extract_query_and_state(raw_name, cooking_method)
         if not base_query:
             return None
@@ -474,9 +606,27 @@ class UsdaEntityLinker:
         if best_score < self.min_score:
             return None
 
-        # Stage 3b: Density-consistent tie-breaking vs genuine ambiguity abstention
+        # Exact canonical non-state token match (e.g. "Carrots, raw" for query "carrots"):
+        # never allow derivative/composite dishes to veto an exact canonical USDA entry.
+        q_nonstate = {t for t in query_tokens if t not in KNOWN_STATES}
+        best_nonstate = {t for t in best.all_tokens if t not in KNOWN_STATES}
+        if (
+            q_nonstate
+            and q_nonstate == best_nonstate
+            and (preferred_state is None or best.state == preferred_state)
+        ):
+            return self._to_match(best, stage=f"{stage_prefix}_canonical", score=best_score)
+
+        # Stage 3b: Density-consistent tie-breaking vs genuine ambiguity abstention.
+        # Only compare equal-or-higher-priority competitors (and same preferred state if matched)
+        # so noisy FNDDS composite variants never falsely veto Foundation/SR Legacy entries.
+        best_matches_state = preferred_state is not None and best.state == preferred_state
         close_competitors = [
-            cand for s, cand in scored[1:5] if (best_score - s) < self.ambiguity_margin
+            cand
+            for s, cand in scored[1:5]
+            if (best_score - s) < self.ambiguity_margin
+            and cand.priority >= best.priority
+            and (not best_matches_state or cand.state == preferred_state)
         ]
         if close_competitors:
             if all(self._density_consistent(best, other) for other in close_competitors):
