@@ -156,7 +156,8 @@ def compute_v2_reward(
         1 for f in pred_foods if classify_visibility(str(f["name"])) == VisibilityClass.NOT_VISIBLE
     )
     penalties = 0.12 * count_excess + 0.15 * hidden_count
-    r_set = max(0.0, f1 - penalties)
+    # Gently recall-weighted F1 keeps precision high while preventing under-listing on busy trays
+    r_set = max(0.0, (0.65 * f1 + 0.35 * recall) - penalties)
 
     # Matched log-space quantity + whole-plate mass constraint
     matched_kernels = [
@@ -182,11 +183,10 @@ def compute_v2_reward(
         sys_nut = (enriched.get("nutrition_summary") or {}).get("totals")
         if isinstance(sys_nut, dict) and sys_nut.get("calories_kcal") is not None:
             gt_cal = max(1.0, float(gt_nut["calories_kcal"]))
-            rel_err = abs(float(sys_nut["calories_kcal"]) - gt_cal) / gt_cal
-            if rel_err <= 0.20:
-                r_energy = 0.75
-            elif rel_err <= 0.35:
-                r_energy = 0.35
+            abs_err = abs(float(sys_nut["calories_kcal"]) - gt_cal)
+            rel_err = abs_err / gt_cal
+            # Smooth continuous USDA calorie kernel so every kcal reduction creates GRPO contrast
+            r_energy = 0.85 * math.exp(-2.0 * rel_err) + (0.15 if abs_err <= 45.0 else 0.0)
 
     total = 0.25 + r_set + r_qty + r_bucket + r_energy
     return RewardBreakdown(

@@ -1,0 +1,17 @@
+experiment_id: foodmini_qwen35_2b_v2_1_grpo_dapo
+model:
+  id: Qwen/Qwen3.5-2B
+  revision: 15852e8c16360a2fea060d615a32b45270f8a8fc
+grpo:
+  seed: 20261225
+  format_tax_mode: direct_json
+  max_pixels: 393216
+  num_generations: 8
+  beta: 0.03
+  learning_rate: 0.000002
+  temperature: 0.7
+  max_new_tokens: 384
+  max_steps: 400
+  save_steps: 50
+  clip_low: 0.20
+  clip_high: 0.28
