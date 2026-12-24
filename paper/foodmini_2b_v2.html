@@ -173,6 +173,11 @@
     font-size: 9.3pt;
     page-break-inside: avoid;
   }
+  .spec-table th, .spec-table td {
+    text-align: left;
+    vertical-align: top;
+    padding: 3.5pt 4.5pt;
+  }
   .sha-table td {
     font-family: "Consolas", "DejaVu Sans Mono", monospace;
     font-size: 7.2pt;
@@ -213,7 +218,7 @@
   <div class="abs-title">Abstract</div>
   Deploying compact (~2B-parameter) vision-language models (VLMs) for on-device meal logging is notoriously brittle: naive end-to-end fine-tuning suffers from schema collapse, numeric mode collapse onto default gram values, uncalibrated calorie hallucination, false detections on tableware and menus, and severe accuracy degradation under 4-bit quantization. We present <strong>FoodMini-2B v2</strong>, an Apache-2.0, 1.3&ndash;1.5&nbsp;GB quantized multimodal food analysis system built on <code>Qwen/Qwen3.5-2B</code> for under $10 in total cloud compute (~65&ndash;70 Colab Compute Units) via five synergistic mechanisms:
   (1)&nbsp;<strong>Contract v2 decoupling</strong>, separating visible component decomposition and coarse-to-fine log-spaced portion estimation (owned by the 2B VLM) from deterministic 13,545-entry USDA FoodData Central entity-linking and uncertainty quantification (owned by the application layer);
-  (2)&nbsp;<strong>vision-projector (<code>visual.merger</code>) LoRA with 2.5&times; numeric/bucket loss weighting</strong>, curing numeric mode collapse;
+  (2)&nbsp;<strong>full-BF16 multimodal LoRA on the vision-language projector (<code>visual.merger</code>) and top-4 ViT blocks with 2.5&times; numeric/bucket loss weighting</strong>, curing numeric mode collapse;
   (3)&nbsp;<strong>verifiable RLVR (GRPO/DAPO)</strong> optimizing directly against strict schema validity, 2&times;-weighted hard non-food rejection, recall-aware visible F1, shifted-log portion mass, and a smooth live USDA database calorie reward;
   (4)&nbsp;<strong>finite-sample shifted-log and Mondrian split conformal prediction</strong> on a disjoint calibration split; and
   (5)&nbsp;<strong>domain-calibrated <code>imatrix</code> quantization</strong> resolving hybrid Gated-DeltaNet parity in <code>llama.cpp</code>.
@@ -255,18 +260,79 @@
   <li><strong>Cross-tier ambiguity vetoes:</strong> Requiring strict density agreement across all top-5 candidates let noisy FNDDS restaurant/fat-added variants veto exact Foundation/SR Legacy entries. Protecting exact canonical non-state matches and restricting density-conflict abstention to equal-or-higher priority tiers lifted training-vocabulary coverage from <strong>57.31% &rarr; 99.60%</strong> (mass coverage <strong>47.57% &rarr; 99.63%</strong>) and cut oracle calorie MAE <strong>3.6&times;</strong> (<strong>55.49 &rarr; 15.35&nbsp;kcal</strong>) with zero fabricated nutrition.</li>
 </ol>
 
-<h2>3. Post-Training: Vision-Projector SFT, Verifiable RLVR &amp; Conformal Calibration</h2>
-<h3>3.1 Stage 1: Numerically Weighted SFT with Vision-Projector LoRA</h3>
+<h2>3. End-to-End Training Pipeline, Post-Training &amp; Calibration</h2>
 <p>
-  Unlike v0.1 (which froze the vision stack and multimodal projector at <code>max_pixels=262144</code>), we adapt language attention, Gated-DeltaNet, and MLP projections <strong>together with the vision-language projector (<code>visual.merger</code>)</strong> using BF16 LoRA (<em>r</em>&nbsp;=&nbsp;32, &alpha;&nbsp;=&nbsp;64) at <code>max_pixels=393216</code> for 2 epochs on cleaned Nutrition5k (~3,200+ train dishes) + Wikimedia Commons hard negatives with 50% scalar depth-volume context dropout. Crucially, we apply <strong>2.5&times; token-level cross-entropy loss weighting</strong> to <code>mass_bucket</code> and numeric gram tokens so portion supervision is not drowned out by JSON boilerplate. After passing a mandatory 20-example GPU smoke gate (0 NaNs, 9.45&nbsp;GB peak VRAM), full SFT converged smoothly to <code>eval_loss = 0.2041</code>, jumping validation visible F1 from 0.319 (salvage) to <strong>0.6385</strong> and slashing visible mass MAE to <strong>13.50&nbsp;g</strong>.
+  Every stage from raw data ingestion to mobile GGUF verification is deterministic, SHA-256-locked, and reproducible across seven ordered pipeline stages:
 </p>
+<ol>
+  <li><strong>Stage 0 &mdash; Data Hydration &amp; License/Leakage Firewalls (CPU, 0&nbsp;CUs):</strong> We download official Nutrition5k overhead RGB + 16-bit RealSense D435 <code>depth_raw.png</code> (revision <code>c1f80d7227568cd2e3e8dd6ea214f6b08d5cccf1</code>, CC BY&nbsp;4.0), quarantining corrupt CSV outliers (calories &gt; 10,000, protein/carbs &gt; 750&nbsp;g, fat &gt; 500&nbsp;g, per-item mass &gt; 3,000&nbsp;g, empty names, <code>plate only</code>, <code>deprecated</code>); real-world Wikimedia Commons hard non-food negatives (verified CC0/CC-BY/CC-BY-SA/PD across empty plates, menus, receipts, utensils, hands, pet food, laptops, kitchen counters); and 13,545 public-domain USDA FoodData Central records (Foundation Foods 2026-04-30 + SR Legacy 2018-04 + FNDDS 2024-10-31). Hard dish-ID and perceptual dHash firewalls enforce zero overlap across <code>train</code>, <code>validation</code>, disjoint <code>calibration</code> (<em>n</em>&nbsp;=&nbsp;200), and untouched <code>evaluation</code> (468 food + 300 hard non-food).</li>
+  <li><strong>Stage 1 &mdash; Visibility-Filtered, Recall-Balanced Mixture Construction (CPU):</strong> A 4-class visibility taxonomy (<code>visible</code>, <code>partially_visible</code>, <code>not_visible</code>, <code>quarantine</code>) removes invisible seasonings from model supervision. Visible components are sorted in descending mass order (&le;12 items/plate). To combat multi-item under-listing, dense plates (&ge;4 visible items) are oversampled once without depth context (<code>dense_recall_boost_v2</code>), hard non-food negatives are targeted at ~18% of training rows, deterministic D435 above-table plate volume (<code>plate_volume_cm3</code>) is applied with <strong>50% context dropout</strong>, and 100% of targets pass strict Contract v2 round-trip validation prior to touching any GPU.</li>
+  <li><strong>Stage 2 &mdash; Zero-Shot Baselines &amp; Mandatory 20-Example Smoke Gate (L4 GPU, &lt;2&nbsp;CUs):</strong> Zero-shot <code>Qwen/Qwen3.5-2B</code> under <code>direct_json</code> establishes the pre-training reference (118.72&nbsp;kcal DB MAE on 80 validation dishes). Before full training, a mandatory 20-example L4 smoke test (<code>max_pixels=262144</code>, 8 steps) verifies monotonic loss convergence (train 0.667&nbsp;&rarr;&nbsp;0.419, val 0.3888&nbsp;&rarr;&nbsp;0.3672), healthy gradient norms (5.70&nbsp;&rarr;&nbsp;1.75), 0&nbsp;NaNs, and 9.45&nbsp;GB peak VRAM in 189&nbsp;s.</li>
+  <li><strong>Stage 3 &mdash; Full BF16 SFT with Multimodal Projector &amp; Top-4 ViT LoRA (A100 40GB, ~8&nbsp;CUs):</strong> Unlike v0.1 (which froze the vision stack and used NF4 QLoRA at <code>max_pixels=262144</code>), we load pinned <code>Qwen/Qwen3.5-2B</code> (<code>15852e8c16360a2fea060d615a32b45270f8a8fc</code>) in full <strong>BF16</strong> (<code>load_in_4bit=false</code>) and attach LoRA (<em>r</em>&nbsp;=&nbsp;32, &alpha;&nbsp;=&nbsp;64, dropout 0.05) to language attention/Gated-DeltaNet/MLP projections, the <strong>multimodal projector (<code>visual.merger</code>)</strong>, and the <strong>top 4 vision encoder blocks (<code>vision_top_k_blocks=4</code>)</strong>. We train for 2.0 epochs (922 optimizer steps, effective batch size 8 via micro-batch 2 &times; grad-accum 4, AdamW lr&nbsp;=&nbsp;1.2&times;10<sup>&minus;4</sup>, cosine decay, 4% warmup, weight decay 0.01, grad clip 1.0, <code>max_pixels=393216</code>, <code>max_length=2048</code>, <code>enable_thinking=False</code>, seed <code>20261224</code>) with custom multimodal collation padding <code>mm_token_type_ids</code> and concatenating 2D <code>image_grid_thw</code>. Assistant-target-only cross-entropy applies a <strong>2.5&times; token weight</strong> to all tokens matching <code>^\s*(?:\d+|\d+-\d+g|gt_500g)\s*$</code> so numeric and bucket supervision is never drowned out by JSON boilerplate. SFT converged cleanly to <code>eval_loss = 0.2041</code> (step 600), lifting validation visible F1 from 0.319 (salvage) to <strong>0.6385</strong> and cutting visible mass MAE to <strong>13.50&nbsp;g</strong> (whole-plate MAE 31.31&nbsp;g).</li>
+  <li><strong>Stage 4 &mdash; Verifiable RLVR via GRPO/DAPO (A100 40GB, ~12&ndash;20&nbsp;CUs):</strong> Starting from the SFT adapter, we run on-policy GRPO [2] with DAPO asymmetric clipping [3] (&epsilon;<sub>low</sub>&nbsp;=&nbsp;0.20, &epsilon;<sub>high</sub>&nbsp;=&nbsp;0.28), dynamic zero-variance group skipping (&sigma;<sub><em>r</em></sub>&nbsp;&lt;&nbsp;10<sup>&minus;4</sup>), batched <em>G</em>&nbsp;=&nbsp;8 rollouts/prompt (temperature 0.7, top-<em>p</em> 0.95) with KV-cache enabled during generation and gradient checkpointing re-enabled for backward passes (extending <code>mm_token_type_ids</code> with zero completion tails), an L2 KL-proxy anchor toward SFT weights, and immutable append-only rollout logs. We compare <strong>v2.0</strong> (300 steps, lr&nbsp;=&nbsp;1&times;10<sup>&minus;6</sup>, &beta;&nbsp;=&nbsp;0.04, <code>max_new_tokens=192</code>, coarse step <code>r_energy</code> on the 57% linker; val F1 0.6385&nbsp;&rarr;&nbsp;0.6453, recall 0.5625&nbsp;&rarr;&nbsp;0.5745) against <strong>v2.1</strong> (400 steps, lr&nbsp;=&nbsp;2&times;10<sup>&minus;6</sup>, &beta;&nbsp;=&nbsp;0.03, <code>max_new_tokens=384</code> eliminating busy-tray truncation penalties, fixed 99.6%-coverage USDA linker, smooth continuous calorie reward, and recall-aware set F1).</li>
+  <li><strong>Stage 5 &mdash; Merge, Domain <code>imatrix</code> GGUF Quantization &amp; Split Conformal Fit:</strong> The winning LoRA adapter is merged into BF16 safetensors and converted via CUDA-compiled <code>llama.cpp</code> into BF16 GGUF and F16 multimodal projector (<code>--mmproj</code>). We compute a domain importance matrix (<code>llama-imatrix --chunks 96</code>) exclusively on held-out Contract v2 validation JSON completions, quantize to <code>Q8_0</code>, <code>Q5_K_M (+imatrix)</code>, and <code>Q4_K_M (+imatrix)</code> with SHA-256 verification, and fit disjoint Layer&nbsp;3 shifted-log and Mondrian split conformal quantiles (&alpha;&nbsp;=&nbsp;0.10, &delta;&nbsp;=&nbsp;5&nbsp;g).</li>
+  <li><strong>Stage 6 &mdash; Untouched 768-Image Multi-Runtime &amp; Zero-Crash Soak Evaluation:</strong> We score Merged BF16 (RGB-only and LiDAR depth-volume modes) and <code>llama-server</code> (<code>--jinja -ngl 99 -c 4096 --parallel 1</code>, <code>enable_thinking=False</code>, <code>temperature=0</code>, <code>top_k=1</code>, <code>seed=42</code>, <code>max_tokens=384</code>, <code>cache_prompt=False</code>, strict JSON schema grammar, RGB normalized &le;1024&nbsp;px) across all 768 untouched images for both <code>Q4_K_M</code> and <code>Q5_K_M</code>.</li>
+</ol>
 
-<h3>3.2 Stage 2: Verifiable RLVR (GRPO/DAPO) with Smooth Live USDA Rewards</h3>
+<table class="spec-table">
+  <caption><strong>Table 1.</strong> Complete training, RLVR, conformal calibration, and on-device quantization specification for FoodMini-2B v2.1.</caption>
+  <thead>
+    <tr>
+      <th>Stage / Component</th>
+      <th>Key Hyperparameters &amp; Configuration</th>
+      <th>Compute / Notes</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Base Backbone</td>
+      <td><code>Qwen/Qwen3.5-2B</code> (rev. <code>15852e8c...f8a8fc</code>, Apache-2.0), full BF16 (<code>load_in_4bit=false</code>)</td>
+      <td>Hybrid Attn + Gated-DeltaNet</td>
+    </tr>
+    <tr>
+      <td>SFT LoRA Targets</td>
+      <td><code>r=32, &alpha;=64, dropout=0.05</code> on LM Attn/GDN/MLP + <code>visual.merger</code> + top-4 ViT blocks</td>
+      <td><code>max_pixels=393216</code></td>
+    </tr>
+    <tr>
+      <td>SFT Optimization</td>
+      <td>2.0 epochs (922 steps), eff. batch 8 (2&times;4), AdamW <code>lr=1.2e-4</code>, cosine, 4% warmup, <code>wd=0.01</code></td>
+      <td>A100 (~8 CUs); <code>2.5&times;</code> num weight</td>
+    </tr>
+    <tr>
+      <td>SFT Mixture</td>
+      <td>Visible-only N5k + dense-plate (&ge;4 items) boost + ~18% Wikimedia hard neg + 50% LiDAR dropout</td>
+      <td>100% pre-GPU schema valid</td>
+    </tr>
+    <tr class="sep">
+      <td>GRPO v2.0 (Ablation)</td>
+      <td>300 steps, <code>G=8</code>, <code>lr=1e-6</code>, <code>&beta;=0.04</code>, clip <code>[0.20, 0.28]</code>, <code>max_new_tokens=192</code>, seed <code>20261224</code></td>
+      <td>A100 (~12 CUs); 57% linker</td>
+    </tr>
+    <tr class="highlight">
+      <td><strong>GRPO v2.1 (Release)</strong></td>
+      <td>400 steps, <code>G=8</code>, <code>lr=2e-6</code>, <code>&beta;=0.03</code>, clip <code>[0.20, 0.28]</code>, <code>max_new_tokens=384</code>, <code>T=0.7</code>, seed <code>20261225</code></td>
+      <td>A100 (~18 CUs); 99.6% linker</td>
+    </tr>
+    <tr class="sep">
+      <td>Conformal Calibration</td>
+      <td>Disjoint Layer&nbsp;3 (<em>n</em>=200), shifted-log (<em>&delta;</em>=5&nbsp;g) &amp; Mondrian per bucket, finite-sample &alpha;=0.10</td>
+      <td>0 CUs; target 90% coverage</td>
+    </tr>
+    <tr>
+      <td>GGUF &amp; Inference</td>
+      <td><code>llama-imatrix --chunks 96</code> on val v2 JSON; <code>Q4_K_M/Q5_K_M/Q8_0/BF16 + mmproj-F16</code>; <code>--jinja</code>, greedy</td>
+      <td><code>max_tokens=384</code>, 0/768 crashes</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3>3.1 Verifiable RLVR Reward &amp; Conformal Formulations</h3>
 <p>
-  Starting from the SFT adapter, we apply on-policy GRPO [2] with DAPO asymmetric clipping [3] (&epsilon;<sub>low</sub>&nbsp;=&nbsp;0.20, &epsilon;<sub>high</sub>&nbsp;=&nbsp;0.28), zero-variance group skipping, and an L2 parameter anchor toward the SFT reference (&beta;&nbsp;=&nbsp;0.03, <em>G</em>&nbsp;=&nbsp;8 rollouts/prompt, <code>max_new_tokens=384</code>, 400 steps, lr&nbsp;=&nbsp;2&times;10<sup>&minus;6</sup>). We compare v2.0 (300 steps, 192 tokens, coarse step energy reward on the 57% linker) against <strong>v2.1</strong> (400 steps, 384 tokens preventing multi-item truncation penalties, fixed 99.6%-coverage USDA linker, smooth continuous calorie reward, and recall-aware set F1):
+  Every GRPO rollout is scored deterministically with anti-hacking guards (any schema, duplicate-name, or bucket-consistency violation receives <em>R</em>&nbsp;=&nbsp;&minus;1.0; non-food safety is weighted 2&times; at +2.5 correct rejection, &minus;2.0 false-food hallucination, and &minus;1.5 rejecting real food):
 </p>
 <div class="eq">
-  R = 0.25 + r<sub>set</sub> + r<sub>qty</sub> + r<sub>bucket</sub> + r<sub>energy</sub> &nbsp;&nbsp;(for valid food rollouts; &nbsp;R = &minus;1.0 if schema/bucket/duplicate invalid)
+  R = 0.25 + r<sub>set</sub> + r<sub>qty</sub> + r<sub>bucket</sub> + r<sub>energy</sub> &nbsp;&nbsp;(valid food rollouts; &nbsp;r<sub>bucket</sub> = 0.25 &middot; exact_bucket_acc)
 </div>
 <div class="eq">
   r<sub>set</sub> = max(0,&thinsp; 0.65&thinsp;F1 + 0.35&thinsp;Recall &minus; 0.12&thinsp;excess_count &minus; 0.15&thinsp;hidden_count)
@@ -278,12 +344,7 @@
   r<sub>energy</sub> = 0.85&thinsp;exp(&minus;2&thinsp;rel_err<sub>USDA</sub>) + 0.15&thinsp;&Iota;[abs_err<sub>USDA</sub> &le; 45&nbsp;kcal]
 </div>
 <p>
-  Non-food safety is weighted 2&times; (+2.5 for correct rejection, &minus;2.0 for false food hallucination, &minus;1.5 for false rejection of real food) to prevent RLVR from trading safety for recall.
-</p>
-
-<h3>3.3 Shifted-Log &amp; Mondrian Split Conformal Uncertainty</h3>
-<p>
-  Using a strictly disjoint Layer&nbsp;3 calibration split (<em>n</em>&nbsp;=&nbsp;200 Nutrition5k dishes never seen during training or evaluation), we compute shifted-log nonconformity scores <em>s<sub>i</sub></em>&nbsp;=&nbsp;|ln(<em>y&#770;<sub>i</sub></em>&nbsp;+&nbsp;&delta;)&nbsp;&minus;&nbsp;ln(<em>y<sub>i</sub></em>&nbsp;+&nbsp;&delta;)| (&delta;&nbsp;=&nbsp;5&nbsp;g) and apply the finite-sample conformal quantile <em>q&#770;</em><sub>1&minus;&alpha;</sub> [4] (&alpha;&nbsp;=&nbsp;0.10), yielding multiplicative intervals [max(0, (<em>y&#770;</em>+&delta;)<em>e</em><sup>&minus;<em>q&#770;</em></sup>&minus;&delta;), (<em>y&#770;</em>+&delta;)<em>e</em><sup><em>q&#770;</em></sup>&minus;&delta;] as well as Mondrian bucket-conditional intervals per <code>mass_bucket</code>.
+  On the disjoint Layer&nbsp;3 calibration split, shifted-log nonconformity scores <em>s<sub>i</sub></em>&nbsp;=&nbsp;|ln(<em>y&#770;<sub>i</sub></em>&nbsp;+&nbsp;&delta;)&nbsp;&minus;&nbsp;ln(<em>y<sub>i</sub></em>&nbsp;+&nbsp;&delta;)| (&delta;&nbsp;=&nbsp;5&nbsp;g) yield the finite-sample quantile <em>q&#770;</em><sub>1&minus;&alpha;</sub> [4] (&alpha;&nbsp;=&nbsp;0.10) and multiplicative intervals [max(0, (<em>y&#770;</em>+&delta;)<em>e</em><sup>&minus;<em>q&#770;</em></sup>&minus;&delta;), (<em>y&#770;</em>+&delta;)<em>e</em><sup><em>q&#770;</em></sup>&minus;&delta;], plus Mondrian bucket-stratified quantiles per <code>mass_bucket</code>.
 </p>
 
 <figure>
@@ -297,7 +358,7 @@
 </p>
 
 <table>
-  <caption><strong>Table 1.</strong> Complete untouched evaluation matrix (<em>n</em>&nbsp;=&nbsp;768: 468 food + 300 hard negatives). App-canonicalized schema validity is <strong>100.0% (768/768)</strong> and food acceptance recall is <strong>100.0% (468/468)</strong> across every v2 run. Per-name constant median mass baseline is 28.6&ndash;30.0&nbsp;g; global median baseline is 44.3&ndash;45.0&nbsp;g.</caption>
+  <caption><strong>Table 2.</strong> Complete untouched evaluation matrix (<em>n</em>&nbsp;=&nbsp;768: 468 food + 300 hard negatives). App-canonicalized schema validity is <strong>100.0% (768/768)</strong> and food acceptance recall is <strong>100.0% (468/468)</strong> across every v2 run. Per-name constant median mass baseline is 28.6&ndash;30.0&nbsp;g; global median baseline is 44.3&ndash;45.0&nbsp;g.</caption>
   <thead>
     <tr>
       <th>Variant</th>
@@ -378,7 +439,7 @@
 </p>
 
 <table class="sha-table">
-  <caption><strong>Table 2.</strong> Publicly released v2.1 GGUF artifacts on Hugging Face (<code>AKMESSI/FoodMini-2B-v2-GGUF</code>) with verified SHA-256 checksums.</caption>
+  <caption><strong>Table 3.</strong> Publicly released v2.1 GGUF artifacts on Hugging Face (<code>AKMESSI/FoodMini-2B-v2-GGUF</code>) with verified SHA-256 checksums.</caption>
   <thead>
     <tr><th>Artifact</th><th>Role</th><th>SHA-256</th></tr>
   </thead>
