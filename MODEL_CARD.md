@@ -54,9 +54,7 @@ auditable USDA calories/macros and distribution-free 90% mass intervals.
 ## Model & Training Details
 
 - **Base model:** `Qwen/Qwen3.5-2B`, revision `15852e8c16360a2fea060d615a32b45270f8a8fc` (Apache-2.0).
-- **Stage 1 — Contract v2 SFT:** 2 epochs BF16 LoRA (`r=32, alpha=64`) targeting language projections
-  **plus the vision-language projector (`visual.merger`)** at `max_pixels=393216`, with **2.5×
-  token-level loss weighting on `mass_bucket` and numeric gram tokens** and coarse-to-fine key order.
+- **Stage 1 — Contract v2 SFT:** 2 epochs full-BF16 LoRA (`load_in_4bit=false`, `r=32, alpha=64, dropout=0.05`) targeting language attention/Gated-DeltaNet/MLP projections, **the multimodal projector (`visual.merger`)**, and **the top 4 vision encoder blocks (`vision_top_k_blocks=4`)** at `max_pixels=393216` (`lr=1.2e-4`, cosine, 922 steps, eff. batch 8), with **2.5× token-level loss weighting on `mass_bucket` and numeric gram tokens**, dense-plate recall boost (`>=4` items), ~18% hard non-food negatives, and coarse-to-fine key order.
 - **Stage 2 — Verifiable RLVR (GRPO/DAPO):** 400 steps (`8` rollouts/prompt, `max_new_tokens=384`,
   `lr=2e-6`, asymmetric clipping `[0.20, 0.28]`, dynamic zero-variance group skipping) optimizing
   directly against strict v2 schema validity, `2×`-weighted hard-negative rejection, recall-aware
