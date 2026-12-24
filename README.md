@@ -1,107 +1,85 @@
 # FoodMini-2B
 
-FoodMini-2B is a research project to build a practical food vision-language model for 4-bit, on-device inference on iPhone 14 Pro and newer devices. The model should reject non-food images, identify every visible food component and visible ingredient, estimate component and total mass with honest ranges, infer cooking methods only from visible evidence, and emit strict JSON. Nutrition is primarily a deterministic database-lookup concern; model-generated calories and macros are secondary comparison fields.
+**FoodMini-2B v2** is an Apache-2.0, on-device (~1.3–1.5 GB 4/5-bit GGUF) food vision-language
+system built on [`Qwen/Qwen3.5-2B`](https://huggingface.co/Qwen/Qwen3.5-2B). It rejects hard
+real-world non-food images, decomposes plates into visible food items with log-spaced portion buckets
+and gram estimates, links items deterministically to **13,545 public-domain USDA FoodData Central
+records**, and emits **finite-sample split conformal 90% mass intervals**.
 
-## v0.1 controlled-run outcome
+> **Safety notice:** Visual nutrition estimation is inherently uncertain (hidden oils, sauces, and
+> fillings cannot be seen in a single RGB photo). FoodMini-2B is **not a medical device** and must
+> not be used for insulin dosing, allergen assurance, or clinical nutrition decisions.
 
-The bounded v0.1 run completed one 427-step grounded QLoRA epoch and selected checkpoint 300 using
-frozen validation. The adapter improves frozen-test food/non-food accuracy (74.02% to 77.94%),
-component F1 (10.78% to 22.99%), and portion MAE (59.18 g to 45.13 g), but strict production-schema
-validity remains only 10.78% and catastrophic outputs remain 89.71%. This is a preserved research
-checkpoint, not a production-safe food model.
+---
 
-The merged Hugging Face model is verified against adapter inference. Multimodal BF16, Q8_0,
-Q5_K_M, and Q4_K_M GGUF files load and ingest images at the pinned llama.cpp revision, but exhibit a
-large food-rejection regression versus Transformers. An Apple-Silicon MLX conversion script is
-prepared; no MLX conversion or iPhone test is claimed. See [the final evaluation](reports/EVALUATION_REPORT.md),
-[model selection](reports/MODEL_SELECTION.md), and [model card](MODEL_CARD.md).
+## v2.1 Untouched Evaluation Highlights (`n = 768`: 468 Nutrition5k Test + 300 Hard Non-Food)
 
-## Phase 0 decision
+| Variant | JSON Valid | Raw Schema v2 (App Canon.) | Balanced Acc / False-Food | Visible F1 / Recall | Visible Mass MAE *(per-name med: ~29.5g)* | Whole-Plate MAE | DB Calorie MAE (`<=20%`) | Macros P / C / F MAE | USDA Cov | Log Conf. 90% Cov (Width) | Latency Mean / p95 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| v0.1 (`Qwen3.5-2B`, v1) | `78.9%` | `10.8%` | — | `0.230 / 0.139` | `45.1 g` *(mode-collapsed)* | — | `188.1 kcal` | — | `27.0%` | broken | — |
+| v0.1 Salvage (`Q4_K_M`) | `100%` | `100%` *(compact)* | — | `0.319` F1 | `552% MAPE` | — | `188.1 kcal` | — | `27.0%` | — | — |
+| **v2.1 Merged BF16** | **`100%`** | `99.74%` (`100%`) | **`98.95%` / `1.67%`** | `0.611 / 0.622` | **`16.50 g`** | **`34.67 g`** | **`61.90 kcal`** (`44.6%`) | **`4.06 / 5.41 / 4.90 g`** | `99.43%` | **`90.42%`** (`78.8g`) | `2.67s / 6.97s` (A100) |
+| **v2.1 `Q4_K_M` (+imatrix)** | **`100%`** | `99.48%` (`100%`) | `98.35%` / `2.33%` | **`0.631 / 0.643`** | `16.96 g` | `38.83 g` | `64.17 kcal` (`43.4%`) | `4.16 / 5.71 / 4.98 g` | **`99.50%`** | **`89.71%`** (`73.5g`) | **`0.35s / 0.68s`** (A100) |
+| **v2.1 `Q5_K_M` (+imatrix)** | **`100%`** | `99.74%` (`100%`) | `98.29%` / `3.00%` | `0.628 / 0.636` | **`16.65 g`** (`39.4% MAPE`) | `39.22 g` | **`63.04 kcal`** (`44.7%`) | `4.13 / 5.62 / 4.84 g` | `99.49%` | `88.89%` (`72.0g`) | **`0.35s / 0.69s`** (A100) |
 
-The recommended student is [`Qwen/Qwen3.5-2B`](https://huggingface.co/Qwen/Qwen3.5-2B), pinned for research reproducibility to Hugging Face revision `15852e8c16360a2fea060d615a32b45270f8a8fc` as observed on 2026-08-02. It is the official post-trained, native multimodal 2B checkpoint, uses `Qwen3_5ForConditionalGeneration`, and includes the official Qwen vision processor files. Its model repository declares Apache-2.0.
+Key takeaways:
+- **Zero crashes across 768 consecutive images** on `llama-server` (`Q4_K_M` and `Q5_K_M`), with
+  **`99.61%` binary parity** and **`75.1%–76.9%` component F1 parity** vs Merged BF16.
+- **44% lower portion mass error** than the per-food-name constant median baseline (`16.5 g` vs
+  `29.8 g`), with mode collapse completely eliminated (`121–129` unique gram values, `< 5.8%` max
+  share, `0.00%` hidden-seasoning hallucinations).
+- **100% commercial-license-clean** (`Qwen3.5-2B` Apache-2.0, Nutrition5k CC BY 4.0, USDA FoodData
+  Central US Public Domain, Wikimedia Commons CC/PD) — trained end-to-end for **~65–70 Colab CUs
+  (~$7–$10 USD equivalent)**.
 
-The verified teacher is [`zy12123/Food-R1`](https://huggingface.co/zy12123/Food-R1), revision `c70e0d6585b1e81923432df46014d6ce32855e3f`. It is a full Qwen3-VL-8B-derived checkpoint: its BF16 tensor index is 17,534,247,392 bytes, despite a misleading Hugging Face UI parameter display. Teacher outputs are weak supervision and must be preserved verbatim beside any normalized labels.
+---
 
-No model, dataset, or package was downloaded and no training was performed in Phase 0.
+## Architecture: Contract v2 Decoupling
 
-## Phase 1 status
+1. **On-device 2B VLM (`schemas/food_analysis_v2.schema.json`):** Emits compact canonical JSON in
+   coarse-to-fine cognitive order: `is_food -> ambiguity -> foods[name -> mass_bucket ->
+   estimated_mass_g]`. Trained with vision-projector (`visual.merger`) LoRA, `2.5×` numeric/bucket
+   loss weighting, and 400-step GRPO/DAPO RLVR against live USDA database rewards.
+2. **Deterministic App Layer (`src/foodmini/nutrition/linker.py` + `src/foodmini/evaluation/conformal.py`):**
+   Merges any duplicate component names (`canonicalize_v2_prediction`), links each item to an exact
+   public-domain USDA `fdc_id` (`99.5%` coverage, zero fabricated nutrition), computes macro totals,
+   and attaches finite-sample shifted-log & Mondrian 90% mass intervals (`schemas/food_analysis_app_v2.schema.json`).
 
-The CPU-side pipeline for the mandatory 20-example smoke is implemented and tested. It includes the
-strict schema, typed manifests and leakage audits, immutable teacher-output handling, teacher filtering,
-mixture construction, mocked Qwen formatting, runtime LoRA target discovery, a guarded QLoRA entrypoint,
-evaluation, synthetic nutrition grounding, budget protection, and run provenance. No model or large
-dataset was downloaded, no GPU was used, and no money was spent.
+---
 
-The GPU smoke has not run. See `reports/GPU_SMOKE_SPEC.md` for its exact future pass criteria and guarded
-operator command.
+## Quickstart
 
-## Phase 2 preparation status
-
-The cleared 20-image set, controlled checks, pinned Linux dependency lock, student-only downloader,
-RunPod setup/orchestrator, cost gate, artifact backup, and CPU tests are complete. Phase 2B resolves the
-reviewed incomplete-label blocker with separate, task-specific training contracts. The production
-inference schema remains unchanged and complete; training targets contain only grounded fields. The
-smoke mixture is exactly 3 `portion_nutrition`, 9 `food_recognition`, and 8 `non_food` records. No model
-weights, GPU, Pod, upload, or paid service was used.
-
-## Repository map
-
-- `configs/`: disabled-by-default experiment plans and immutable model revisions.
-- `schemas/`: the strict production JSON Schema plus valid and invalid fixtures.
-- `schemas/training/`: strict task-specific schemas for grounded partial supervision.
-- `data/manifests/`: provenance, license, split, and checksum manifest guidance.
-- `scripts/`: manifest, teacher, mixture, training, evaluation, budget, and validation entrypoints.
-- `src/foodmini/`: typed pipeline implementation.
-- `tests/`: CPU-compatible schema, data, teacher, training, evaluation, nutrition, budget, and
-  provenance tests.
-- `reports/`: Phase 0 audits and Phase 1 architecture, smoke, test, and status reports.
-- `artifacts/`: artifact policy; model weights and dataset payloads stay untracked.
-
-## Local validation
-
-Python 3.10 or newer is required.
-
+### Local CPU validation & tests
 ```powershell
 python -m pip install -e ".[dev]"
-python scripts/validate_prediction.py schemas/fixtures/valid_food.json
-python -m pytest
-python -m ruff check .
-python -m mypy src scripts
+python -m pytest -q tests/test_linker.py tests/test_v2_pipeline.py tests/test_contract_v2.py tests/test_calibration.py
 ```
 
-Installing the `train` extra is intentionally deferred to the future approved RunPod smoke. The package
-versions in `pyproject.toml` are compatibility candidates, not a claim that end-to-end Qwen3.5
-multimodal QLoRA has passed.
+### Run on-device GGUF via `llama.cpp`
+```bash
+llama-server \
+  -m FoodMini-2B-v2-Q4_K_M.gguf \
+  --mmproj FoodMini-2B-v2-mmproj-F16.gguf \
+  --host 127.0.0.1 --port 8091 --jinja -ngl 99 -c 4096 --parallel 1
+```
 
-## Read first
+### Reproduce end-to-end on Google Colab (`notebooks/colab/`)
+1. `00_hydrate_data.ipynb` (CPU, 0 CUs): Download Nutrition5k RGB+depth, 300+ Wikimedia hard
+   negatives, full 13,545-entry USDA FDC reference, build frozen SHA-256 manifests.
+2. `02_smoke_20_v2.ipynb` (L4, <1 CU): Mandatory 20-example smoke gate.
+3. `03_sft_vision_ablation.ipynb` (A100, ~8 CUs): 2-epoch BF16 SFT with `visual.merger` LoRA +
+   `2.5×` numeric loss weighting.
+4. `06_v2_1_grpo_lidar_final.ipynb` (A100, ~25 CUs, auto-disconnects): 400-step GRPO/DAPO RLVR,
+   BF16 merge, `llama.cpp` CUDA `imatrix` export (`Q4_K_M`, `Q5_K_M`, `Q8_0`, `BF16`, `mmproj-F16`),
+   untouched 768-image RGB & LiDAR evaluations, and Q4/Q5 soak & parity benchmarks.
 
-- [Research plan](reports/RESEARCH_PLAN.md)
-- [Model audit](reports/MODEL_AUDIT.md)
-- [Dataset audit](reports/DATASET_AUDIT.md)
-- [Deployment audit](reports/DEPLOYMENT_AUDIT.md)
-- [Phase 0 status](reports/PHASE_0_STATUS.md)
-- [Pipeline architecture](reports/PIPELINE_ARCHITECTURE.md)
-- [GPU smoke specification](reports/GPU_SMOKE_SPEC.md)
-- [CPU test report](reports/CPU_TEST_REPORT.md)
-- [Phase 1 status](reports/PHASE_1_STATUS.md)
-- [Phase 2 preparation status](reports/PHASE_2_PREPARATION_STATUS.md)
-- [Partial-supervision design](reports/PARTIAL_SUPERVISION_DESIGN.md)
-- [Phase 2B status](reports/PHASE_2B_STATUS.md)
-- [Smoke dataset audit](reports/SMOKE_DATASET_AUDIT.md)
-- [RunPod execution plan](reports/RUNPOD_EXECUTION_PLAN.md)
+---
 
-## Post-training path to production (plan, not results)
+## Key Documentation
 
-- [Post-training and benchmarking plan](reports/POST_TRAINING_PRODUCTION_PLAN.md) — root-cause audit of
-  v0.1, target definition, cost model, and the phased plan.
-- [Immediate action list](reports/POST_TRAINING_ACTION_LIST.md) — the free, CPU-only first tier.
-- [Literature review](reports/POST_TRAINING_LITERATURE_REVIEW.md) — method-by-method ROI assessment.
-
-The central finding is that v0.1's 89.71% catastrophic-output rate is dominated by a
-training/inference contract mismatch, not by model capacity: the released checkpoint was trained on a
-different JSON object than the one it is scored on. The salvage grammar-constrained run already
-reaches 100% schema validity and 0% catastrophes. Nothing in these documents is a claim of completed
-work.
-
-The permanent operating constraints are in [AGENTS.md](AGENTS.md). Phase 2B stops before any paid GPU
-action for operator review.
+- **Model Card & Checksums:** [MODEL_CARD.md](MODEL_CARD.md)
+- **Final v2 Evaluation Report:** [reports/v2/EVALUATION_REPORT_V2.md](reports/v2/EVALUATION_REPORT_V2.md)
+- **Error Analysis, Quantization Parity & LiDAR Negative Result:** [reports/v2/ERROR_ANALYSIS_AND_PARITY_V2.md](reports/v2/ERROR_ANALYSIS_AND_PARITY_V2.md)
+- **Paper (arXiv / alphaXiv LaTeX + Markdown):** [paper/foodmini_2b_v2.tex](paper/foodmini_2b_v2.tex) | [paper/foodmini_2b_v2.md](paper/foodmini_2b_v2.md)
+- **Operating Rules:** [AGENTS.md](AGENTS.md)
+- **Historical v0.1 & Salvage Audits:** [reports/EVALUATION_REPORT.md](reports/EVALUATION_REPORT.md), [reports/salvage/FINAL_SALVAGE_STATUS.md](reports/salvage/FINAL_SALVAGE_STATUS.md)
