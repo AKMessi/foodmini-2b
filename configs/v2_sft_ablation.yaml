@@ -1,0 +1,29 @@
+experiment_id: foodmini_qwen35_2b_v2_sft_projector
+model:
+  id: Qwen/Qwen3.5-2B
+  revision: 15852e8c16360a2fea060d615a32b45270f8a8fc
+  load_in_4bit: false
+  include_projector: true
+  vision_top_k_blocks: 4
+  lora:
+    rank: 32
+    alpha: 64
+    dropout: 0.05
+training:
+  seed: 20261224
+  format_tax_mode: direct_json
+  num_train_epochs: 2.0
+  max_steps: -1
+  micro_batch_size: 2
+  gradient_accumulation_steps: 4
+  learning_rate: 0.00012
+  lr_scheduler_type: cosine
+  warmup_ratio: 0.04
+  weight_decay: 0.01
+  max_length: 2048
+  max_pixels: 393216
+  numeric_loss_weight: 2.5
+  evaluation_steps: 100
+  save_steps: 100
+  logging_steps: 10
+  max_grad_norm: 1.0

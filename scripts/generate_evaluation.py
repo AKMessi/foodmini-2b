@@ -12,8 +12,9 @@ from pathlib import Path
 from typing import Any
 
 from foodmini.data.manifest import read_manifest
-from foodmini.training.formatting import Qwen35ConversationAdapter
+from foodmini.training.formatting import FormatTaxMode, Qwen35ConversationAdapter
 from foodmini.utils.jsonl import AppendOnlyJsonl
+from foodmini.validation import load_schema, load_schema_v2
 
 STUDENT_REVISION = "15852e8c16360a2fea060d615a32b45270f8a8fc"
 
@@ -82,6 +83,14 @@ def main() -> int:
     parser.add_argument("--max-examples", type=int)
     parser.add_argument("--max-new-tokens", type=int, default=384)
     parser.add_argument("--max-pixels", type=int, default=262144)
+    parser.add_argument("--contract", choices=("v1", "v2"), default="v1")
+    parser.add_argument(
+        "--format-tax-mode",
+        choices=("direct_json", "analysis_then_json"),
+        default="direct_json",
+    )
+    parser.add_argument("--schema", type=Path)
+    parser.add_argument("--constrained-decoding", action="store_true")
     args = parser.parse_args()
 
     import torch
@@ -118,27 +127,52 @@ def main() -> int:
     torch.cuda.reset_peak_memory_stats()
     output = AppendOnlyJsonl(args.output, key_field="example_id")
     adapter = Qwen35ConversationAdapter()
+    format_mode = FormatTaxMode(args.format_tax_mode)
+    logits_processor = None
+    if args.constrained_decoding:
+        active_schema = (
+            load_schema(args.schema)
+            if args.schema is not None
+            else (load_schema_v2() if args.contract == "v2" else load_schema())
+        )
+        try:
+            from outlines.processors import JSONLogitsProcessor
+        except ImportError as error:
+            raise RuntimeError(
+                "--constrained-decoding requires `outlines` installed in this environment"
+            ) from error
+        logits_processor = [JSONLogitsProcessor(json.dumps(active_schema), processor.tokenizer)]
+
     records = read_manifest(args.manifest)
     if args.max_examples is not None:
         records = records[: args.max_examples]
     for index, record in enumerate(records, 1):
         if output.contains(record.example_id):
             continue
+        image_ref = record.local_image_path or record.image_path_or_url
+        messages = (
+            adapter.v2_messages(image=image_ref, mode=format_mode)
+            if args.contract == "v2"
+            else adapter.production_messages(image=image_ref)
+        )
         inputs = processor.apply_chat_template(
-            adapter.production_messages(image=record.local_image_path or record.image_path_or_url),
+            messages,
             tokenize=True,
             add_generation_prompt=True,
+            enable_thinking=False,
             return_dict=True,
             return_tensors="pt",
         ).to(model.device)
         started = time.perf_counter()
         with torch.inference_mode():
-            generated = model.generate(
-                **inputs,
-                max_new_tokens=args.max_new_tokens,
-                do_sample=False,
-                use_cache=True,
-            )
+            gen_kwargs: dict[str, Any] = {
+                "max_new_tokens": args.max_new_tokens,
+                "do_sample": False,
+                "use_cache": True,
+            }
+            if logits_processor is not None:
+                gen_kwargs["logits_processor"] = logits_processor
+            generated = model.generate(**inputs, **gen_kwargs)
         latency = time.perf_counter() - started
         tail = generated[:, inputs["input_ids"].shape[1] :]
         text = processor.batch_decode(tail, skip_special_tokens=True)[0]

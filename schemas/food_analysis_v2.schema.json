@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://foodmini.local/schemas/food_analysis_v2.schema.json",
+  "title": "FoodMini v2 model output contract",
+  "description": "Strict, grammar-safe v2 model output schema with canonical cognitive key order (is_food -> ambiguity -> foods[name -> mass_bucket -> estimated_mass_g]). Derived fields (mass_range_g, confidence, nutrition) belong to the deterministic app layer.",
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["is_food", "ambiguity", "foods"],
+      "properties": {
+        "is_food": { "const": false },
+        "ambiguity": { "$ref": "#/$defs/ambiguity" },
+        "foods": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 0,
+          "items": { "$ref": "#/$defs/food" }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["is_food", "ambiguity", "foods"],
+      "properties": {
+        "is_food": { "const": true },
+        "ambiguity": { "$ref": "#/$defs/ambiguity" },
+        "foods": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 12,
+          "items": { "$ref": "#/$defs/food" }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "ambiguity": {
+      "type": "string",
+      "enum": ["clear", "partial_occlusion", "low_quality_or_ambiguous"]
+    },
+    "mass_bucket": {
+      "type": "string",
+      "enum": [
+        "1-5g",
+        "6-15g",
+        "16-30g",
+        "31-60g",
+        "61-120g",
+        "121-250g",
+        "251-500g",
+        "gt_500g"
+      ]
+    },
+    "cooking_method": {
+      "type": "string",
+      "enum": [
+        "raw",
+        "grilled",
+        "roasted",
+        "fried",
+        "boiled",
+        "steamed",
+        "baked",
+        "mixed_or_unknown"
+      ]
+    },
+    "food": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "mass_bucket", "estimated_mass_g"],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "mass_bucket": { "$ref": "#/$defs/mass_bucket" },
+        "estimated_mass_g": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 3000
+        },
+        "cooking_method": { "$ref": "#/$defs/cooking_method" }
+      }
+    }
+  }
+}

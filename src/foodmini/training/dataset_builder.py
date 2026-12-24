@@ -382,6 +382,7 @@ def build_smoke_supervision(records: Iterable[ExampleRecord]) -> list[TrainingSu
         SupervisionTaskType.FOOD_RECOGNITION: 9,
         SupervisionTaskType.NON_FOOD: 8,
         SupervisionTaskType.FULL_FOOD_SCHEMA: 0,
+        SupervisionTaskType.FULL_FOOD_V2: 0,
     }
     if counts != expected:
         rendered = {task.value: count for task, count in counts.items()}
