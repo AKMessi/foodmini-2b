@@ -55,9 +55,13 @@ def main() -> int:
         print("GRPO preflight passed; add --execute on A100/G4 GPU to launch RLVR.")
         return 0
 
+    import warnings
+
     import torch
     from peft import PeftModel
     from transformers import AutoModelForImageTextToText, AutoProcessor
+
+    warnings.filterwarnings("ignore", message=".*gradient_checkpointing.*")
 
     started = time.perf_counter()
     output_dir = args.output_dir

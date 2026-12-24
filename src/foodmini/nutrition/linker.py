@@ -21,6 +21,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Sequence
 
+from foodmini.evaluation.calibration import v2_mass_to_bucket
 from foodmini.evaluation.conformal import (
     ConformalInterval,
     LogConformalCalibration,
@@ -651,6 +652,36 @@ def _derive_confidence(
     return "high" if link_match.match_score >= 0.85 else "medium"
 
 
+def canonicalize_v2_prediction(prediction: dict[str, Any]) -> dict[str, Any]:
+    """Deterministically merge duplicate component names at the app boundary.
+
+    Preserves all raw fields while ensuring multi-scoop plates (e.g. two separate
+    piles of cherry tomatoes) aggregate cleanly to unique component names with
+    bucket-consistent summed grams.
+    """
+    if not prediction.get("is_food"):
+        return dict(prediction)
+    merged: dict[str, dict[str, Any]] = {}
+    order: list[str] = []
+    for item in prediction.get("foods", []):
+        raw_name = str(item["name"]).strip()
+        key = normalize_name(raw_name)
+        mass_g = int(item["estimated_mass_g"])
+        if key not in merged:
+            merged[key] = dict(item)
+            merged[key]["name"] = raw_name
+            merged[key]["estimated_mass_g"] = max(1, min(3000, mass_g))
+            order.append(key)
+        else:
+            combined = max(1, min(3000, int(merged[key]["estimated_mass_g"]) + mass_g))
+            merged[key]["estimated_mass_g"] = combined
+            merged[key]["mass_bucket"] = v2_mass_to_bucket(combined).label
+    return {
+        **prediction,
+        "foods": [merged[k] for k in order],
+    }
+
+
 def enrich_v2_prediction(
     prediction: dict[str, Any],
     linker: UsdaEntityLinker,
@@ -660,6 +691,7 @@ def enrich_v2_prediction(
     ) = None,
 ) -> dict[str, Any]:
     """Combine a Contract v2 VLM output with deterministic USDA lookup + conformal intervals."""
+    prediction = canonicalize_v2_prediction(prediction)
     is_food = bool(prediction["is_food"])
     ambiguity = str(prediction.get("ambiguity", "clear"))
 

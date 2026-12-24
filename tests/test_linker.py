@@ -88,3 +88,20 @@ def test_linker_beats_legacy_foundation_matching_and_enriches_to_valid_app_schem
     assert enriched["nutrition_summary"]["resolved_component_count"] == 1
     assert enriched["unresolved_foods"] == ["unknown_alien_snack"]
     assert enriched["conformal_metadata"]["method"] == "log_multiplicative_split"
+
+
+def test_enrich_merges_duplicate_component_names_at_app_boundary() -> None:
+    linker = UsdaEntityLinker.from_json(ROOT / "data/usda_foundation_2026_04_reference.json")
+    dup_pred = {
+        "is_food": True,
+        "ambiguity": "clear",
+        "foods": [
+            {"name": "broccoli", "mass_bucket": "31-60g", "estimated_mass_g": 45},
+            {"name": "Broccoli", "mass_bucket": "16-30g", "estimated_mass_g": 25},
+        ],
+    }
+    enriched = enrich_v2_prediction(dup_pred, linker)
+    Draft202012Validator(load_app_schema_v2()).validate(enriched)
+    assert len(enriched["foods"]) == 1
+    assert enriched["foods"][0]["estimated_mass_g"] == 70
+    assert enriched["foods"][0]["mass_bucket"] == "61-120g"

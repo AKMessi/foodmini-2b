@@ -12,7 +12,7 @@ from pathlib import Path
 from typing import Any
 
 from foodmini.data.manifest import read_manifest
-from foodmini.training.formatting import FormatTaxMode, Qwen35ConversationAdapter
+from foodmini.training.formatting import FormatTaxMode, OptionalContext, Qwen35ConversationAdapter
 from foodmini.utils.jsonl import AppendOnlyJsonl
 from foodmini.validation import load_schema, load_schema_v2
 
@@ -99,6 +99,7 @@ def main() -> int:
     )
     parser.add_argument("--schema", type=Path)
     parser.add_argument("--constrained-decoding", action="store_true")
+    parser.add_argument("--geometry-volumes", type=Path)
     args = parser.parse_args()
 
     import torch
@@ -164,6 +165,10 @@ def main() -> int:
             )
             logits_processor = None
 
+    geometry_volumes: dict[str, float | None] = {}
+    if args.geometry_volumes is not None and args.geometry_volumes.is_file():
+        geometry_volumes = json.loads(args.geometry_volumes.read_text(encoding="utf-8"))
+
     records = read_manifest(args.manifest)
     if args.max_examples is not None:
         records = records[: args.max_examples]
@@ -174,8 +179,10 @@ def main() -> int:
         if not Path(image_ref).is_file():
             print(f"WARNING: skipping missing image {image_ref} ({record.example_id})", flush=True)
             continue
+        vol = geometry_volumes.get(record.example_id)
+        ctx = OptionalContext(plate_volume_cm3=float(vol)) if vol is not None else None
         messages = (
-            adapter.v2_messages(image=image_ref, mode=format_mode)
+            adapter.v2_messages(image=image_ref, mode=format_mode, context=ctx)
             if args.contract == "v2"
             else adapter.production_messages(image=image_ref)
         )
