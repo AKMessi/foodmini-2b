@@ -140,6 +140,7 @@ Every training, validation, calibration, and evaluation source is verified comme
   title  = {FoodMini-2B v2: Decoupled Contract Post-Training, Verifiable USDA-in-the-Loop RLVR, and Conformal Calibration for On-Device Food Vision-Language Models},
   author = {Aaryan Kakad},
   year   = {2026},
-  url    = {https://github.com/AKMessi/foodmini-2b}
+  url    = {https://www.alphaxiv.org/abs/2612.foodmini},
+  note   = {Code: https://github.com/AKMessi/foodmini-2b | Weights: https://huggingface.co/AKMESSI/FoodMini-2B-v2-GGUF}
 }
 ```
