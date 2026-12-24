@@ -100,7 +100,8 @@ else:
 
 os.chdir(REPO_DIR)
 os.environ['PYTHONPATH'] = f"{REPO_DIR / 'src'}:{REPO_DIR}"
-os.environ['HF_HOME'] = str(DRIVE_ROOT / 'hf_cache')
+# Keep HF_HOME on fast local NVMe (never Google Drive FUSE, which corrupts HF blob symlinks)
+os.environ['HF_HOME'] = '/content/hf_cache'
 # Set your live CU/hr from Runtime -> View resources for exact cost tracking:
 os.environ.setdefault('COLAB_CU_PER_HOUR', '0.0')
 print('Working dir:', os.getcwd(), '| Branch:', BRANCH, '| Drive root:', DRIVE_ROOT)
