@@ -4,7 +4,9 @@
 from __future__ import annotations
 
 import argparse
+import inspect
 import json
+import math
 import os
 import re
 import time
@@ -249,33 +251,50 @@ def main() -> int:
     tr = cfg["training"]
     max_steps = 8 if args.smoke_20 else int(tr.get("max_steps", -1))
     num_epochs = 2.0 if args.smoke_20 else float(tr.get("num_train_epochs", 2.0))
+    eff_batch = max(1, int(tr["micro_batch_size"]) * int(tr["gradient_accumulation_steps"]))
+    est_total_steps = (
+        max_steps
+        if max_steps > 0
+        else max(1, math.ceil(len(prepared_train) / eff_batch * num_epochs))
+    )
+    warmup_ratio = float(tr["warmup_ratio"])
+    warmup_steps = max(1, int(round(est_total_steps * warmup_ratio)))
+
+    ta_params = set(inspect.signature(TrainingArguments.__init__).parameters)
+    ta_kwargs: dict[str, Any] = {
+        "output_dir": str(output_dir / "checkpoints"),
+        "num_train_epochs": num_epochs,
+        "max_steps": max_steps,
+        "per_device_train_batch_size": int(tr["micro_batch_size"]),
+        "per_device_eval_batch_size": 1,
+        "gradient_accumulation_steps": int(tr["gradient_accumulation_steps"]),
+        "learning_rate": float(tr["learning_rate"]),
+        "lr_scheduler_type": str(tr.get("lr_scheduler_type", "cosine")),
+        "warmup_steps": warmup_steps,
+        "weight_decay": float(tr["weight_decay"]),
+        "max_grad_norm": float(tr["max_grad_norm"]),
+        "bf16": True,
+        "gradient_checkpointing": True,
+        "eval_steps": 4 if args.smoke_20 else int(tr["evaluation_steps"]),
+        "save_strategy": "steps",
+        "save_steps": 4 if args.smoke_20 else int(tr["save_steps"]),
+        "save_total_limit": 3,
+        "logging_steps": 1 if args.smoke_20 else int(tr["logging_steps"]),
+        "report_to": [],
+        "seed": seed,
+        "data_seed": seed,
+        "remove_unused_columns": False,
+    }
+    if "eval_strategy" in ta_params:
+        ta_kwargs["eval_strategy"] = "steps"
+    elif "evaluation_strategy" in ta_params:
+        ta_kwargs["evaluation_strategy"] = "steps"
+    # Drop any argument removed in newer transformers 5.x releases cleanly
+    ta_kwargs = {k: v for k, v in ta_kwargs.items() if k in ta_params}
+
     trainer = WeightedNumericTrainer(
         model=model,
-        args=TrainingArguments(
-            output_dir=str(output_dir / "checkpoints"),
-            num_train_epochs=num_epochs,
-            max_steps=max_steps,
-            per_device_train_batch_size=int(tr["micro_batch_size"]),
-            per_device_eval_batch_size=1,
-            gradient_accumulation_steps=int(tr["gradient_accumulation_steps"]),
-            learning_rate=float(tr["learning_rate"]),
-            lr_scheduler_type=str(tr.get("lr_scheduler_type", "cosine")),
-            warmup_ratio=float(tr["warmup_ratio"]),
-            weight_decay=float(tr["weight_decay"]),
-            max_grad_norm=float(tr["max_grad_norm"]),
-            bf16=True,
-            gradient_checkpointing=True,
-            eval_strategy="steps",
-            eval_steps=4 if args.smoke_20 else int(tr["evaluation_steps"]),
-            save_strategy="steps",
-            save_steps=4 if args.smoke_20 else int(tr["save_steps"]),
-            save_total_limit=3,
-            logging_steps=1 if args.smoke_20 else int(tr["logging_steps"]),
-            report_to=[],
-            seed=seed,
-            data_seed=seed,
-            remove_unused_columns=False,
-        ),
+        args=TrainingArguments(**ta_kwargs),
         train_dataset=prepared_train,
         eval_dataset=prepared_val,
         data_collator=make_multimodal_collator(processor, torch),
