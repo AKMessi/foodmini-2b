@@ -87,7 +87,7 @@ def main() -> int:
     base_model = AutoModelForImageTextToText.from_pretrained(
         model_id,
         revision=revision,
-        torch_dtype=torch.bfloat16,
+        dtype=torch.bfloat16,
         device_map="auto",
     )
     base_model.gradient_checkpointing_enable()
@@ -173,6 +173,8 @@ def main() -> int:
         prompt_len = int(prompt_inputs["input_ids"].shape[1])
 
         policy.eval()
+        if hasattr(base_model, "gradient_checkpointing_disable"):
+            base_model.gradient_checkpointing_disable()
         completions_ids: list[torch.Tensor] = []
         rewards: list[float] = []
         breakdowns: list[dict[str, Any]] = []
@@ -193,7 +195,7 @@ def main() -> int:
                 )
                 raw_seqs = [gen_batch[g, prompt_len:] for g in range(group_size)]
                 batched_ok = True
-            except RuntimeError:
+            except (RuntimeError, ValueError, IndexError):
                 torch.cuda.empty_cache()
                 raw_seqs = []
             if not batched_ok:
@@ -246,19 +248,29 @@ def main() -> int:
             continue
         advantages = [(r - mean_r) / (std_r + 1e-6) for r in rewards]
 
+        if hasattr(base_model, "gradient_checkpointing_enable"):
+            base_model.gradient_checkpointing_enable()
         policy.train()
         optimizer.zero_grad()
         total_loss_val = 0.0
         for comp_ids, adv in zip(completions_ids, advantages, strict=True):
             if comp_ids.numel() == 0:
                 continue
+            comp_len = int(comp_ids.numel())
             full_ids = torch.cat([prompt_inputs["input_ids"][0], comp_ids], dim=0).unsqueeze(0)
             attn = torch.ones_like(full_ids)
-            model_inputs = {
-                **{k: v for k, v in prompt_inputs.items() if k not in {"input_ids", "attention_mask"}},
+            model_inputs: dict[str, Any] = {
                 "input_ids": full_ids,
                 "attention_mask": attn,
             }
+            for k, v in prompt_inputs.items():
+                if k in {"input_ids", "attention_mask"}:
+                    continue
+                if isinstance(v, torch.Tensor) and v.ndim == 2 and v.shape[1] == prompt_len:
+                    pad_tail = torch.zeros((v.shape[0], comp_len), dtype=v.dtype, device=v.device)
+                    model_inputs[k] = torch.cat([v, pad_tail], dim=1)
+                else:
+                    model_inputs[k] = v
             logits = policy(**model_inputs).logits[:, prompt_len - 1 : -1, :]
             log_probs = torch.log_softmax(logits, dim=-1)
             tok_lp = log_probs.gather(-1, comp_ids.view(1, -1, 1)).squeeze(-1).mean()
@@ -298,6 +310,7 @@ def main() -> int:
 
     final_dir = output_dir / "adapter"
     policy.save_pretrained(final_dir)
+    processor.save_pretrained(final_dir)
     processor.save_pretrained(output_dir / "processor")
     (output_dir / "audit_50_rollouts.jsonl").write_text(
         "".join(json.dumps(x, sort_keys=True) + "\n" for x in audit_samples),
