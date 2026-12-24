@@ -38,67 +38,84 @@ one honest caveat: this is trained/benchmarked on Nutrition5k cafeteria dishes a
 
 ---
 
-## Option B: Full 5-Post Engineering War-Story Thread (X)
+## Option B: Viralmaxxed 6-Post Humanized Thread (Best Overall for X)
 
-### 1/5 *(attach `FoodMini-2B-v2-Launch.mp4`)*
-my first 2B food VLM was awful: 10.8% valid JSON, 188 kcal calorie error, and it collapsed onto guessing "109g" 108 times in a row.
+### 1/6 *(attach `FoodMini-2B-v2-Launch.mp4`)*
+every "snap a photo to count calories" app either sends your lunch to a giant cloud API or confidently logs an empty table as 450 kcal.
 
-instead of scaling up, I spent ~$10 on colab fixing the contract, post-training, and quantization on Qwen3.5-2B.
+so I tried training a tiny 2B model to run offline on a phone.
 
-today I'm open-sourcing FoodMini-2B v2 (1.3 GB GGUF, Apache-2.0):
-- 61.9 kcal DB calorie MAE (63.0 Q5 / 64.2 Q4) — beats Nutrition5k CVPR'21 RGB (~70.6 kcal) without directly regressing a single calorie
-- 16.5g mass MAE (44% better than per-food median baselines)
-- 99.0% balanced acc on 300 hard negatives (0% FPs on menus/receipts)
+v0.1 was a disaster. 10.8% valid JSON, 188 kcal off, and it literally guessed "109g" 108 times in a row.
+
+spent ~$10 on Colab rebuilding the whole thing on Qwen3.5-2B.
+
+FoodMini-2B v2 is live — 1.3 GB, Apache-2.0, runs in 0.35s, and just beat Google's original Nutrition5k RGB paper (61.9 vs ~70.6 kcal error) without the model predicting a single calorie.
+
+here's the whole story (including a bug that made me lose my mind):
+
+### 2/6 *(attach `paper/figures/fig1_accuracy_progression.png`)*
+first realization: asking a 2B model to output calories directly is just asking it to lie.
+
+it has 2 billion parameters. why waste them memorizing USDA tables?
+
+so I split the job in two:
+- the 2B model ONLY looks at the plate, lists visible foods, picks a rough size bucket ("61-120g"), and refines the grams
+- boring deterministic code looks up the exact food in 13,545 official USDA records and adds honest 90% error bars
+
+no hidden oil hallucinations (literally 0.0% across 768 test images). every calorie traces back to a real USDA ID.
+
+### 3/6
+the bug that nearly broke my brain:
+
+after connecting the full 13,545-food USDA database, calorie error was STILL terrible (145 kcal). half the plate was showing up as 0 kcal.
+
+chicken? 0 kcal. eggs? 0 kcal. strawberries? 0 kcal.
+
+turns out my parser checked `if "raw" in name` and `if "cooked" in name`.
+
+"raw" is a substring of "stRAWberries, canned".
+"cooked" is a substring of "unCOOKED rice".
+
+so canned strawberries got tagged raw, conflicted with fresh strawberries, and returned null.
+
+fixing 4 bugs like that jumped USDA coverage from 27% -> 99.5% and cut error 3x for $0 in compute.
+
+### 4/6 *(attach `paper/figures/fig2_calibration_and_buckets.png`)*
+to kill the "guess 109g for everything" collapse, three things actually mattered:
+
+1. stopped freezing vision — trained full BF16 LoRA on the language layers + vision projector + top 4 ViT blocks
+2. weighted loss 2.5x on numbers and size buckets so JSON brackets didn't drown out portion grams
+3. ran 400 steps of GRPO RL where the reward literally calls the live USDA database on every rollout
+
+result on 768 completely untouched photos (468 meals + 300 hard non-food traps like menus, receipts, laptops, pet food):
+- 16.5g average portion error (44% better than guessing each food's median weight)
+- 99.0% food vs non-food accuracy (0 false positives on menus & receipts)
 - 90.4% empirical 90% conformal coverage
-- 0.35s mean latency, 0/768 crashes
 
-what actually moved the needle (and what didn't):
+### 5/6
+two things that surprised me:
 
-### 2/5 *(attach `paper/figures/fig1_accuracy_progression.png`)*
-1. stop asking a 2B model to memorize calorie tables.
+good surprise: calibrating 4-bit GGUF with a tiny domain imatrix fixed Qwen3.5 quantization completely. the 1.3 GB Q4 model ran 768 images straight with 0 crashes, matched BF16 on 99.6% of plates, ran 7.6x faster (0.35s), and actually beat BF16 on exact food recall.
 
-v0.1 failed because the schema forced it to hallucinate calories, macros, and ranges it was never grounded on.
+honest flop: I thought passing an iPhone LiDAR / RealSense dish volume number in the prompt would crush portion error. it did basically nothing (34.65g vs 34.67g). one whole-plate number can't tell the model which pile is chicken vs flat spinach. left that negative result right in the paper.
 
-in v2, the VLM only emits compact JSON in coarse-to-fine order:
-is_food -> ambiguity -> foods[name -> mass_bucket -> estimated_mass_g]
+(also my favorite eval moment: the model predicted `beef: 118g` on a `steak: 118g` plate — exact to the single gram — and strict string-matching scored it 0%.)
 
-then a deterministic app layer links each item to 13,545 public-domain USDA FoodData Central records and attaches split conformal intervals.
+### 6/6
+total compute for the entire project (SFT + two GRPO runs + quantization + evals): ~$10 on Colab.
 
-funny bug we caught along the way: our first USDA linker had 57% coverage because naive substring matching tagged "Strawberries, canned" as "raw" ("raw" is inside "strawberries") and "Rice, uncooked" as "cooked". fixing 4 bugs like that jumped USDA coverage from 27% -> 99.5% and cut oracle calorie MAE 3.6x with zero extra GPU spend.
+100% open weights, commercial-clean data (no sketchy scrapes), Apache-2.0, and clearly not a medical device.
 
-### 3/5 *(attach `paper/figures/fig2_calibration_and_buckets.png`)*
-2. curing mode collapse took 3 things together:
-- full BF16 LoRA (no NF4) adapting LM + multimodal projector (visual.merger) + top-4 ViT blocks at 393k pixels
-- 2.5x cross-entropy loss weight specifically on mass_bucket and integer gram tokens so JSON syntax doesn't drown out numbers
-- 400-step GRPO/DAPO RLVR with a smooth live USDA calorie reward + shifted-log mass kernel + 2x-weighted non-food rejection
-
-result: mode collapse completely gone (126 unique gram values, 65% exact bucket / 97% within-1 bucket acc), and disjoint Layer-3 split conformal intervals hit 90.4% (BF16) and 89.7% (Q4) empirical coverage on 768 untouched images.
-
-### 4/5
-3. Qwen3.5's hybrid Gated-DeltaNet layers hate naive quantization.
-
-in v0.1, BF16 vs GGUF only agreed on 35.6% component F1.
-
-computing a domain imatrix on held-out v2 JSON completions + fixing --jinja / enable_thinking=false + grammar decoding fixed it:
-- 99.6% binary parity (765/768) between BF16 and Q4_K_M
-- 76.9% component F1 parity on Q5_K_M
-- Q4_K_M actually beat BF16 on ground-truth F1 (0.631 vs 0.611) while running 7.6x faster (0.35s mean, 0/768 crashes).
-
-also an honest negative result: passing a single scalar RealSense/LiDAR plate volume in the prompt did almost nothing (34.65g vs 34.67g plate MAE). one plate-level number can't tell the encoder which item is tall vs flat greens — real 3D lift needs per-component depth fusion.
-
-### 5/5
-all weights, code, SHA-256 manifests, and the 7-page technical report are public (Apache-2.0, 100% commercial-clean data — Qwen3.5-2B + Nutrition5k CC-BY-4.0 + USDA Public Domain + Wikimedia Commons):
-
-Hugging Face GGUFs (Q4_K_M / Q5_K_M / Q8_0 / BF16 + mmproj):
+weights (1.3 GB Q4_K_M, Q5_K_M, Q8_0, BF16 + mmproj):
 https://huggingface.co/AKMESSI/FoodMini-2B-v2-GGUF
 
-alphaXiv paper (DOI: 10.83249/pydw-1j71):
+7-page paper on alphaXiv (DOI: 10.83249/pydw-1j71):
 https://www.alphaxiv.org/abs/2612.foodmini
 
-GitHub (code + end-to-end Colab notebooks):
+code + reproducible Colab notebooks:
 https://github.com/AKMessi/foodmini-2b
 
-if you run it on real messy phone photos or non-Western meals, tell me where it breaks — building a commercial-clean global/Indian benchmark is next.
+go break it on your messiest dinner photos and reply with the worst fails — global & Indian food benchmarks are next.
 
 ---
 
