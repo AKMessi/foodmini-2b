@@ -74,16 +74,29 @@ def read_cleaned_dishes(paths: list[Path]) -> dict[str, CleanDish]:
                         continue
                     grouped[name] += max(0.0, mass)
                 ingredients = tuple(sorted(grouped.items()))
+                calories = float(row[1])
                 total_mass = float(row[2])
-                if not (1 <= len(ingredients) <= 20) or total_mass <= 0 or total_mass > 6000:
+                fat = float(row[3])
+                carbs = float(row[4])
+                protein = float(row[5])
+                # Quarantine physically impossible Nutrition5k CSV outliers before manifest build.
+                if not (1 <= len(ingredients) <= 20):
+                    continue
+                if not (0 < total_mass <= 6000):
+                    continue
+                if not (0 <= calories <= 10000 and 0 <= protein <= 750 and 0 <= carbs <= 750 and 0 <= fat <= 500):
+                    continue
+                if any(not (0 <= mass <= 3000) for _, mass in ingredients):
+                    continue
+                if sum(max(1, round(mass)) if mass > 0 else 0 for _, mass in ingredients) > 6000:
                     continue
                 dishes[row[0]] = CleanDish(
                     dish_id=row[0],
-                    calories=float(row[1]),
+                    calories=calories,
                     total_mass=total_mass,
-                    fat=float(row[3]),
-                    carbohydrate=float(row[4]),
-                    protein=float(row[5]),
+                    fat=fat,
+                    carbohydrate=carbs,
+                    protein=protein,
                     ingredients=ingredients,
                     quarantined_labels=tuple(sorted(set(quarantined))),
                 )
