@@ -362,7 +362,7 @@ def build_all() -> list[Path]:
             ),
             code_cell(
                 "# 2. Build llama.cpp with CUDA + prepare calibration text for imatrix\n"
-                "!git clone https://github.com/ggml-org/llama.cpp /content/llama.cpp\n"
+                "!if [ ! -d /content/llama.cpp ]; then git clone --depth 1 https://github.com/ggml-org/llama.cpp /content/llama.cpp; fi\n"
                 "!cmake -S /content/llama.cpp -B /content/llama.cpp/build -DGGML_CUDA=ON -DLLAMA_CURL=OFF\n"
                 "!cmake --build /content/llama.cpp/build --config Release -j $(nproc) --target llama-server llama-quantize llama-imatrix\n"
                 "cal_lines = Path('data/training/v2_val.jsonl').read_text().splitlines()[:150]\n"
@@ -370,7 +370,31 @@ def build_all() -> list[Path]:
                 "!bash scripts/build_imatrix_gguf.sh /content/merged_v2_bf16 /content/llama.cpp /content/imatrix_cal.txt /content/drive/MyDrive/foodmini-v2/gguf_v2"
             ),
             code_cell(
-                "# 3. Launch llama-server on Q4_K_M (+imatrix) and run 300-image zero-crash soak test\n"
+                "# 3. Final untouched Layer 1-5 evaluation + Layer 3 conformal calibration fit\n"
+                "OUT = Path('/content/drive/MyDrive/foodmini-v2/artifacts/p6_final')\n"
+                "OUT.mkdir(parents=True, exist_ok=True)\n"
+                "eval_food = Path('data/manifests/frozen_v2/nutrition5k_v2_evaluation.jsonl').read_text().splitlines()\n"
+                "eval_neg = Path('data/manifests/frozen_v2/hard_negatives_evaluation.jsonl').read_text().splitlines()\n"
+                "Path('data/manifests/frozen_v2/combined_eval.jsonl').write_text('\\n'.join(eval_food + eval_neg) + '\\n')\n"
+                "!python scripts/generate_evaluation.py \\\n"
+                "  data/manifests/frozen_v2/nutrition5k_v2_calibration.jsonl \\\n"
+                "  /content/drive/MyDrive/foodmini-v2/artifacts/p6_final/cal_preds.jsonl \\\n"
+                "  --variant final_v2_merged --contract v2 --merged /content/merged_v2_bf16 \\\n"
+                "  --max-pixels 393216 --max-new-tokens 192\n\n"
+                "!python scripts/generate_evaluation.py \\\n"
+                "  data/manifests/frozen_v2/combined_eval.jsonl \\\n"
+                "  /content/drive/MyDrive/foodmini-v2/artifacts/p6_final/final_eval_preds.jsonl \\\n"
+                "  --variant final_v2_merged --contract v2 --merged /content/merged_v2_bf16 \\\n"
+                "  --max-pixels 393216 --max-new-tokens 192\n\n"
+                "!python scripts/evaluate_v2.py \\\n"
+                "  --predictions /content/drive/MyDrive/foodmini-v2/artifacts/p6_final/final_eval_preds.jsonl \\\n"
+                "  --calibration-predictions /content/drive/MyDrive/foodmini-v2/artifacts/p6_final/cal_preds.jsonl \\\n"
+                "  --usda-reference data/usda_fdc_full_reference.json \\\n"
+                "  --train-manifest data/manifests/frozen_v2/nutrition5k_v2_train.jsonl \\\n"
+                "  --output-json /content/drive/MyDrive/foodmini-v2/artifacts/p6_final/final_eval_summary.json"
+            ),
+            code_cell(
+                "# 4. Launch llama-server on Q4_K_M (+imatrix) and run 300-image zero-crash soak test\n"
                 "import subprocess, time\n"
                 "GGUF_DIR = '/content/drive/MyDrive/foodmini-v2/gguf_v2'\n"
                 "server = subprocess.Popen([\n"

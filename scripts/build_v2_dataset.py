@@ -130,6 +130,15 @@ def build_v2_sft_records(
 
         n_items = len(target["foods"])
         task_slice = "dense_mixed_plate_v2" if n_items >= 4 else "full_food_v2"
+        measured_nutrition = (
+            {
+                k: v
+                for k, v in rec.nutrition_labels.__dict__.items()
+                if v is not None
+            }
+            if rec.nutrition_labels is not None
+            else None
+        )
         row = {
             "example_id": rec.example_id,
             "task_slice": task_slice,
@@ -138,6 +147,8 @@ def build_v2_sft_records(
             "source_dataset": rec.source_dataset,
             "licence": rec.licence,
             "context": {"plate_volume_cm3": vol} if ctx is not None else None,
+            "measured_total_mass_g": rec.measured_total_mass_g,
+            "measured_nutrition": measured_nutrition,
             "target": target,
             "canonical_json": serialize_canonical_json(target),
         }

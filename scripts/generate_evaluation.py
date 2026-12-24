@@ -16,18 +16,22 @@ from foodmini.training.formatting import FormatTaxMode, Qwen35ConversationAdapte
 from foodmini.utils.jsonl import AppendOnlyJsonl
 from foodmini.validation import load_schema, load_schema_v2
 
+STUDENT_ID = "Qwen/Qwen3.5-2B"
 STUDENT_REVISION = "15852e8c16360a2fea060d615a32b45270f8a8fc"
 
 
-def local_snapshot() -> Path:
+def resolve_model_source(merged: Path | None) -> tuple[str | Path, str | None, bool]:
+    """Return (path_or_id, revision, local_files_only), auto-downloading on Colab when needed."""
+    if merged is not None:
+        return merged, None, True
     root = Path(os.environ.get("HF_HOME", "/workspace/hf-cache"))
     for candidate in (
         root / "hub" / "models--Qwen--Qwen3.5-2B" / "snapshots" / STUDENT_REVISION,
         root / "models--Qwen--Qwen3.5-2B" / "snapshots" / STUDENT_REVISION,
     ):
         if (candidate / "config.json").is_file():
-            return candidate
-    raise FileNotFoundError("pinned local student snapshot not found")
+            return candidate, None, True
+    return STUDENT_ID, STUDENT_REVISION, False
 
 
 def parse_object(text: str) -> tuple[dict[str, Any] | None, str | None]:
@@ -64,6 +68,7 @@ def expected_output(record: Any) -> dict[str, Any]:
     return {
         "is_food": True,
         "foods": foods,
+        "measured_total_mass_g": record.measured_total_mass_g,
         "uncertainties": [],
         "direct_nutrition_estimate": nutrition,
     }
@@ -99,14 +104,16 @@ def main() -> int:
 
     if args.adapter is not None and args.merged is not None:
         raise ValueError("--adapter and --merged are mutually exclusive")
-    snapshot = args.merged if args.merged is not None else local_snapshot()
-    processor = AutoProcessor.from_pretrained(snapshot, local_files_only=True)
+    model_source, model_revision, local_only = resolve_model_source(args.merged)
+    processor = AutoProcessor.from_pretrained(
+        model_source, revision=model_revision, local_files_only=local_only
+    )
     size = processor.image_processor.size
     size["longest_edge"] = args.max_pixels
     size["shortest_edge"] = min(int(size.get("shortest_edge", args.max_pixels)), args.max_pixels)
     quantization = (
         None
-        if args.merged is not None
+        if (args.merged is not None or args.contract == "v2")
         else BitsAndBytesConfig(
             load_in_4bit=True,
             bnb_4bit_quant_type="nf4",
@@ -115,11 +122,12 @@ def main() -> int:
         )
     )
     model = AutoModelForImageTextToText.from_pretrained(
-        snapshot,
+        model_source,
+        revision=model_revision,
         quantization_config=quantization,
-        dtype=torch.bfloat16,
+        torch_dtype=torch.bfloat16,
         device_map="auto",
-        local_files_only=True,
+        local_files_only=local_only,
     )
     if args.adapter is not None:
         model = PeftModel.from_pretrained(model, args.adapter, is_trainable=False)
@@ -137,11 +145,15 @@ def main() -> int:
         )
         try:
             from outlines.processors import JSONLogitsProcessor
-        except ImportError as error:
-            raise RuntimeError(
-                "--constrained-decoding requires `outlines` installed in this environment"
-            ) from error
-        logits_processor = [JSONLogitsProcessor(json.dumps(active_schema), processor.tokenizer)]
+
+            logits_processor = [JSONLogitsProcessor(json.dumps(active_schema), processor.tokenizer)]
+        except Exception as err:
+            print(
+                f"WARNING: constrained decoding unavailable for this outlines/schema combo ({err}); "
+                "continuing with greedy decoding and strict post-validation.",
+                flush=True,
+            )
+            logits_processor = None
 
     records = read_manifest(args.manifest)
     if args.max_examples is not None:
@@ -155,14 +167,23 @@ def main() -> int:
             if args.contract == "v2"
             else adapter.production_messages(image=image_ref)
         )
-        inputs = processor.apply_chat_template(
-            messages,
-            tokenize=True,
-            add_generation_prompt=True,
-            enable_thinking=False,
-            return_dict=True,
-            return_tensors="pt",
-        ).to(model.device)
+        try:
+            inputs = processor.apply_chat_template(
+                messages,
+                tokenize=True,
+                add_generation_prompt=True,
+                enable_thinking=False,
+                return_dict=True,
+                return_tensors="pt",
+            ).to(model.device)
+        except TypeError:
+            inputs = processor.apply_chat_template(
+                messages,
+                tokenize=True,
+                add_generation_prompt=True,
+                return_dict=True,
+                return_tensors="pt",
+            ).to(model.device)
         started = time.perf_counter()
         with torch.inference_mode():
             gen_kwargs: dict[str, Any] = {

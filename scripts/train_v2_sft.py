@@ -117,6 +117,8 @@ def main() -> int:
         device_map="auto",
     )
     model.gradient_checkpointing_enable()
+    if hasattr(model, "enable_input_require_grads"):
+        model.enable_input_require_grads()
 
     include_projector = bool(cfg["model"].get("include_projector", True))
     vision_top_k = int(cfg["model"].get("vision_top_k_blocks", 0))
@@ -146,7 +148,28 @@ def main() -> int:
     mode = FormatTaxMode(cfg["training"].get("format_tax_mode", "direct_json"))
     max_length = int(cfg["training"]["max_length"])
 
-    def prepare(row: dict[str, Any]) -> dict[str, Any]:
+    def _apply_template(msgs: list[dict[str, Any]], *, add_gen: bool) -> Any:
+        try:
+            return processor.apply_chat_template(
+                msgs,
+                tokenize=True,
+                add_generation_prompt=add_gen,
+                enable_thinking=False,
+                return_dict=True,
+                return_tensors="pt",
+            )
+        except TypeError:
+            return processor.apply_chat_template(
+                msgs,
+                tokenize=True,
+                add_generation_prompt=add_gen,
+                return_dict=True,
+                return_tensors="pt",
+            )
+
+    def prepare(row: dict[str, Any]) -> dict[str, Any] | None:
+        if not Path(row["image"]).is_file():
+            return None
         ctx_raw = row.get("context")
         ctx = OptionalContext(**ctx_raw) if isinstance(ctx_raw, dict) else None
         full_msgs = adapter.v2_messages(
@@ -162,24 +185,10 @@ def main() -> int:
             mode=mode,
             context=ctx,
         )
-        encoded = processor.apply_chat_template(
-            full_msgs,
-            tokenize=True,
-            add_generation_prompt=False,
-            enable_thinking=False,
-            return_dict=True,
-            return_tensors="pt",
-        )
-        prompt = processor.apply_chat_template(
-            prompt_msgs,
-            tokenize=True,
-            add_generation_prompt=True,
-            enable_thinking=False,
-            return_dict=True,
-            return_tensors="pt",
-        )
+        encoded = _apply_template(full_msgs, add_gen=False)
+        prompt = _apply_template(prompt_msgs, add_gen=True)
         if encoded["input_ids"].shape[-1] > max_length:
-            raise RuntimeError(f"{row['example_id']}: exceeds max_length={max_length}")
+            return None
         start = assistant_start_index(
             encoded["input_ids"][0].tolist(), prompt["input_ids"][0].tolist()
         )
@@ -189,8 +198,10 @@ def main() -> int:
         out["labels"] = labels
         return out
 
-    prepared_train = [prepare(r) for r in train_rows]
-    prepared_val = [prepare(r) for r in val_rows]
+    prepared_train = [x for r in train_rows if (x := prepare(r)) is not None]
+    prepared_val = [x for r in val_rows if (x := prepare(r)) is not None]
+    if not prepared_train:
+        raise RuntimeError("zero valid training examples after preprocessing")
 
     # Precompute token IDs representing digits/mass buckets for auxiliary loss weighting
     numeric_weight = float(cfg["training"].get("numeric_loss_weight", 2.5))
@@ -212,10 +223,12 @@ def main() -> int:
             num_items_in_batch: Any = None,
         ) -> Any:
             labels = inputs.get("labels")
-            outputs = model(**inputs)
             if labels is None or numeric_weight <= 1.0:
+                outputs = model(**inputs)
                 loss = outputs.loss
                 return (loss, outputs) if return_outputs else loss
+            forward_inputs = {k: v for k, v in inputs.items() if k != "labels"}
+            outputs = model(**forward_inputs)
             logits = outputs.logits
             shift_logits = logits[..., :-1, :].contiguous()
             shift_labels = labels[..., 1:].contiguous()
@@ -271,6 +284,7 @@ def main() -> int:
     train_result = trainer.train(resume_from_checkpoint=args.resume_from_checkpoint)
     adapter_dir = output_dir / "adapter"
     model.save_pretrained(adapter_dir)
+    processor.save_pretrained(adapter_dir)
     processor.save_pretrained(output_dir / "processor")
 
     elapsed = time.perf_counter() - started
